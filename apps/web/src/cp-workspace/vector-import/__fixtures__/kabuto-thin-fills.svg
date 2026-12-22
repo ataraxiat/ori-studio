@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="640" viewBox="-40 -30 400 320">
+  <g transform="matrix(1 0 0 1 0 0)">
+    <path d="M129.5 0L129.5 130L130.5 130L130.5 0Z" fill="#0000e0"/>
+    <path d="M130 130.5L260 130.5L260 129.5L130 129.5Z" fill="#0000e0"/>
+    <path d="M64.6464 64.6464L-0.3536 129.6464L0.3536 130.3536L65.3536 65.3536Z" fill="#0000e0"/>
+    <path d="M129.6464 0.3536L259.6464 130.3536L260.3536 129.6464L130.3536 -0.3536Z" fill="#0000e0"/>
+    <path d="M130.3536 260.3536L195.3536 195.3536L194.6464 194.6464L129.6464 259.6464Z" fill="#0000e0"/>
+    <path d="M130.3536 259.6464L0.3536 129.6464L-0.3536 130.3536L129.6464 260.3536Z" fill="#0000e0"/>
+    <path d="M65.4619 64.8087L38.5381 -0.1913L37.6142 0.1913L64.5381 65.1913Z" fill="#0000e0"/>
+    <path d="M194.8087 195.4619L259.8087 222.3858L260.1913 221.4619L195.1913 194.5381Z" fill="#0000e0"/>
+    <path d="M162.1464 0.3536L259.6464 97.8536L260.3536 97.1464L162.8536 -0.3536Z" fill="#0000e0"/>
+    <rect x="-65" y="-0.5" width="130" height="1" transform="translate(130 195) rotate(90)" fill="#e00000"/>
+    <rect x="-65" y="-0.5" width="130" height="1" transform="translate(65 130) rotate(0)" fill="#e00000"/>
+    <rect x="-45.9619" y="-0.5" width="91.9239" height="1" transform="translate(97.5 32.5) rotate(135)" fill="#e00000"/>
+    <rect x="-45.9619" y="-0.5" width="91.9239" height="1" transform="translate(32.5 32.5) rotate(45)" fill="#e00000"/>
+    <rect x="-45.9619" y="-0.5" width="91.9239" height="1" transform="translate(97.5 97.5) rotate(45)" fill="#e00000"/>
+    <rect x="-45.9619" y="-0.5" width="91.9239" height="1" transform="translate(227.5 162.5) rotate(-45)" fill="#e00000"/>
+    <rect x="-45.9619" y="-0.5" width="91.9239" height="1" transform="translate(162.5 162.5) rotate(45)" fill="#e00000"/>
+    <rect x="-45.9619" y="-0.5" width="91.9239" height="1" transform="translate(227.5 227.5) rotate(45)" fill="#e00000"/>
+    <rect x="-45.9619" y="-0.5" width="91.9239" height="1" transform="translate(227.5 32.5) rotate(45)" fill="#e00000"/>
+    <rect x="-35.1777" y="-0.5" width="70.3555" height="1" transform="translate(32.5 51.5381) rotate(-157.5)" fill="#e00000"/>
+    <rect x="-35.1777" y="-0.5" width="70.3555" height="1" transform="translate(208.4619 227.5) rotate(67.5)" fill="#e00000"/>
+    <rect x="-65" y="-0.5" width="130" height="1" transform="translate(65 260) rotate(180)" fill="#000000"/>
+    <rect x="-65" y="-0.5" width="130" height="1" transform="translate(0 195) rotate(-90)" fill="#000000"/>
+    <rect x="-32.5" y="-0.5" width="65" height="1" transform="translate(227.5 0) rotate(0)" fill="#000000"/>
+    <rect x="-32.5" y="-0.5" width="65" height="1" transform="translate(260 32.5) rotate(90)" fill="#000000"/>
+    <rect x="-19.0381" y="-0.5" width="38.0761" height="1" transform="translate(19.0381 0) rotate(0)" fill="#000000"/>
+    <rect x="-45.9619" y="-0.5" width="91.9239" height="1" transform="translate(84.0381 0) rotate(0)" fill="#000000"/>
+    <rect x="-45.9619" y="-0.5" width="91.9239" height="1" transform="translate(260 175.9619) rotate(90)" fill="#000000"/>
+    <rect x="-19.0381" y="-0.5" width="38.0761" height="1" transform="translate(260 240.9619) rotate(90)" fill="#000000"/>
+    <rect x="-45.9619" y="-0.5" width="91.9239" height="1" transform="translate(0 84.0381) rotate(-90)" fill="#000000"/>
+    <rect x="-19.0381" y="-0.5" width="38.0761" height="1" transform="translate(0 19.0381) rotate(-90)" fill="#000000"/>
+    <rect x="-16.25" y="-0.5" width="32.5" height="1" transform="translate(146.25 0) rotate(0)" fill="#000000"/>
+    <rect x="-16.25" y="-0.5" width="32.5" height="1" transform="translate(178.75 0) rotate(0)" fill="#000000"/>
+    <rect x="-16.25" y="-0.5" width="32.5" height="1" transform="translate(260 81.25) rotate(90)" fill="#000000"/>
+    <rect x="-16.25" y="-0.5" width="32.5" height="1" transform="translate(260 113.75) rotate(90)" fill="#000000"/>
+    <rect x="-19.0381" y="-0.5" width="38.0761" height="1" transform="translate(240.9619 260) rotate(180)" fill="#000000"/>
+    <rect x="-45.9619" y="-0.5" width="91.9239" height="1" transform="translate(175.9619 260) rotate(180)" fill="#000000"/>
+  </g>
+</svg>

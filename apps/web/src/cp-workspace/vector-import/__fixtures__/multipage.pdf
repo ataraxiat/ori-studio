@@ -1,0 +1,107 @@
+%PDF-1.5
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /ASCIIHexDecode /Length 129 >>
+stream
+00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e70c31567ba0c5ea0f34597ea3c8ed12375c81a6cbf0153a5f84a9cef3183d6287acd1f61b>
+endstream
+endobj
+5 0 obj
+<<  /Length 126 >>
+stream
+BT /F1 24 Tf 72 760 Td (Kabuto) Tj ET
+BT /F1 12 Tf 72 730 Td (Diagrams) Tj ET
+0 G 1 w 72 720 m 523 720 l S 72 80 m 523 80 l S
+
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 5 0 R /Resources << /Font << /F1 3 0 R >> /XObject <<  >> >> >>
+endobj
+7 0 obj
+<<  /Length 984 >>
+stream
+BT /F1 14 Tf 72 790 Td (Crease pattern) Tj ET
+q 1 0 0 -1 0 842 cm
+0 0 0 RG 2 w [] 0 d
+300 520 m 150 520 l S
+150 520 m 150 370 l S
+375 220 m 450 220 l S
+450 220 m 450 295 l S
+150 220 m 193.934 220 l S
+193.934 220 m 300 220 l S
+450 370 m 450 476.066 l S
+450 476.066 m 450 520 l S
+150 370 m 150 263.934 l S
+150 263.934 m 150 220 l S
+300 220 m 337.5 220 l S
+337.5 220 m 375 220 l S
+450 295 m 450 332.5 l S
+450 332.5 m 450 370 l S
+450 520 m 406.066 520 l S
+406.066 520 m 300 520 l S
+0 0 1 RG 1.2 w [] 0 d
+300 220 m 300 370 l S
+300 370 m 450 370 l S
+225 295 m 150 370 l S
+300 220 m 450 370 l S
+300 520 m 375 445 l S
+300 520 m 150 370 l S
+225 295 m 193.934 220 l S
+375 445 m 450 476.066 l S
+337.5 220 m 450 332.5 l S
+1 0 0 RG 1.2 w [] 0 d
+300 370 m 300 520 l S
+150 370 m 300 370 l S
+300 220 m 225 295 l S
+150 220 m 225 295 l S
+225 295 m 300 370 l S
+375 445 m 450 370 l S
+300 370 m 375 445 l S
+375 445 m 450 520 l S
+375 220 m 450 295 l S
+225 295 m 150 263.934 l S
+375 445 m 406.066 520 l S
+Q
+
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 7 0 R /Resources << /Font << /F1 3 0 R >> /XObject <<  >> >> >>
+endobj
+9 0 obj
+<<  /Length 31 >>
+stream
+q 595 0 0 842 0 0 cm /Im1 Do Q
+
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 9 0 R /Resources << /Font << /F1 3 0 R >> /XObject << /Im1 4 0 R >> >> >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000128 00000 n 
+0000000198 00000 n 
+0000000496 00000 n 
+0000000674 00000 n 
+0000000816 00000 n 
+0000001852 00000 n 
+0000001994 00000 n 
+0000002076 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R  >>
+startxref
+2229
+%%EOF

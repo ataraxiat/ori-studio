@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="520" height="440" viewBox="0 0 520 440">
+  <style>
+    line, path, polyline { stroke: #111; fill: none; stroke-width: 1; }
+    .m { stroke-dasharray: 9 3 2 3; }
+    .v { stroke-dasharray: 6 4; }
+    #frame line { stroke-width: 2.4; stroke-dasharray: none; }
+    .hidden { display: none; }
+  </style>
+  <defs>
+    <g id="frame">
+      <line x1="143" y1="297" x2="-7" y2="297"/>
+      <line x1="-7" y1="297" x2="-7" y2="147"/>
+      <line x1="218" y1="-3" x2="293" y2="-3"/>
+      <line x1="293" y1="-3" x2="293" y2="72"/>
+      <line x1="-7" y1="-3" x2="36.934" y2="-3"/>
+      <line x1="36.934" y1="-3" x2="143" y2="-3"/>
+      <line x1="293" y1="147" x2="293" y2="253.066"/>
+      <line x1="293" y1="253.066" x2="293" y2="297"/>
+      <line x1="-7" y1="147" x2="-7" y2="40.934"/>
+      <line x1="-7" y1="40.934" x2="-7" y2="-3"/>
+      <line x1="143" y1="-3" x2="180.5" y2="-3"/>
+      <line x1="180.5" y1="-3" x2="218" y2="-3"/>
+      <line x1="293" y1="72" x2="293" y2="109.5"/>
+      <line x1="293" y1="109.5" x2="293" y2="147"/>
+      <line x1="293" y1="297" x2="249.066" y2="297"/>
+      <line x1="249.066" y1="297" x2="143" y2="297"/>
+    </g>
+    <line x1="0" y1="0" x2="300" y2="300" stroke="#f0f" stroke-width="3"/>
+  </defs>
+  <g class="hidden"><line x1="0" y1="0" x2="520" y2="440" stroke="#0a0"/></g>
+  <line x1="5" y1="5" x2="500" y2="5" stroke="#0a0" style="visibility:hidden"/>
+  <line x1="5" y1="9" x2="500" y2="9" stroke="#0a0" style="stroke-width:0"/>
+  <g transform="translate(260 220) rotate(20) translate(-150 -150)">
+    <line class="m" x1="150" y1="150" x2="150" y2="300"/>
+    <line class="m" x1="0" y1="150" x2="150" y2="150"/>
+    <line class="m" x1="150" y1="0" x2="75" y2="75"/>
+    <line class="m" x1="0" y1="0" x2="75" y2="75"/>
+    <line class="m" x1="75" y1="75" x2="150" y2="150"/>
+    <line class="m" x1="225" y1="225" x2="300" y2="150"/>
+    <line class="m" x1="150" y1="150" x2="225" y2="225"/>
+    <line class="m" x1="225" y1="225" x2="300" y2="300"/>
+    <line class="m" x1="225" y1="0" x2="300" y2="75"/>
+    <line class="m" x1="75" y1="75" x2="0" y2="43.934"/>
+    <line class="m" x1="225" y1="225" x2="256.066" y2="300"/>
+    <path class="v" d="M150 0V150M150 150H300M75 75l-75 75M150 0l150 150M150 300l75 -75M150 300l-150 -150M75 75l-31.066 -75M225 225l75 31.066M187.5 0l112.5 112.5"/>
+    <use xlink:href="#frame" x="7" y="3"/>
+  </g>
+  <g stroke="#111">
+    <line x1="12" y1="410" x2="52" y2="410" class="m"/>
+    <line x1="12" y1="422" x2="52" y2="422" class="v"/>
+    <polyline points="12,430 52,430 52,436"/>
+  </g>
+</svg>
