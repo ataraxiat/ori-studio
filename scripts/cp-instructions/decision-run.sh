@@ -11,7 +11,7 @@ if ! git diff --quiet HEAD --; then
   echo "refusing: tracked files differ from HEAD; a decision run needs a committed state" >&2
   exit 1
 fi
-: "${CP_INSTRUCTIONS_CORPUS:?set CP_INSTRUCTIONS_CORPUS to Flat-Folder's examples directory}"
+: "${CP_INSTRUCTIONS_CORPUS:?set CP_INSTRUCTIONS_CORPUS to the Flat-Folder examples directory}"
 out=artifacts/cp-instructions/decision-$label
 mkdir -p "$out"
 {
