@@ -62,6 +62,7 @@ import {
 } from '../cp-workspace/references/referencesFile';
 import type { ReferencesPlanCacheV1 } from '../cp-workspace/references/referencesPlanCache';
 import type { ReferencesReaderStateV1 } from '../cp-workspace/references/referencesReaderState';
+import type { InstructionsArtifactV1 } from '../cp-workspace/instructions/instructionsRecord';
 
 export const NATIVE_PROJECT_FORMAT = 'oristudio.project';
 export { NATIVE_PROJECT_EXTENSION } from './fileFormats';
@@ -461,6 +462,19 @@ export interface NativeProjectFileV1 {
       documentId: string;
       value: ReferencesPlanCacheV1;
     };
+    /**
+     * Make instructions' plan, so a reopened project shows the plan that was
+     * made instead of searching again: a second search can find another plan.
+     *
+     * Carried as the sequencer wrote it and read in
+     * `cp-workspace/instructions/instructionsRecord.ts` when the project is
+     * installed, which drops a record it cannot read. An older build's
+     * `validateArtifacts` never names it, so it drops it harmlessly.
+     */
+    instructions?: {
+      documentId: string;
+      value: InstructionsArtifactV1;
+    };
   };
   extensions: Record<string, unknown>;
 }
@@ -520,6 +534,8 @@ export interface NativeCreasePatternProjectInput extends NativeProjectDocumentsW
   referencesReaderState?: ReferencesReaderStateV1 | null;
   /** The References plan cache, written to `artifacts.references` when present. */
   referencesPlanCache?: ReferencesPlanCacheV1 | null;
+  /** The Make instructions record, written to `artifacts.instructions` when present. */
+  instructionsArtifact?: InstructionsArtifactV1 | null;
   /**
    * Superset feature: check-suppression regions. Optional and additive — see
    * {@link NativeCreasePatternDocumentV1}'s field of the same name for why this
@@ -806,7 +822,10 @@ export function createNativeProjectFile(input: NativeProjectDocumentsInput): Nat
       ...writtenProjectDocumentValues(input),
       viewState: input.workspaceViewState ?? {},
     },
-    artifacts: referencesArtifacts(input.creasePattern?.referencesPlanCache),
+    artifacts: {
+      ...referencesArtifacts(input.creasePattern?.referencesPlanCache),
+      ...instructionsArtifacts(input.creasePattern?.instructionsArtifact),
+    },
     extensions: input.extensions ?? {},
   };
 }
@@ -896,9 +915,17 @@ export function createNativeCreasePatternProjectFile(
           }
         : {}),
       ...referencesArtifacts(input.referencesPlanCache),
+      ...instructionsArtifacts(input.instructionsArtifact),
     },
     extensions: input.fileExtensions ?? {},
   };
+}
+
+/** The Make instructions record as the file's artifact, or nothing when there is none. */
+function instructionsArtifacts(
+  record: InstructionsArtifactV1 | null | undefined
+): Pick<NativeProjectFileV1['artifacts'], 'instructions'> {
+  return record ? { instructions: { documentId: CREASE_PATTERN_DOCUMENT_ID, value: record } } : {};
 }
 
 /** The References plan cache as the file's artifact, or nothing when there is none. */
@@ -1700,6 +1727,26 @@ function validateArtifacts(value: unknown): NativeProjectFileV1['artifacts'] {
         }
       : {}),
     ...validateReferencesArtifact(value.references),
+    ...validateInstructionsArtifact(value.instructions),
+  };
+}
+
+/**
+ * The Make instructions record, carried when it names a version. Its plan is
+ * read, and refused if broken, when the project is installed: a lost record
+ * costs one run, so nothing here fails the file.
+ */
+function validateInstructionsArtifact(
+  value: unknown
+): Pick<NativeProjectFileV1['artifacts'], 'instructions'> {
+  if (!isRecord(value) || typeof value.documentId !== 'string') return {};
+  const record = value.value;
+  if (!isRecord(record) || record.v !== 1) return {};
+  return {
+    instructions: {
+      documentId: value.documentId,
+      value: record as unknown as InstructionsArtifactV1,
+    },
   };
 }
 

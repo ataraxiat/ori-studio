@@ -188,6 +188,7 @@ describe('web menu definition', () => {
       'cp.deleteExtraVerticesIgnoreColor',
       'cp.fixInaccurate',
       'cp.exactSolve',
+      'cp.makeInstructions',
       'cp.changeCircleColor',
       'cp.organizeCircles',
     ]);

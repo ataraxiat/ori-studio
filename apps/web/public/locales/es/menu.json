@@ -31,6 +31,7 @@
     "fixInaccurate": "Corregir pliegues imprecisos...",
     "makeAuxiliary": "Marcar como auxiliar",
     "makeEdge": "Marcar como borde",
+    "makeInstructions": "Crear instrucciones…",
     "makeMountain": "Marcar como monte",
     "makeUnassigned": "Marcar sin asignar",
     "makeUnassignedKeepDirection": "Marcar sin asignar (conservar dirección)",

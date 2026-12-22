@@ -662,6 +662,151 @@
     "title": "Importer un patron de plis",
     "unassignedNote": "Montagne et vallée ne se distinguent pas dans ce dessin, ces plis sont donc importés non attribués. Attribuez-les un par un dans Édition avant de créer des instructions."
   },
+  "instructions": {
+    "base": {
+      "bird": "base oiseau",
+      "blintz": "base blintz",
+      "fish": "base poisson",
+      "frog": "base grenouille",
+      "kite": "base cerf-volant",
+      "preliminary": "base préliminaire",
+      "waterbomb": "base bombe à eau"
+    },
+    "built": {
+      "cards": "Cartes de prépliage",
+      "diagram": "Diagramme",
+      "foldSequence": "Séquence de pliage"
+    },
+    "foldTitle": "Instructions de pliage",
+    "forms": {
+      "back": "Verso de la forme finale {{number}}",
+      "front": "Recto de la forme finale {{number}}",
+      "heading": "Choisissez la forme finale",
+      "lead": "Ce patron de plis se plie à plat de plus d’une façon. Choisissez celle pour laquelle créer les instructions.",
+      "leadMore_one": "Ce patron de plis se plie à plat de plus de façons que celles listées ici. Choisissez l’une des {{count}} premières.",
+      "leadMore_many": "Ce patron de plis se plie à plat de plus de façons que celles listées ici. Choisissez l’une des {{count}} premières.",
+      "leadMore_other": "Ce patron de plis se plie à plat de plus de façons que celles listées ici. Choisissez l’une des {{count}} premières.",
+      "loading": "Dessin…",
+      "noPicture": "Pas d’image",
+      "use": "Utiliser la forme {{number}}"
+    },
+    "fresh": {
+      "engineChanged": "Ces instructions ont été créées avec une autre version du moteur. Recréez-les pour utiliser celle-ci.",
+      "patternChanged": "Le patron de plis a changé depuis la création de ces instructions. Recréez-les pour qu’elles correspondent."
+    },
+    "lead": "Crée les étapes pour plier ce patron de plis à partir d’un carré vierge. Chaque étape indique dans quelle mesure elle est prouvée.",
+    "move": {
+      "closedSink": "Enfoncement fermé",
+      "crimp": "Pli en escalier",
+      "fold": "Plier",
+      "insideReverse": "Pli inversé intérieur",
+      "openSink": "Enfoncement ouvert",
+      "outsideReverse": "Pli inversé extérieur",
+      "petal": "Pli pétale",
+      "rabbitEar": "Oreille de lapin",
+      "squash": "Pli écrasé",
+      "swivel": "Pli pivotant",
+      "tuck": "Rentrage"
+    },
+    "noMoveSearch": "Cette version ne cherche pas de gestes nommés. Ici, un plan est une base connue ou un affaissement guidé.",
+    "outputRefusal": {
+      "capture": "Plier n’a pas pu dessiner les étapes ; aucune n’a donc été ajoutée.",
+      "cards": "Les cartes n’ont pas pu être ajoutées au Diagramme.",
+      "diagram": "Le Diagramme n’a pas pu accueillir les étapes.",
+      "draft": "La séquence de pliage n’a pas pu être créée. Étape {{step}}.",
+      "noCards": "Ce plan ne comporte aucun prépliage.",
+      "noPlan": "Il n’y a aucun plan à partir duquel construire cela.",
+      "notAdded": "La séquence de pliage n’a pas pu être ajoutée.",
+      "unreadable": "La séquence de pliage contient une étape que cette version d’Ori Studio ne peut pas lire."
+    },
+    "outputs": {
+      "building": "Ajout…",
+      "done": "Ajouté : {{output}}",
+      "heading": "Utiliser ce plan"
+    },
+    "progress": {
+      "elapsed": "{{seconds}} s",
+      "states_one": "{{count}} état essayé",
+      "states_many": "{{count}} états essayés",
+      "states_other": "{{count}} états essayés",
+      "stopping": "Arrêt en cours. Le plan est établi à partir de ce qui a été trouvé."
+    },
+    "proof": {
+      "guidance": "Indicatif : seuls le début et la fin sont prouvés",
+      "judgement": "Jugé à l’œil, non prouvé",
+      "replayed": "Prouvé par relecture"
+    },
+    "refusal": {
+      "noFinishedForm": "Aucune forme finale n’a été trouvée pour ce patron de plis.",
+      "noPattern": "Il n’y a aucun patron de plis pour lequel créer des instructions.",
+      "unavailable": "La création d’instructions n’est pas disponible dans cette version.",
+      "unreadable": "Le plan n’a pas pu être lu ; il n’a donc pas été utilisé."
+    },
+    "stage": {
+      "building": "Localisation des plis et relecture de la séquence",
+      "choosing": "Choix de la forme finale",
+      "opening": "Lecture du patron de plis",
+      "searching": "Recherche de gestes"
+    },
+    "status": {
+      "collapseOnly": "Affaissement seulement",
+      "collapseOnlyMeaning": "Un affaissement indicatif atteint la forme finale. Seuls son début et sa fin sont prouvés.",
+      "collapseThenMoves": "Affaissement, puis gestes",
+      "collapseThenMovesMeaning": "Un affaissement donné à titre indicatif, puis des plis prouvés geste par geste.",
+      "failed": "Échec",
+      "failedMeaning": "Impossible de créer des instructions pour ce patron de plis.",
+      "moveByMove": "Geste par geste",
+      "moveByMoveMeaning": "Chaque pli est un geste prouvé ou une base connue."
+    },
+    "step": {
+      "along": "Le long de {{part}}.",
+      "base": "Plier la {{base}}",
+      "collapse": "Affaisser le papier marqué",
+      "precrease": "Faire un pli",
+      "repeat_one": "Répéter le geste ({{count}} copies)",
+      "repeat_many": "Répéter le geste ({{count}} copies)",
+      "repeat_other": "Répéter le geste ({{count}} copies)",
+      "turnOver": "Retourner le papier"
+    },
+    "steps": {
+      "heading": "Étapes"
+    },
+    "stop": {
+      "complete": "La recherche a atteint une feuille à plat ou une base connue.",
+      "exhausted": "La recherche n’a plus de gestes à essayer.",
+      "finalProofFailed": "La vérification finale de toute la séquence a échoué.",
+      "noFinishedForm": "Le moteur n’a trouvé aucune forme finale.",
+      "stateLimit": "La recherche a atteint sa limite d’états.",
+      "stopped": "La recherche a été arrêtée et le plan est établi à partir de ce qu’elle a trouvé.",
+      "timeLimit": "La recherche a atteint sa limite de temps."
+    },
+    "summary": {
+      "creases_one": "1 pli dans la forme finale.",
+      "creases_many": "{{count}} plis dans la forme finale.",
+      "creases_other": "{{count}} plis dans la forme finale.",
+      "explained": "{{moves}} par des gestes nommés, {{bases}} par des bases connues, {{collapse}} par affaissement guidé.",
+      "proofFailed": "Toute la séquence a été rejouée depuis une feuille vierge et n’a pas atteint la forme finale.",
+      "proofNotRun": "La séquence complète n’a pas été rejouée.",
+      "proofPassed": "Toute la séquence a été rejouée depuis une feuille vierge et a atteint la forme finale.",
+      "unresolved_one": "1 ligne de pli n’a ni construction ni étiquette.",
+      "unresolved_many": "{{count}} lignes de pli n’ont ni construction ni étiquette.",
+      "unresolved_other": "{{count}} lignes de pli n’ont ni construction ni étiquette."
+    },
+    "title": "Créer les instructions",
+    "verb": {
+      "cancel": "Annuler",
+      "cards": "Cartes de prépliage dans le Diagramme",
+      "diagram": "Diagramme",
+      "foldRefused": "La séquence de pliage n’a pas pu être créée. Étape {{step}} : {{reason}}",
+      "foldSequence": "Séquence de pliage",
+      "make": "Créer les instructions",
+      "makeAgain": "Recréer",
+      "noCards": "Ce plan ne comporte aucun prépliage",
+      "noPlan": "Il n’y a aucun plan à partir duquel construire cela",
+      "stop": "Arrêter",
+      "stopping": "Arrêt…"
+    }
+  },
   "layerOrder": {
     "apply": "Appliquer",
     "applyBusy": "Attendez la fin de la vérification",

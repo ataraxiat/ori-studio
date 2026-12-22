@@ -18,6 +18,7 @@ import { DiagramExportModal } from './components/diagram/DiagramExportModal';
 import { DiagramReferencesModal } from './components/diagram/DiagramReferencesBrowser';
 import { DiagramFoldModal } from './components/diagram/DiagramFoldModal';
 import { FoldImportOverlay, FoldInsertOverlay } from './components/fold/FoldGate';
+import { InstructionsDialogMount } from './components/instructions/InstructionsDialogMount';
 import { LayerOrderDialogMount } from './components/layer-order/LayerOrderDialogMount';
 import { isLayerOrderDialogOpen } from './layer-order/dialog/layerOrderDialogGateway';
 import { SheetLayer } from './components/SheetLayer';
@@ -203,6 +204,11 @@ export default function App() {
           which steps aside while its insert runs. Over Fold only, so under every other modal. */}
       <OverlayErrorBoundary id="fold-insert">
         <FoldInsertOverlay />
+      </OverlayErrorBoundary>
+      {/* Make instructions, from the Crease Pattern menu. Before Layer order, which it
+          opens to choose a finished form, so that dialog is the one on top. */}
+      <OverlayErrorBoundary id="instructions">
+        <InstructionsDialogMount />
       </OverlayErrorBoundary>
       {/* Layer order, from Edit's figures, the Diagram's steps and Pose, under
           every other modal for the same reason. Nothing until a host opens it

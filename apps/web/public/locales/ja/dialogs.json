@@ -622,6 +622,141 @@
     "title": "展開図をインポート",
     "unassignedNote": "この図では山折りと谷折りを区別できないため、これらの折り線は未割り当てでインポートされます。折り方の手順を作る前に、編集で一本ずつ割り当ててください。"
   },
+  "instructions": {
+    "base": {
+      "bird": "鶴の基本形",
+      "blintz": "ブリンツの基本形",
+      "fish": "魚の基本形",
+      "frog": "蛙の基本形",
+      "kite": "凧の基本形",
+      "preliminary": "正方基本形",
+      "waterbomb": "風船の基本形"
+    },
+    "built": {
+      "cards": "下折りカード",
+      "diagram": "折り図",
+      "foldSequence": "折りの手順"
+    },
+    "foldTitle": "折り方の手順",
+    "forms": {
+      "back": "完成形 {{number}} の裏",
+      "front": "完成形 {{number}} の表",
+      "heading": "完成形を選択",
+      "lead": "この展開図は複数の方法で平らに折れます。折り方を作成したいものを選んでください。",
+      "leadMore_other": "この展開図は、ここに挙げた以外にも平らに折る方法があります。最初の {{count}} 件から選んでください。",
+      "loading": "描画中…",
+      "noPicture": "画像なし",
+      "use": "形 {{number}} を使う"
+    },
+    "fresh": {
+      "engineChanged": "これらの折り方は別のバージョンのエンジンで作成されました。このバージョンを使うにはもう一度作成してください。",
+      "patternChanged": "これらの折り方を作成したあとに展開図が変更されました。合わせるにはもう一度作成してください。"
+    },
+    "lead": "この展開図を白い正方形から折るための手順を作成します。各ステップには、どこまで証明されたかが示されます。",
+    "move": {
+      "closedSink": "閉じて沈める",
+      "crimp": "段折り",
+      "fold": "折る",
+      "insideReverse": "中割り折り",
+      "openSink": "開いて沈める",
+      "outsideReverse": "かぶせ折り",
+      "petal": "花弁折り",
+      "rabbitEar": "うさぎの耳",
+      "squash": "つぶし折り",
+      "swivel": "スイベル折り",
+      "tuck": "差し込み"
+    },
+    "noMoveSearch": "このビルドでは名前のある手順を探索しません。ここでの計画は、既知の基本形かガイド付きコラプスになります。",
+    "outputRefusal": {
+      "capture": "折りでステップを描画できなかったため、何も追加されませんでした。",
+      "cards": "カードを折り図に追加できませんでした。",
+      "diagram": "折り図にステップを追加できませんでした。",
+      "draft": "折りの手順を作成できませんでした。ステップ {{step}}。",
+      "noCards": "この計画には下折りがありません。",
+      "noPlan": "作成元になる計画がありません。",
+      "notAdded": "折りの手順を追加できませんでした。",
+      "unreadable": "折りの手順に、このバージョンの Ori Studio では読み取れないステップがあります。"
+    },
+    "outputs": {
+      "building": "追加中…",
+      "done": "{{output}}を追加済み",
+      "heading": "この計画を使う"
+    },
+    "progress": {
+      "elapsed": "{{seconds}} 秒",
+      "states_other": "{{count}} 個の状態を試行",
+      "stopping": "停止中です。見つかった内容から計画を作成します。"
+    },
+    "proof": {
+      "guidance": "ガイダンス：開始と終了のみ証明済み",
+      "judgement": "目分量で判断（未証明）",
+      "replayed": "再生で証明済み"
+    },
+    "refusal": {
+      "noFinishedForm": "この展開図の完成形は見つかりませんでした。",
+      "noPattern": "折り方を作成する展開図がありません。",
+      "unavailable": "この版では「折り方を作成」は利用できません。",
+      "unreadable": "計画を読み取れなかったため、使用しませんでした。"
+    },
+    "stage": {
+      "building": "折り線の位置を求め、手順を再生中",
+      "choosing": "完成形を選択中",
+      "opening": "展開図を読み込み中",
+      "searching": "手順を探索中"
+    },
+    "status": {
+      "collapseOnly": "コラプスのみ",
+      "collapseOnlyMeaning": "ガイダンスのみのコラプスで完成形に到達します。証明されているのは開始と終了だけです。",
+      "collapseThenMoves": "コラプス、続いて手順",
+      "collapseThenMovesMeaning": "ガイダンスのみのコラプスのあと、手順ごとに証明された折りが続きます。",
+      "failed": "失敗",
+      "failedMeaning": "この展開図の折り方は作成できませんでした。",
+      "moveByMove": "1手ずつ",
+      "moveByMoveMeaning": "すべての折りが、証明済みの手順か既知の基本形です。"
+    },
+    "step": {
+      "along": "{{part}}に沿って。",
+      "base": "{{base}}を折る",
+      "collapse": "折り線のついた紙を畳む",
+      "precrease": "折り線をつける",
+      "repeat_other": "同じ折りを繰り返す（{{count}} 回分）",
+      "turnOver": "紙を裏返す"
+    },
+    "steps": {
+      "heading": "ステップ"
+    },
+    "stop": {
+      "complete": "探索は平らな紙または既知の基本形に到達しました。",
+      "exhausted": "探索で試せる手順がなくなりました。",
+      "finalProofFailed": "手順全体の最終確認に失敗しました。",
+      "noFinishedForm": "エンジンは完成形を見つけられませんでした。",
+      "stateLimit": "探索が状態数の上限に達しました。",
+      "stopped": "探索は停止され、見つかった内容から手順が作られました。",
+      "timeLimit": "探索が制限時間に達しました。"
+    },
+    "summary": {
+      "creases_other": "完成形に折り線が{{count}}本あります。",
+      "explained": "{{moves}}本は名前のある手順、{{bases}}本は既知の基本形、{{collapse}}本はガイド付きコラプスで説明されます。",
+      "proofFailed": "手順全体を白紙から再生しましたが、完成形には到達しませんでした。",
+      "proofNotRun": "手順全体の再生は行われていません。",
+      "proofPassed": "手順全体を白紙から再生し、完成形に到達しました。",
+      "unresolved_other": "{{count}}本の折り線には、作図もラベルもありません。"
+    },
+    "title": "折り方を作成",
+    "verb": {
+      "cancel": "キャンセル",
+      "cards": "下折りカードを折り図に追加",
+      "diagram": "折り図",
+      "foldRefused": "折りの手順を作成できませんでした。ステップ {{step}}：{{reason}}",
+      "foldSequence": "折りの手順",
+      "make": "折り方を作成",
+      "makeAgain": "もう一度作成",
+      "noCards": "この計画には下折りがありません",
+      "noPlan": "作成元になる計画がありません",
+      "stop": "停止",
+      "stopping": "停止中…"
+    }
+  },
   "layerOrder": {
     "apply": "適用",
     "applyBusy": "チェックが終わるまでお待ちください",

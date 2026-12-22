@@ -149,6 +149,7 @@ import type { DiagramAnnotationClipboardPayload } from '../../diagram/annotate/a
 import type { OristudioCpLineage } from '../../lib/oristudioCpLineage';
 import type { CanvasAnnotation, AnnotationUpdate } from '../../cp-workspace/annotations/annotation';
 import type { UserCamera } from '../../cp-workspace/renderer/camera';
+import type { HeldFoldSequence } from '../../fold/document/foldSequenceFile';
 import type {
   ReferencesCardLocator,
   ReferencesRestore,
@@ -3288,6 +3289,14 @@ export interface FoldSliceActions {
    * the reader state held to the one shown.
    */
   installFoldSequences: (sequences: FoldSequences, reader: FoldReaderState | null) => void;
+  /**
+   * Add `sequence` as a new sequence, as one undo step, and show it: it goes
+   * first, and the sequences the project already has follow it, unchanged. Its
+   * id, or null for a `loadId` the sequences have been replaced since. Make
+   * instructions' Fold sequence goes in this way; Import CP and the file load
+   * never use it.
+   */
+  appendFoldSequence: (sequence: HeldFoldSequence, options?: { loadId?: number }) => string | null;
   /**
    * Commit a step under `draft.parent` in the shown sequence — creating one
    * for the first — as one undo step, the cursor moved onto it: append-only,

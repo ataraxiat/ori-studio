@@ -642,6 +642,146 @@
     "title": "Faltmuster importieren",
     "unassignedNote": "Berg- und Talfalte lassen sich in dieser Zeichnung nicht unterscheiden, daher werden diese Faltlinien nicht zugewiesen importiert. Weise sie in Bearbeiten einzeln zu, bevor du eine Anleitung erstellst."
   },
+  "instructions": {
+    "base": {
+      "bird": "Vogel-Grundform",
+      "blintz": "Blintz-Grundform",
+      "fish": "Fisch-Grundform",
+      "frog": "Frosch-Grundform",
+      "kite": "Drachen-Grundform",
+      "preliminary": "Quadrat-Grundform",
+      "waterbomb": "Wasserbomben-Grundform"
+    },
+    "built": {
+      "cards": "Vorfalten-Karten",
+      "diagram": "Diagramm",
+      "foldSequence": "Faltfolge"
+    },
+    "foldTitle": "Faltanleitung",
+    "forms": {
+      "back": "Rückseite der fertigen Form {{number}}",
+      "front": "Vorderseite der fertigen Form {{number}}",
+      "heading": "Fertige Form wählen",
+      "lead": "Dieses Faltmuster lässt sich auf mehr als eine Art flach falten. Wählen Sie die aus, für die eine Anleitung erstellt werden soll.",
+      "leadMore_one": "Dieses Faltmuster lässt sich auf mehr Arten flach falten, als hier aufgeführt sind. Wählen Sie eine der ersten {{count}}.",
+      "leadMore_other": "Dieses Faltmuster lässt sich auf mehr Arten flach falten, als hier aufgeführt sind. Wählen Sie eine der ersten {{count}}.",
+      "loading": "Wird gezeichnet…",
+      "noPicture": "Kein Bild",
+      "use": "Form {{number}} verwenden"
+    },
+    "fresh": {
+      "engineChanged": "Diese Anleitung wurde mit einer anderen Version der Engine erstellt. Erstellen Sie sie erneut, um diese zu verwenden.",
+      "patternChanged": "Das Faltmuster hat sich geändert, seit diese Anleitung erstellt wurde. Erstellen Sie sie erneut, damit sie passt."
+    },
+    "lead": "Erstellt die Schritte, um dieses Faltmuster aus einem leeren Quadrat zu falten. Jeder Schritt zeigt, wie weit er bewiesen ist.",
+    "move": {
+      "closedSink": "Geschlossenes Einsenken",
+      "crimp": "Stufenfalte",
+      "fold": "Falten",
+      "insideReverse": "Innere Umkehrfalte",
+      "openSink": "Offenes Einsenken",
+      "outsideReverse": "Äußere Umkehrfalte",
+      "petal": "Blütenfalte",
+      "rabbitEar": "Hasenohr",
+      "squash": "Quetschfalte",
+      "swivel": "Drehfalte",
+      "tuck": "Einstecken"
+    },
+    "noMoveSearch": "Diese Version sucht keine benannten Züge. Ein Plan ist hier eine bekannte Grundform oder ein geführter Kollaps.",
+    "outputRefusal": {
+      "capture": "Falten konnte die Schritte nicht zeichnen, daher wurde keiner hinzugefügt.",
+      "cards": "Die Karten konnten dem Diagramm nicht hinzugefügt werden.",
+      "diagram": "Das Diagramm konnte die Schritte nicht aufnehmen.",
+      "draft": "Die Faltfolge konnte nicht erstellt werden. Schritt {{step}}.",
+      "noCards": "Dieser Plan enthält keine Vorfalten.",
+      "noPlan": "Es gibt keinen Plan, aus dem dies erstellt werden könnte.",
+      "notAdded": "Die Faltfolge konnte nicht hinzugefügt werden.",
+      "unreadable": "Die Faltfolge enthält einen Schritt, den diese Version von Ori Studio nicht lesen kann."
+    },
+    "outputs": {
+      "building": "Wird hinzugefügt…",
+      "done": "Hinzugefügt: {{output}}",
+      "heading": "Diesen Plan verwenden"
+    },
+    "progress": {
+      "elapsed": "{{seconds}} s",
+      "states_one": "{{count}} Zustand geprüft",
+      "states_other": "{{count}} Zustände geprüft",
+      "stopping": "Wird gestoppt. Der Plan entsteht aus dem, was gefunden wurde."
+    },
+    "proof": {
+      "guidance": "Anleitung: nur Anfang und Ende sind bewiesen",
+      "judgement": "Nach Augenmaß beurteilt, nicht bewiesen",
+      "replayed": "Durch Abspielen bewiesen"
+    },
+    "refusal": {
+      "noFinishedForm": "Für dieses Faltmuster wurde keine fertige Form gefunden.",
+      "noPattern": "Es gibt kein Faltmuster, für das eine Anleitung erstellt werden könnte.",
+      "unavailable": "Anleitung erstellen ist in dieser Version nicht verfügbar.",
+      "unreadable": "Der Plan konnte nicht gelesen werden und wurde daher nicht verwendet."
+    },
+    "stage": {
+      "building": "Falten werden lokalisiert und die Folge abgespielt",
+      "choosing": "Fertige Form wird gewählt",
+      "opening": "Faltmuster wird gelesen",
+      "searching": "Suche nach Zügen"
+    },
+    "status": {
+      "collapseOnly": "Nur Kollaps",
+      "collapseOnlyMeaning": "Ein Kollaps, der nur als Anleitung dient, erreicht die fertige Form. Nur Anfang und Ende sind bewiesen.",
+      "collapseThenMoves": "Kollaps, dann Züge",
+      "collapseThenMovesMeaning": "Ein Kollaps, der nur als Anleitung dient, danach Faltungen, die Zug um Zug bewiesen sind.",
+      "failed": "Fehlgeschlagen",
+      "failedMeaning": "Für dieses Faltmuster konnte keine Anleitung erstellt werden.",
+      "moveByMove": "Zug um Zug",
+      "moveByMoveMeaning": "Jede Faltung ist ein bewiesener Zug oder eine bekannte Grundform."
+    },
+    "step": {
+      "along": "Entlang {{part}}.",
+      "base": "{{base}} falten",
+      "collapse": "Das gefaltete Papier zusammenfallen lassen",
+      "precrease": "Eine Falte machen",
+      "repeat_one": "Den Zug wiederholen ({{count}} Kopien)",
+      "repeat_other": "Den Zug wiederholen ({{count}} Kopien)",
+      "turnOver": "Das Papier umdrehen"
+    },
+    "steps": {
+      "heading": "Schritte"
+    },
+    "stop": {
+      "complete": "Die Suche erreichte ein flaches Blatt oder eine bekannte Grundform.",
+      "exhausted": "Die Suche hatte keine Züge mehr zum Ausprobieren.",
+      "finalProofFailed": "Die abschließende Prüfung der gesamten Folge ist fehlgeschlagen.",
+      "noFinishedForm": "Die Engine fand keine fertige Form.",
+      "stateLimit": "Die Suche erreichte ihre Obergrenze an Zuständen.",
+      "stopped": "Die Suche wurde gestoppt, und der Plan entsteht aus dem, was sie gefunden hat.",
+      "timeLimit": "Die Suche erreichte ihr Zeitlimit."
+    },
+    "summary": {
+      "creases_one": "1 Falte in der fertigen Form.",
+      "creases_other": "{{count}} Falten in der fertigen Form.",
+      "explained": "{{moves}} durch benannte Züge, {{bases}} durch bekannte Grundformen, {{collapse}} durch geführten Kollaps.",
+      "proofFailed": "Die gesamte Folge wurde von einem leeren Blatt aus abgespielt und erreichte die fertige Form nicht.",
+      "proofNotRun": "Die gesamte Folge wurde nicht abgespielt.",
+      "proofPassed": "Die gesamte Folge wurde von einem leeren Blatt aus abgespielt und erreichte die fertige Form.",
+      "unresolved_one": "1 Faltlinie hat weder Konstruktion noch Beschriftung.",
+      "unresolved_other": "{{count}} Faltlinien haben weder Konstruktion noch Beschriftung."
+    },
+    "title": "Anleitung erstellen",
+    "verb": {
+      "cancel": "Abbrechen",
+      "cards": "Vorfalten-Karten im Diagramm",
+      "diagram": "Diagramm",
+      "foldRefused": "Die Faltfolge konnte nicht erstellt werden. Schritt {{step}}: {{reason}}",
+      "foldSequence": "Faltfolge",
+      "make": "Anleitung erstellen",
+      "makeAgain": "Erneut erstellen",
+      "noCards": "Dieser Plan enthält keine Vorfalten",
+      "noPlan": "Es gibt keinen Plan, aus dem dies erstellt werden könnte",
+      "stop": "Stopp",
+      "stopping": "Wird gestoppt…"
+    }
+  },
   "layerOrder": {
     "apply": "Anwenden",
     "applyBusy": "Warte, bis die Prüfung fertig ist",

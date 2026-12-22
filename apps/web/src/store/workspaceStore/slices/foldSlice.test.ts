@@ -646,3 +646,46 @@ describe('the Fold slice', () => {
     expect(state().oristudioCpHistoryPast).toBe(cpPast);
   });
 });
+
+describe('appendFoldSequence', () => {
+  const instructions = () => {
+    const [held] = readFoldSequences([writtenSequence()]);
+    return { ...held!, document: { ...held!.document, id: 'fold-instructions', title: 'Made' } };
+  };
+
+  it('adds a sequence to a project with none, without the empty one an edit starts from', () => {
+    expect(state().appendFoldSequence(instructions())).toBe('fold-instructions');
+    expect(state().foldSequences.map((held) => held.document.id)).toEqual(['fold-instructions']);
+    expect(state().foldReader).toMatchObject({ sequenceId: 'fold-instructions' });
+  });
+
+  it('keeps the owner’s sequences, after the new one, which is the one shown', () => {
+    const a = state().commitFoldStep(valley(null))!;
+    const ownerId = shown().id;
+    const ownerSteps = stepIds();
+    state().appendFoldSequence(instructions());
+    expect(state().foldSequences.map((held) => held.document.id)).toEqual([
+      'fold-instructions',
+      ownerId,
+    ]);
+    expect(state().foldSequences[1]!.document.steps.map((node) => node.id)).toEqual(ownerSteps);
+    expect(ownerSteps).toEqual([a]);
+    expect(shown().id).toBe('fold-instructions');
+  });
+
+  it('is one undo step that gives the owner’s sequence back', () => {
+    state().commitFoldStep(valley(null));
+    const ownerId = shown().id;
+    state().appendFoldSequence(instructions());
+    expect(state().foldHistory.past.at(-1)?.label).toBe('Add instructions sequence');
+    expect(state().undoFold()).toBe(true);
+    expect(state().foldSequences.map((held) => held.document.id)).toEqual([ownerId]);
+  });
+
+  it('adds nothing for sequences that have been replaced since', () => {
+    const stale = state().foldLoadId;
+    state().installFoldSequences([], null);
+    expect(state().appendFoldSequence(instructions(), { loadId: stale })).toBeNull();
+    expect(state().foldSequences).toEqual([]);
+  });
+});

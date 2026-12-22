@@ -124,6 +124,16 @@ export const createFoldSlice: WorkspaceSliceCreator<FoldSlice> = (set, get) => {
         foldReader: settledFoldReader(reader, sequences),
       }),
 
+    appendFoldSequence: (sequence, { loadId } = {}) => {
+      if (outlived(loadId)) return null;
+      // A project with none is handed an empty sequence to edit (`base`); this one replaces it, not joins it.
+      const owned = get().foldSequences.length > 0;
+      const next = documentHistory.commit('Add instructions sequence', (sequences) =>
+        owned ? [sequence, ...sequences] : [sequence]
+      );
+      return next ? sequence.document.id : null;
+    },
+
     commitFoldStep: (draft, { loadId, batch } = {}) => {
       if (outlived(loadId)) return null;
       let stepId: string | null = null;

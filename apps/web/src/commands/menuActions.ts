@@ -51,6 +51,7 @@ import { endOpenCanvasSessions } from '../cp-workspace/canvasObjects/canvasSessi
 import type { FoldMenuVerb } from '../fold/sequence/foldCommands';
 import { loadFold } from '../workspaces/foldGateway';
 import { openImportCreasePattern } from '../lib/importCreasePatternEntry';
+import { openInstructionsDialog } from '../cp-workspace/instructions/instructionsDialogStore';
 import { runToolHistory } from '../workspaces/toolHistory';
 import { isShortcutBarrierOpen } from '../keyboard/shortcutDispatcher';
 import { runModalHistory, type ModalHistoryVerb } from '../keyboard/dialogShortcuts';
@@ -500,6 +501,7 @@ const HELD_BEHIND_MODAL_ACTIONS: ReadonlySet<MenuActionId> = new Set<MenuActionI
   'edit.redo',
   ...(Object.keys(VIEW_PANEL_ACTIONS) as MenuActionId[]),
   'cp.analyzeReferences',
+  'cp.makeInstructions',
   'file.new',
   'file.open',
   'file.importAdd',
@@ -1029,9 +1031,10 @@ export function createMenuActionHandler(deps: MenuActionDependencies) {
       case 'cp.exactSolve':
         window.dispatchEvent(new CustomEvent(CP_EXACT_SOLVE_REQUEST_EVENT));
         return true;
-      // Phase 4 (Make instructions) wires this: the import review's Continue
-      // dispatches it, and until then it opens nothing.
+      // The dialog is the run's window: opening it starts nothing, and a run
+      // already live is shown there, not started again.
       case 'cp.makeInstructions':
+        openInstructionsDialog();
         return true;
       // Reading, not authoring: it opens the References workspace and asks it
       // to analyse the pattern. The request is a store counter rather than a
