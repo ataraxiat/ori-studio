@@ -82,10 +82,12 @@ pub enum Placement {
     /// On top for a valley, underneath for a mountain.
     #[default]
     OnTop,
-    /// A tuck: just over the stationary face containing the sheet point.
-    /// Accepted only if the state it lands validates (research §4.4).
+    /// A tuck: just over the stationary face containing the sheet point,
+    /// with the paper joined to it across flat creases. Accepted only if the
+    /// state it lands validates (research §4.4).
     Over { at: Point },
-    /// A tuck: just under the stationary face containing the sheet point.
+    /// A tuck: just under the stationary face containing the sheet point,
+    /// with the paper joined to it across flat creases.
     Under { at: Point },
 }
 

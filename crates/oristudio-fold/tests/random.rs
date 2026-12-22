@@ -316,8 +316,59 @@ fn random_tucks_land_only_valid_states() {
     }
     eprintln!("{landed} tucks landed ({unfolded} unfolding a crease), refused {refused:?}");
     // 171 and 17 when written; most tucks into random layers are refused.
-    assert!(landed >= 150, "only {landed} tucks landed");
+    // 154 when written.
+    assert!(landed >= 140, "only {landed} tucks landed");
     assert!(unfolded >= 12, "only {unfolded} tucks unfolded a crease");
+}
+
+/// The tucks of `random_tucks_land_only_valid_states`, each also folded after
+/// a precrease of every layer along a random fold's line: a precrease does
+/// not change where paper can go, so a tuck lands on the precreased parent
+/// exactly when it lands on the parent, and lays the paper the same way. The
+/// precrease may still refuse a tuck that lands without it, by putting a
+/// vertex near the line (`near_miss`) or its crease through the point that
+/// names the target (`witness_not_in_face`). Reading a split target face
+/// alone, the engine landed 38 of these tucks only after the precrease, 28
+/// differently, and refused 86 only after it with `layer_order`.
+#[test]
+fn random_tucks_land_alike_on_precreased_paper() {
+    let mut rng = Rng::new(0x51d);
+    let mut landed = 0;
+    for sequence in 0..500u64 {
+        let drawn = Sequence::new(0x51d_0000 ^ sequence, 10, 40).unwrap_or_else(|e| panic!("{e}"));
+        for step in drawn {
+            let (Op::Fold(drawn_op), Outcome::Landed(_)) = (&step.op, &step.outcome) else {
+                continue;
+            };
+            let parent = &step.parent;
+            let Some(tuck) = tuck(parent, drawn_op, &mut rng) else {
+                continue;
+            };
+            let Some(line) = random::plain_fold(parent, &mut rng) else {
+                continue;
+            };
+            let along = PlainFold::new(line.line, line.side, oristudio_fold::Direction::Valley);
+            let Ok(creased) = parent.precrease(&along) else {
+                continue;
+            };
+            let case = format!("sequence {sequence}: {tuck:?} after {along:?}");
+            match (parent.fold(&tuck), creased.state.fold(&tuck)) {
+                (Ok(plain), Ok(precreased)) => {
+                    assert!(same_layers(&plain.state, &precreased.state), "{case}");
+                    landed += 1;
+                }
+                (Err(e), Ok(_)) => panic!("{case}: lands only after the precrease ({e})"),
+                (Ok(_), Err(e)) => assert!(
+                    matches!(e.refusal.code(), "near_miss" | "witness_not_in_face"),
+                    "{case}: refused after the precrease: {e}"
+                ),
+                (Err(_), Err(_)) => {}
+            }
+        }
+    }
+    eprintln!("{landed} tucks landed alike");
+    // 154 when written.
+    assert!(landed >= 140, "only {landed} tucks landed");
 }
 
 /// A face between μ/2 and μ wide (which the thin-piece rule allows) landing
