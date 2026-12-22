@@ -6,11 +6,13 @@
 //! for each side the flaps the engine finds there.
 //!
 //! **Undo.** The engine's own inverse first: a plain fold along the line
-//! that moves a flap and only unfolds (it creates and refolds nothing),
-//! which is how the engine unfolds (`oristudio-fold`'s golden test g10).
-//! A flap the engine will not unfold that way (one tucked under a layer
-//! cannot swing out past it) has the creases hinging it on the line opened
-//! by a rewrite instead ([`crate::rewrite`]).
+//! that moves a flap, unfolds some of the creases on it and creates none,
+//! which is how the engine unfolds (`oristudio-fold`'s golden test g10). A
+//! book fold, which turns layers over along a line that already holds
+//! creases, refolds some of them as it unfolds others, and so does its
+//! inverse. A flap the engine will not unfold that way (one tucked under a
+//! layer cannot swing out past it) has the creases hinging it on the line
+//! opened by a rewrite instead ([`crate::rewrite`]).
 //!
 //! **Prove.** The forward plain fold, its line taken into the parent's frame
 //! through the sheet points of a crease on it, must land a state of the
@@ -96,8 +98,8 @@ fn undo(child: &State, fold_line: &FoldLine, side: Side) -> Vec<Undone> {
     undone
 }
 
-/// The plain folds along the line that move the flaps at `at` and only
-/// unfold.
+/// The plain folds along the line that move the flaps at `at`, unfold and
+/// create nothing.
 fn unfold(child: &State, fold_line: &FoldLine, side: Side, at: Vec<Point>) -> Vec<Undone> {
     DIRECTIONS
         .iter()
@@ -106,10 +108,8 @@ fn unfold(child: &State, fold_line: &FoldLine, side: Side, at: Vec<Point>) -> Ve
                 .with_seed(Seed::Flaps { at: at.clone() });
             let folded = child.fold(&op).ok()?;
             let report = &folded.report;
-            let only_unfolds = !report.unfolded.is_empty()
-                && report.created.is_empty()
-                && report.refolded.is_empty();
-            only_unfolds.then(|| Undone {
+            let undoes = !report.unfolded.is_empty() && report.created.is_empty();
+            undoes.then(|| Undone {
                 moved: report
                     .analysis
                     .moving

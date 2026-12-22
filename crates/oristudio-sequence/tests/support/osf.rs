@@ -139,3 +139,34 @@ fn seed(seed: &Value) -> Seed {
 fn point(value: &Value) -> Point {
     serde_json::from_value(value.clone()).unwrap_or_else(|e| panic!("a point: {e}"))
 }
+
+/// The plain folds (not precreases) among `frog-lily.osf`'s steps 1 to
+/// `last`, each from the state the steps before it land.
+pub fn frog_lily_plain_steps(last: usize) -> Vec<super::PlainStep> {
+    let path = super::repo_root().join("tests/fixtures/cp-instructions/frog-lily.osf");
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let osf: Value = serde_json::from_str(&text).unwrap_or_else(|e| panic!("frog-lily.osf: {e}"));
+    let blank = super::square();
+    let stored = steps(&osf);
+    let (_, states) = plan_ops(&blank, stored);
+    stored
+        .iter()
+        .take(last)
+        .enumerate()
+        .filter_map(|(i, step)| match engine_op(&states[i], step) {
+            EngineOp::Fold(fold) => {
+                let child = states[i]
+                    .fold(&fold)
+                    .unwrap_or_else(|e| panic!("step {}: {e}", i + 1))
+                    .state;
+                Some(super::PlainStep {
+                    label: format!("frog-lily step {}", i + 1),
+                    parent: states[i].clone(),
+                    fold,
+                    child,
+                })
+            }
+            _ => None,
+        })
+        .collect()
+}
