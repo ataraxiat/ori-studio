@@ -36,6 +36,10 @@ import {
   installReferencesPlanCache,
   referencesPlanCacheForSave,
 } from '../../../cp-workspace/references/referencesPlanCacheStore';
+import {
+  installInstructionsRecord,
+  instructionsRecordForSave,
+} from '../../../cp-workspace/instructions/instructionsRecordStore';
 import { referencesReaderStateFor } from '../../../cp-workspace/references/referencesReaderState';
 import { chosenSheet } from '../../../cp-workspace/references/referencesSheets';
 import { referencesResultsSnapshot } from '../../../cp-workspace/references/referencesResults';
@@ -1413,6 +1417,13 @@ export const createProjectSlice: WorkspaceSliceCreator<ProjectSlice> = (set, get
       planCache?.documentId === nativeDocument.id ? planCache.value : null,
       documentState.loadSerial
     );
+    // And the Make instructions plan, kept the same way: the record answers to
+    // this load serial alone, and one it cannot read is dropped, not shown.
+    const instructions = artifacts.instructions;
+    installInstructionsRecord(
+      instructions?.documentId === nativeDocument.id ? instructions.value : null,
+      documentState.loadSerial
+    );
     const restoredSelection = nativeDocument.viewState.selection ?? emptyOristudioCpSelection();
     // Folded figure ids, for the same reason: the file's, and every one its
     // layer order and spread bags name, so no figure folded this session takes
@@ -2125,6 +2136,7 @@ export const createProjectSlice: WorkspaceSliceCreator<ProjectSlice> = (set, get
       foldedFigures: await foldedFiguresForSave(),
       activeFoldedFigureId: get().oristudioCpActiveFoldedFigureId,
       ...(await referencesForSave(documentState)),
+      instructionsArtifact: instructionsRecordForSave(documentState.loadSerial),
       lineage: get().oristudioCpLineage ?? importedCpLineage(),
       images: get().oristudioCpAnnotations.filter(isImageAnnotation),
       textAnnotations: get().oristudioCpAnnotations.filter(isTextAnnotation),

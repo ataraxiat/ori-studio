@@ -31,6 +31,7 @@
     "fixInaccurate": "부정확한 접힘선 수정...",
     "makeAuxiliary": "보조선으로 지정",
     "makeEdge": "경계로 지정",
+    "makeInstructions": "설명서 만들기…",
     "makeMountain": "산으로 지정",
     "makeUnassigned": "미지정으로 설정",
     "makeUnassignedKeepDirection": "미지정으로 설정(방향 유지)",

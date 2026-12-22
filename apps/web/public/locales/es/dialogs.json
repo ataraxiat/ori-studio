@@ -662,6 +662,151 @@
     "title": "Importar patrón de pliegues",
     "unassignedNote": "En este dibujo no se distingue monte de valle, así que esos pliegues se importan sin asignar. Asigna cada uno en Editar antes de crear instrucciones."
   },
+  "instructions": {
+    "base": {
+      "bird": "base de pájaro",
+      "blintz": "base blintz",
+      "fish": "base de pez",
+      "frog": "base de rana",
+      "kite": "base de cometa",
+      "preliminary": "base preliminar",
+      "waterbomb": "base de bomba de agua"
+    },
+    "built": {
+      "cards": "Tarjetas de prepliegue",
+      "diagram": "Diagrama",
+      "foldSequence": "Secuencia de plegado"
+    },
+    "foldTitle": "Instrucciones de plegado",
+    "forms": {
+      "back": "Reverso de la forma terminada {{number}}",
+      "front": "Anverso de la forma terminada {{number}}",
+      "heading": "Elige la forma terminada",
+      "lead": "Este patrón de pliegues se pliega plano de más de una forma. Elige aquella para la que quieres crear instrucciones.",
+      "leadMore_one": "Este patrón de pliegues se pliega plano de más formas de las que se listan aquí. Elige una de las primeras {{count}}.",
+      "leadMore_many": "Este patrón de pliegues se pliega plano de más formas de las que se listan aquí. Elige una de las primeras {{count}}.",
+      "leadMore_other": "Este patrón de pliegues se pliega plano de más formas de las que se listan aquí. Elige una de las primeras {{count}}.",
+      "loading": "Dibujando…",
+      "noPicture": "Sin imagen",
+      "use": "Usar la forma {{number}}"
+    },
+    "fresh": {
+      "engineChanged": "Estas instrucciones se crearon con otra versión del motor. Créalas de nuevo para usar esta.",
+      "patternChanged": "El patrón de pliegues ha cambiado desde que se crearon estas instrucciones. Créalas de nuevo para que coincidan."
+    },
+    "lead": "Crea los pasos para plegar este patrón de pliegues desde un cuadrado en blanco. Cada paso indica hasta dónde se comprobó.",
+    "move": {
+      "closedSink": "Hundimiento cerrado",
+      "crimp": "Pliegue escalonado",
+      "fold": "Plegar",
+      "insideReverse": "Pliegue inverso interior",
+      "openSink": "Hundimiento abierto",
+      "outsideReverse": "Pliegue inverso exterior",
+      "petal": "Pliegue pétalo",
+      "rabbitEar": "Oreja de conejo",
+      "squash": "Pliegue aplastado",
+      "swivel": "Pliegue giratorio",
+      "tuck": "Pliegue de inserción"
+    },
+    "noMoveSearch": "Esta versión no busca movimientos con nombre. Aquí un plan es una base conocida o un colapso guiado.",
+    "outputRefusal": {
+      "capture": "Plegar no pudo dibujar los pasos, así que no se añadió ninguno.",
+      "cards": "No se pudieron añadir las tarjetas al Diagrama.",
+      "diagram": "El Diagrama no pudo recibir los pasos.",
+      "draft": "No se pudo crear la secuencia de plegado. Paso {{step}}.",
+      "noCards": "Este plan no incluye prepliegues.",
+      "noPlan": "No hay ningún plan a partir del cual crear esto.",
+      "notAdded": "No se pudo añadir la secuencia de plegado.",
+      "unreadable": "La secuencia de plegado tiene un paso que esta versión de Ori Studio no puede leer."
+    },
+    "outputs": {
+      "building": "Añadiendo…",
+      "done": "Añadido: {{output}}",
+      "heading": "Usar este plan"
+    },
+    "progress": {
+      "elapsed": "{{seconds}} s",
+      "states_one": "{{count}} estado probado",
+      "states_many": "{{count}} estados probados",
+      "states_other": "{{count}} estados probados",
+      "stopping": "Deteniendo. El plan se hace con lo encontrado."
+    },
+    "proof": {
+      "guidance": "Orientativo: solo se comprueban el inicio y el final",
+      "judgement": "Juzgado a ojo, sin comprobar",
+      "replayed": "Comprobado por reproducción"
+    },
+    "refusal": {
+      "noFinishedForm": "No se encontró ninguna forma terminada para este patrón de pliegues.",
+      "noPattern": "No hay ningún patrón de pliegues para el que crear instrucciones.",
+      "unavailable": "Crear instrucciones no está disponible en esta versión.",
+      "unreadable": "No se pudo leer el plan, así que no se usó."
+    },
+    "stage": {
+      "building": "Ubicando pliegues y reproduciendo la secuencia",
+      "choosing": "Eligiendo la forma terminada",
+      "opening": "Leyendo el patrón de pliegues",
+      "searching": "Buscando movimientos"
+    },
+    "status": {
+      "collapseOnly": "Solo colapso",
+      "collapseOnlyMeaning": "Un colapso solo orientativo llega a la forma terminada. Solo se comprueban su inicio y su final.",
+      "collapseThenMoves": "Colapso y luego movimientos",
+      "collapseThenMovesMeaning": "Un colapso que es solo orientativo, y luego pliegues comprobados movimiento a movimiento.",
+      "failed": "Fallido",
+      "failedMeaning": "No se pudieron crear instrucciones para este patrón de pliegues.",
+      "moveByMove": "Movimiento a movimiento",
+      "moveByMoveMeaning": "Cada pliegue es un movimiento comprobado o una base conocida."
+    },
+    "step": {
+      "along": "A lo largo de {{part}}.",
+      "base": "Plegar la {{base}}",
+      "collapse": "Colapsar el papel marcado",
+      "precrease": "Hacer un pliegue",
+      "repeat_one": "Repetir el movimiento ({{count}} copias)",
+      "repeat_many": "Repetir el movimiento ({{count}} copias)",
+      "repeat_other": "Repetir el movimiento ({{count}} copias)",
+      "turnOver": "Dar la vuelta al papel"
+    },
+    "steps": {
+      "heading": "Pasos"
+    },
+    "stop": {
+      "complete": "La búsqueda llegó a una hoja plana o a una base conocida.",
+      "exhausted": "La búsqueda se quedó sin movimientos que probar.",
+      "finalProofFailed": "Falló la comprobación final de toda la secuencia.",
+      "noFinishedForm": "El motor no encontró ninguna forma terminada.",
+      "stateLimit": "La búsqueda alcanzó su límite de estados.",
+      "stopped": "La búsqueda se detuvo y el plan se hizo con lo que encontró.",
+      "timeLimit": "La búsqueda alcanzó su límite de tiempo."
+    },
+    "summary": {
+      "creases_one": "1 pliegue en la forma terminada.",
+      "creases_many": "{{count}} pliegues en la forma terminada.",
+      "creases_other": "{{count}} pliegues en la forma terminada.",
+      "explained": "{{moves}} con movimientos con nombre, {{bases}} con bases conocidas, {{collapse}} con colapso guiado.",
+      "proofFailed": "Toda la secuencia se reprodujo desde una hoja en blanco y no llegó a la forma terminada.",
+      "proofNotRun": "No se reprodujo la secuencia completa.",
+      "proofPassed": "Toda la secuencia se reprodujo desde una hoja en blanco y llegó a la forma terminada.",
+      "unresolved_one": "1 línea de pliegue no tiene construcción ni etiqueta.",
+      "unresolved_many": "{{count}} líneas de pliegue no tienen construcción ni etiqueta.",
+      "unresolved_other": "{{count}} líneas de pliegue no tienen construcción ni etiqueta."
+    },
+    "title": "Crear instrucciones",
+    "verb": {
+      "cancel": "Cancelar",
+      "cards": "Tarjetas de prepliegue en el Diagrama",
+      "diagram": "Diagrama",
+      "foldRefused": "No se pudo crear la secuencia de plegado. Paso {{step}}: {{reason}}",
+      "foldSequence": "Secuencia de plegado",
+      "make": "Crear instrucciones",
+      "makeAgain": "Crear de nuevo",
+      "noCards": "Este plan no incluye prepliegues",
+      "noPlan": "No hay ningún plan a partir del cual crear esto",
+      "stop": "Detener",
+      "stopping": "Deteniendo…"
+    }
+  },
   "layerOrder": {
     "apply": "Aplicar",
     "applyBusy": "Espera a que termine la comprobación",

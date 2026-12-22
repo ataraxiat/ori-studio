@@ -31,6 +31,7 @@
     "fixInaccurate": "修正不精确折痕...",
     "makeAuxiliary": "设为辅助线",
     "makeEdge": "设为边界线",
+    "makeInstructions": "生成说明…",
     "makeMountain": "设为山折",
     "makeUnassigned": "设为未指定",
     "makeUnassignedKeepDirection": "设为未指定（保留方向）",

@@ -622,6 +622,141 @@
     "title": "导入折痕图",
     "unassignedNote": "此图无法区分山折和谷折，因此这些折痕将以未指定导入。制作折纸说明前，请在编辑中逐条指定。"
   },
+  "instructions": {
+    "base": {
+      "bird": "鸟形基本形",
+      "blintz": "布林茨基本形",
+      "fish": "鱼形基本形",
+      "frog": "蛙形基本形",
+      "kite": "风筝基本形",
+      "preliminary": "方形基本形",
+      "waterbomb": "水雷基本形"
+    },
+    "built": {
+      "cards": "预折卡片",
+      "diagram": "图解",
+      "foldSequence": "折叠序列"
+    },
+    "foldTitle": "折纸说明",
+    "forms": {
+      "back": "折好的形态 {{number}} 的背面",
+      "front": "折好的形态 {{number}} 的正面",
+      "heading": "选择折好的形态",
+      "lead": "此折痕图有不止一种平折方式。请选择要为其生成说明的那一种。",
+      "leadMore_other": "此折痕图有比这里列出的更多种平折方式。请从前 {{count}} 种中选择。",
+      "loading": "正在绘制…",
+      "noPicture": "无图片",
+      "use": "使用形态 {{number}}"
+    },
+    "fresh": {
+      "engineChanged": "这些说明由另一版本的引擎生成。请重新生成以使用当前版本。",
+      "patternChanged": "自生成这些说明以来，折痕图已更改。请重新生成以使其匹配。"
+    },
+    "lead": "生成从空白正方形折出此折痕图的步骤。每个步骤都会说明它被证明到了什么程度。",
+    "move": {
+      "closedSink": "闭合内陷折",
+      "crimp": "阶梯折",
+      "fold": "折叠",
+      "insideReverse": "内翻折",
+      "openSink": "开放内陷折",
+      "outsideReverse": "外翻折",
+      "petal": "花瓣折",
+      "rabbitEar": "兔耳折",
+      "squash": "压平折",
+      "swivel": "旋转折",
+      "tuck": "插入折"
+    },
+    "noMoveSearch": "此版本不搜索具名步骤。这里的方案是已知基本形或引导塌折。",
+    "outputRefusal": {
+      "capture": "折叠无法绘制这些步骤，因此未添加任何步骤。",
+      "cards": "无法将卡片添加到图解。",
+      "diagram": "图解无法接收这些步骤。",
+      "draft": "无法生成折叠序列。第 {{step}} 步。",
+      "noCards": "此方案不含预折。",
+      "noPlan": "没有可据以生成的方案。",
+      "notAdded": "无法添加折叠序列。",
+      "unreadable": "折叠序列中有此版本 Ori Studio 无法读取的步骤。"
+    },
+    "outputs": {
+      "building": "正在添加…",
+      "done": "已添加：{{output}}",
+      "heading": "使用此方案"
+    },
+    "progress": {
+      "elapsed": "{{seconds}} 秒",
+      "states_other": "已尝试 {{count}} 个状态",
+      "stopping": "正在停止。方案将由已找到的内容生成。"
+    },
+    "proof": {
+      "guidance": "仅作指引：只证明了起点和终点",
+      "judgement": "凭目测判断，未经证明",
+      "replayed": "已通过重放证明"
+    },
+    "refusal": {
+      "noFinishedForm": "没有为此折痕图找到折好的形态。",
+      "noPattern": "没有可生成说明的折痕图。",
+      "unavailable": "此版本不支持“生成说明”。",
+      "unreadable": "无法读取该方案，因此未使用。"
+    },
+    "stage": {
+      "building": "正在定位折痕并重放步骤",
+      "choosing": "正在选择折好的形态",
+      "opening": "正在读取折痕图",
+      "searching": "正在搜索步骤"
+    },
+    "status": {
+      "collapseOnly": "仅塌折",
+      "collapseOnlyMeaning": "仅作指引的塌折到达折好的形态。只有起点和终点得到了证明。",
+      "collapseThenMoves": "先塌折，再逐步操作",
+      "collapseThenMovesMeaning": "先是仅作指引的塌折，随后是逐步证明过的折叠。",
+      "failed": "失败",
+      "failedMeaning": "无法为此折痕图生成说明。",
+      "moveByMove": "逐步操作",
+      "moveByMoveMeaning": "每一次折叠都是已证明的步骤或已知的基本形。"
+    },
+    "step": {
+      "along": "沿着{{part}}。",
+      "base": "折出{{base}}",
+      "collapse": "将已折出折痕的纸张塌折",
+      "precrease": "折出折痕",
+      "repeat_other": "重复该步骤（共 {{count}} 份）",
+      "turnOver": "翻转纸张"
+    },
+    "steps": {
+      "heading": "步骤"
+    },
+    "stop": {
+      "complete": "搜索到达了平整的纸张或已知的基本形。",
+      "exhausted": "搜索已没有可尝试的步骤。",
+      "finalProofFailed": "整个步骤序列的最终检查未通过。",
+      "noFinishedForm": "引擎没有找到折好的形态。",
+      "stateLimit": "搜索达到了状态数上限。",
+      "stopped": "搜索已停止，方案由已找到的内容生成。",
+      "timeLimit": "搜索达到了时间上限。"
+    },
+    "summary": {
+      "creases_other": "折好的形态中有 {{count}} 条折痕。",
+      "explained": "{{moves}} 条由具名步骤说明，{{bases}} 条由已知基本形说明，{{collapse}} 条由引导塌折说明。",
+      "proofFailed": "整个步骤序列从空白纸张开始重放，但没有到达折好的形态。",
+      "proofNotRun": "未对整个步骤序列进行重放。",
+      "proofPassed": "整个步骤序列从空白纸张开始重放，并到达了折好的形态。",
+      "unresolved_other": "有 {{count}} 条折线既没有作图方法，也没有标签。"
+    },
+    "title": "生成说明",
+    "verb": {
+      "cancel": "取消",
+      "cards": "将预折卡片加入图解",
+      "diagram": "图解",
+      "foldRefused": "无法生成折叠序列。第 {{step}} 步：{{reason}}",
+      "foldSequence": "折叠序列",
+      "make": "生成说明",
+      "makeAgain": "重新生成",
+      "noCards": "此方案不含预折",
+      "noPlan": "没有可据以生成的方案",
+      "stop": "停止",
+      "stopping": "正在停止…"
+    }
+  },
   "layerOrder": {
     "apply": "应用",
     "applyBusy": "请等待检查完成",

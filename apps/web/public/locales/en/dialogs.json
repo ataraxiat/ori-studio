@@ -642,6 +642,146 @@
     "title": "Import crease pattern",
     "unassignedNote": "Mountain and valley cannot be told apart in this drawing, so those creases import unassigned. Assign each one in Edit before you make instructions."
   },
+  "instructions": {
+    "base": {
+      "bird": "bird base",
+      "blintz": "blintz base",
+      "fish": "fish base",
+      "frog": "frog base",
+      "kite": "kite base",
+      "preliminary": "preliminary base",
+      "waterbomb": "waterbomb base"
+    },
+    "built": {
+      "cards": "Precrease cards",
+      "diagram": "Diagram",
+      "foldSequence": "Fold sequence"
+    },
+    "foldTitle": "Folding instructions",
+    "forms": {
+      "back": "Back of finished form {{number}}",
+      "front": "Front of finished form {{number}}",
+      "heading": "Choose the finished form",
+      "lead": "This crease pattern folds flat in more than one way. Choose the one you want to make instructions for.",
+      "leadMore_one": "This crease pattern folds flat in more ways than are listed here. Choose one of the first {{count}}.",
+      "leadMore_other": "This crease pattern folds flat in more ways than are listed here. Choose one of the first {{count}}.",
+      "loading": "Drawing…",
+      "noPicture": "No picture",
+      "use": "Use form {{number}}"
+    },
+    "fresh": {
+      "engineChanged": "These instructions were made with another version of the engine. Make them again to use this one.",
+      "patternChanged": "The crease pattern has changed since these instructions were made. Make them again to match it."
+    },
+    "lead": "Make steps for folding this crease pattern from a blank square. Each step says how much of it was proved.",
+    "move": {
+      "closedSink": "Closed sink",
+      "crimp": "Crimp",
+      "fold": "Fold",
+      "insideReverse": "Inside reverse fold",
+      "openSink": "Open sink",
+      "outsideReverse": "Outside reverse fold",
+      "petal": "Petal fold",
+      "rabbitEar": "Rabbit ear",
+      "squash": "Squash fold",
+      "swivel": "Swivel fold",
+      "tuck": "Tuck"
+    },
+    "noMoveSearch": "This build does not search for named moves. A plan here is a known base or a guided collapse.",
+    "outputRefusal": {
+      "capture": "Fold could not draw the steps, so none were added.",
+      "cards": "The cards could not be added to the Diagram.",
+      "diagram": "The Diagram could not take the steps.",
+      "draft": "The Fold sequence could not be made. Step {{step}}.",
+      "noCards": "This plan makes no precreases.",
+      "noPlan": "There is no plan to build this from.",
+      "notAdded": "The Fold sequence could not be added.",
+      "unreadable": "The Fold sequence has a step this version of Ori Studio cannot read."
+    },
+    "outputs": {
+      "building": "Adding…",
+      "done": "{{output}} added",
+      "heading": "Use this plan"
+    },
+    "progress": {
+      "elapsed": "{{seconds}} s",
+      "states_one": "{{count}} state tried",
+      "states_other": "{{count}} states tried",
+      "stopping": "Stopping. The plan is made from what was found."
+    },
+    "proof": {
+      "guidance": "Guidance: only the start and end are proved",
+      "judgement": "Judged by eye, not proved",
+      "replayed": "Proved by replay"
+    },
+    "refusal": {
+      "noFinishedForm": "No finished form was found for this crease pattern.",
+      "noPattern": "There is no crease pattern to make instructions for.",
+      "unavailable": "Make instructions is not available in this build.",
+      "unreadable": "The plan could not be read, so it was not used."
+    },
+    "stage": {
+      "building": "Locating creases and replaying the sequence",
+      "choosing": "Choosing the finished form",
+      "opening": "Reading the crease pattern",
+      "searching": "Searching for moves"
+    },
+    "status": {
+      "collapseOnly": "Collapse only",
+      "collapseOnlyMeaning": "A collapse that is guidance only reaches the finished form. Only its start and end are proved.",
+      "collapseThenMoves": "Collapse, then moves",
+      "collapseThenMovesMeaning": "A collapse that is guidance only, then folds that are proven move by move.",
+      "failed": "Failed",
+      "failedMeaning": "No instructions could be made for this crease pattern.",
+      "moveByMove": "Move by move",
+      "moveByMoveMeaning": "Every fold is a proven move or a known base."
+    },
+    "step": {
+      "along": "Along {{part}}.",
+      "base": "Fold the {{base}}",
+      "collapse": "Collapse the creased paper",
+      "precrease": "Make a crease",
+      "repeat_one": "Repeat the move ({{count}} copies)",
+      "repeat_other": "Repeat the move ({{count}} copies)",
+      "turnOver": "Turn the paper over"
+    },
+    "steps": {
+      "heading": "Steps"
+    },
+    "stop": {
+      "complete": "The search reached a flat sheet or a known base.",
+      "exhausted": "The search ran out of moves to try.",
+      "finalProofFailed": "The final check of the whole sequence failed.",
+      "noFinishedForm": "The engine found no finished form.",
+      "stateLimit": "The search reached its limit on states.",
+      "stopped": "The search was stopped, and the plan is made from what it found.",
+      "timeLimit": "The search reached its time limit."
+    },
+    "summary": {
+      "creases_one": "1 crease in the finished form.",
+      "creases_other": "{{count}} creases in the finished form.",
+      "explained": "{{moves}} by named moves, {{bases}} by known bases, {{collapse}} by guided collapse.",
+      "proofFailed": "The whole sequence was replayed from a blank sheet and did not reach the finished form.",
+      "proofNotRun": "The whole sequence was not replayed.",
+      "proofPassed": "The whole sequence was replayed from a blank sheet and reached the finished form.",
+      "unresolved_one": "1 fold line has no construction and no label.",
+      "unresolved_other": "{{count}} fold lines have no construction and no label."
+    },
+    "title": "Make instructions",
+    "verb": {
+      "cancel": "Cancel",
+      "cards": "Precrease cards in the Diagram",
+      "diagram": "Diagram",
+      "foldRefused": "The Fold sequence could not be made. Step {{step}}: {{reason}}",
+      "foldSequence": "Fold sequence",
+      "make": "Make instructions",
+      "makeAgain": "Make again",
+      "noCards": "This plan makes no precreases",
+      "noPlan": "There is no plan to build this from",
+      "stop": "Stop",
+      "stopping": "Stopping…"
+    }
+  },
   "layerOrder": {
     "apply": "Apply",
     "applyBusy": "Wait for the check to finish",

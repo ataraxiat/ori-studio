@@ -662,6 +662,151 @@
     "title": "Importar padrão de vincos",
     "unassignedNote": "Montanha e vale não se distinguem neste desenho, então esses vincos são importados como não atribuídos. Atribua cada um em Editar antes de criar instruções."
   },
+  "instructions": {
+    "base": {
+      "bird": "base de pássaro",
+      "blintz": "base blintz",
+      "fish": "base de peixe",
+      "frog": "base de sapo",
+      "kite": "base de pipa",
+      "preliminary": "base preliminar",
+      "waterbomb": "base de bomba d’água"
+    },
+    "built": {
+      "cards": "Cartões de pré-dobra",
+      "diagram": "Diagrama",
+      "foldSequence": "Sequência de dobras"
+    },
+    "foldTitle": "Instruções de dobradura",
+    "forms": {
+      "back": "Verso da forma final {{number}}",
+      "front": "Frente da forma final {{number}}",
+      "heading": "Escolha a forma final",
+      "lead": "Este padrão de vincos dobra plano de mais de uma maneira. Escolha aquela para a qual criar instruções.",
+      "leadMore_one": "Este padrão de vincos dobra plano de mais maneiras do que as listadas aqui. Escolha uma das primeiras {{count}}.",
+      "leadMore_many": "Este padrão de vincos dobra plano de mais maneiras do que as listadas aqui. Escolha uma das primeiras {{count}}.",
+      "leadMore_other": "Este padrão de vincos dobra plano de mais maneiras do que as listadas aqui. Escolha uma das primeiras {{count}}.",
+      "loading": "Desenhando…",
+      "noPicture": "Sem imagem",
+      "use": "Usar a forma {{number}}"
+    },
+    "fresh": {
+      "engineChanged": "Estas instruções foram criadas com outra versão do motor. Crie-as novamente para usar esta.",
+      "patternChanged": "O padrão de vincos mudou desde que estas instruções foram criadas. Crie-as novamente para que correspondam."
+    },
+    "lead": "Cria as etapas para dobrar este padrão de vincos a partir de um quadrado em branco. Cada etapa diz até onde foi comprovada.",
+    "move": {
+      "closedSink": "Afundamento fechado",
+      "crimp": "Dobra em degrau",
+      "fold": "Dobrar",
+      "insideReverse": "Dobra reversa interna",
+      "openSink": "Afundamento aberto",
+      "outsideReverse": "Dobra reversa externa",
+      "petal": "Dobra pétala",
+      "rabbitEar": "Orelha de coelho",
+      "squash": "Dobra achatada",
+      "swivel": "Dobra giratória",
+      "tuck": "Dobra de encaixe"
+    },
+    "noMoveSearch": "Esta versão não procura movimentos nomeados. Aqui, um plano é uma base conhecida ou um colapso guiado.",
+    "outputRefusal": {
+      "capture": "Dobrar não conseguiu desenhar as etapas, então nenhuma foi adicionada.",
+      "cards": "Não foi possível adicionar os cartões ao Diagrama.",
+      "diagram": "O Diagrama não conseguiu receber as etapas.",
+      "draft": "Não foi possível criar a sequência de dobras. Etapa {{step}}.",
+      "noCards": "Este plano não inclui pré-dobras.",
+      "noPlan": "Não há nenhum plano a partir do qual criar isto.",
+      "notAdded": "Não foi possível adicionar a sequência de dobras.",
+      "unreadable": "A sequência de dobras tem uma etapa que esta versão do Ori Studio não consegue ler."
+    },
+    "outputs": {
+      "building": "Adicionando…",
+      "done": "Adicionado: {{output}}",
+      "heading": "Usar este plano"
+    },
+    "progress": {
+      "elapsed": "{{seconds}} s",
+      "states_one": "{{count}} estado testado",
+      "states_many": "{{count}} estados testados",
+      "states_other": "{{count}} estados testados",
+      "stopping": "Parando. O plano é feito com o que foi encontrado."
+    },
+    "proof": {
+      "guidance": "Orientativo: só o início e o fim são comprovados",
+      "judgement": "Julgado a olho, sem comprovação",
+      "replayed": "Comprovado por reprodução"
+    },
+    "refusal": {
+      "noFinishedForm": "Nenhuma forma final foi encontrada para este padrão de vincos.",
+      "noPattern": "Não há nenhum padrão de vincos para criar instruções.",
+      "unavailable": "Criar instruções não está disponível nesta versão.",
+      "unreadable": "Não foi possível ler o plano, então ele não foi usado."
+    },
+    "stage": {
+      "building": "Localizando vincos e reproduzindo a sequência",
+      "choosing": "Escolhendo a forma final",
+      "opening": "Lendo o padrão de vincos",
+      "searching": "Buscando movimentos"
+    },
+    "status": {
+      "collapseOnly": "Somente colapso",
+      "collapseOnlyMeaning": "Um colapso apenas orientativo chega à forma final. Só o início e o fim são comprovados.",
+      "collapseThenMoves": "Colapso e depois movimentos",
+      "collapseThenMovesMeaning": "Um colapso apenas orientativo, seguido de dobras comprovadas movimento a movimento.",
+      "failed": "Falhou",
+      "failedMeaning": "Não foi possível criar instruções para este padrão de vincos.",
+      "moveByMove": "Movimento a movimento",
+      "moveByMoveMeaning": "Cada dobra é um movimento comprovado ou uma base conhecida."
+    },
+    "step": {
+      "along": "Ao longo de {{part}}.",
+      "base": "Dobrar a {{base}}",
+      "collapse": "Colapsar o papel vincado",
+      "precrease": "Fazer um vinco",
+      "repeat_one": "Repetir o movimento ({{count}} cópias)",
+      "repeat_many": "Repetir o movimento ({{count}} cópias)",
+      "repeat_other": "Repetir o movimento ({{count}} cópias)",
+      "turnOver": "Virar o papel"
+    },
+    "steps": {
+      "heading": "Etapas"
+    },
+    "stop": {
+      "complete": "A busca chegou a uma folha plana ou a uma base conhecida.",
+      "exhausted": "A busca ficou sem movimentos para tentar.",
+      "finalProofFailed": "A verificação final de toda a sequência falhou.",
+      "noFinishedForm": "O motor não encontrou nenhuma forma final.",
+      "stateLimit": "A busca atingiu seu limite de estados.",
+      "stopped": "A busca foi interrompida e o plano foi feito com o que ela encontrou.",
+      "timeLimit": "A busca atingiu seu limite de tempo."
+    },
+    "summary": {
+      "creases_one": "1 vinco na forma final.",
+      "creases_many": "{{count}} vincos na forma final.",
+      "creases_other": "{{count}} vincos na forma final.",
+      "explained": "{{moves}} por movimentos nomeados, {{bases}} por bases conhecidas, {{collapse}} por colapso guiado.",
+      "proofFailed": "A sequência inteira foi reproduzida a partir de uma folha em branco e não chegou à forma final.",
+      "proofNotRun": "A sequência inteira não foi reproduzida.",
+      "proofPassed": "A sequência inteira foi reproduzida a partir de uma folha em branco e chegou à forma final.",
+      "unresolved_one": "1 linha de dobra não tem construção nem rótulo.",
+      "unresolved_many": "{{count}} linhas de dobra não têm construção nem rótulo.",
+      "unresolved_other": "{{count}} linhas de dobra não têm construção nem rótulo."
+    },
+    "title": "Criar instruções",
+    "verb": {
+      "cancel": "Cancelar",
+      "cards": "Cartões de pré-dobra no Diagrama",
+      "diagram": "Diagrama",
+      "foldRefused": "Não foi possível criar a sequência de dobras. Etapa {{step}}: {{reason}}",
+      "foldSequence": "Sequência de dobras",
+      "make": "Criar instruções",
+      "makeAgain": "Criar novamente",
+      "noCards": "Este plano não inclui pré-dobras",
+      "noPlan": "Não há nenhum plano a partir do qual criar isto",
+      "stop": "Parar",
+      "stopping": "Parando…"
+    }
+  },
   "layerOrder": {
     "apply": "Aplicar",
     "applyBusy": "Aguarde a verificação terminar",

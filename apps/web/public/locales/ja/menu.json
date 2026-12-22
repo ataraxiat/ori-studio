@@ -31,6 +31,7 @@
     "fixInaccurate": "不正確な折り線を修正...",
     "makeAuxiliary": "補助線にする",
     "makeEdge": "境界線にする",
+    "makeInstructions": "折り方を作成…",
     "makeMountain": "山折りにする",
     "makeUnassigned": "未割り当てにする",
     "makeUnassignedKeepDirection": "未割り当てにする（方向を保持）",

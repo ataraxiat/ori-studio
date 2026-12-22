@@ -654,6 +654,13 @@ export function getMenuBarDef(
             },
           ],
         },
+        { type: 'separator' },
+        {
+          type: 'action',
+          id: 'cp.makeInstructions',
+          label: t('menu:cp.makeInstructions', 'Make Instructions…'),
+        },
+        { type: 'separator' },
         {
           type: 'submenu',
           label: t('menu:cp.annotations', 'Annotations'),
