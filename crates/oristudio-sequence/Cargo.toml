@@ -1,0 +1,40 @@
+[package]
+name = "oristudio-sequence"
+version.workspace = true
+publish.workspace = true
+edition.workspace = true
+# Original work: the sequencer's plan format, the FOLD reader, the corpus
+# loader and the harness report. No code is ported from the removed
+# `treemaker-sequence`, Flat-Folder or any upstream. Finished forms and every
+# fold are `oristudio-fold`'s; the corpus is Flat-Folder's examples, read from
+# outside the repository.
+license = "MIT OR Apache-2.0"
+description = "Crease pattern to folding instructions: the sequencer's plan format, corpus harness and report for Ori Studio"
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["origami", "folding", "instructions"]
+categories = ["algorithms", "mathematics"]
+include = [
+    "Cargo.toml",
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "README.md",
+    "src/**",
+    "tests/**",
+]
+
+[lints]
+workspace = true
+
+[dependencies]
+oristudio-fold = { path = "../oristudio-fold" }
+oristudio-geometry = { path = "../oristudio-geometry" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+
+[[bin]]
+name = "cp-instructions-report"
+path = "src/bin/cp-instructions-report.rs"

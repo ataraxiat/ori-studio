@@ -17,6 +17,7 @@ members = [
     "crates/oristudio-layer-spread-wasm",
     "crates/oristudio-fold",
     "crates/oristudio-fold-wasm",
+    "crates/oristudio-sequence",
     "crates/oristudio-pdf",
     "crates/oristudio-pdf-wasm",
     "crates/treemaker-flatfold",

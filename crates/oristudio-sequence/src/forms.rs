@@ -1,0 +1,165 @@
+//! Finished forms (spec 6.1): the layer orders a crease pattern folds to.
+//!
+//! The engine imports the pattern, completes its layer orders per independent
+//! component, and lists them. A form is one pick: a choice vector, one index
+//! into each component's orders, and the state it gives. The index of a form
+//! in its [`FormSet`] is the position of its choice in the engine's
+//! enumeration order, which is what the report calls "order N".
+
+use oristudio_fold::{
+    CompletionLimits, Completions, ImportRefusal, ImportTarget, ImportedPattern, StartSide, State,
+};
+use serde::{Deserialize, Serialize};
+
+use crate::fold_input::FoldPattern;
+
+/// The spec's harness tries this many orders per pattern.
+pub const DEFAULT_ORDERS: usize = 16;
+
+/// Where the engine refused a pattern, and why, in its own words.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, thiserror::Error)]
+#[error("{message} ({code})")]
+pub struct Refusal {
+    pub stage: RefusalStage,
+    /// The engine's stable code, e.g. `import_no_order`.
+    pub code: String,
+    pub message: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RefusalStage {
+    Read,
+    Import,
+    Completion,
+    State,
+}
+
+impl Refusal {
+    pub fn read(error: &crate::fold_input::FoldReadError) -> Refusal {
+        Refusal {
+            stage: RefusalStage::Read,
+            code: error.code().to_string(),
+            message: error.to_string(),
+        }
+    }
+
+    fn engine(stage: RefusalStage, refusal: &ImportRefusal) -> Refusal {
+        Refusal {
+            stage,
+            code: refusal.code().to_string(),
+            message: refusal.to_string(),
+        }
+    }
+}
+
+/// How many layer orders a pattern has. When `exact` is false the number is a
+/// lower bound: a component listed more than the cap, or the product
+/// saturated.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OrderCount {
+    pub orders: u64,
+    pub exact: bool,
+}
+
+/// The finished state under one layer order.
+#[derive(Debug, Clone)]
+pub struct FinishedForm {
+    /// Position in the set's enumeration order.
+    pub index: usize,
+    /// One index per component of the completion: the order's identity.
+    pub choice: Vec<usize>,
+    pub state: State,
+    /// Hash of the pattern this form folds, for the plan.
+    pub input_hash: String,
+}
+
+/// A pattern's layer orders, enumerated up to a cap.
+#[derive(Debug)]
+pub struct FormSet {
+    pattern: ImportedPattern,
+    completions: Completions,
+    choices: Vec<Vec<usize>>,
+    more: bool,
+    input_hash: String,
+}
+
+impl FormSet {
+    /// Import and complete `pattern`, listing its first `cap` orders.
+    pub fn enumerate(
+        pattern: &FoldPattern,
+        cap: usize,
+        limits: &CompletionLimits,
+    ) -> Result<FormSet, Refusal> {
+        let imported = ImportedPattern::new(
+            &pattern.input,
+            ImportTarget::Empty {
+                start: StartSide::Front,
+            },
+        )
+        .map_err(|refusal| Refusal::engine(RefusalStage::Import, &refusal))?;
+        let completions = imported
+            .complete(limits)
+            .map_err(|refusal| Refusal::engine(RefusalStage::Completion, &refusal))?;
+        let (choices, more) = completions.picks(cap.max(1));
+        Ok(FormSet {
+            pattern: imported,
+            completions,
+            choices,
+            more,
+            input_hash: pattern.hash.clone(),
+        })
+    }
+
+    pub fn count(&self) -> OrderCount {
+        let count = self.completions.count();
+        OrderCount {
+            orders: count.orders.min(oristudio_fold::ChoiceCount::MAX_SENT),
+            exact: count.exact && count.orders <= oristudio_fold::ChoiceCount::MAX_SENT,
+        }
+    }
+
+    /// The listed choice vectors, in enumeration order.
+    pub fn choices(&self) -> &[Vec<usize>] {
+        &self.choices
+    }
+
+    /// There are orders beyond the ones listed.
+    pub fn more(&self) -> bool {
+        self.more
+    }
+
+    pub fn len(&self) -> usize {
+        self.choices.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.choices.is_empty()
+    }
+
+    pub fn form(&self, index: usize) -> Result<FinishedForm, Refusal> {
+        let internal = |message: &str| Refusal {
+            stage: RefusalStage::State,
+            code: "import_internal".to_string(),
+            message: message.to_string(),
+        };
+        let choice = self
+            .choices
+            .get(index)
+            .ok_or_else(|| internal("no such order in the set"))?;
+        let order = self
+            .completions
+            .order(choice)
+            .ok_or_else(|| internal("the completion does not give its own choice an order"))?;
+        let state = self
+            .pattern
+            .state(order)
+            .map_err(|refusal| Refusal::engine(RefusalStage::State, &refusal))?;
+        Ok(FinishedForm {
+            index,
+            choice: choice.clone(),
+            state,
+            input_hash: self.input_hash.clone(),
+        })
+    }
+}
