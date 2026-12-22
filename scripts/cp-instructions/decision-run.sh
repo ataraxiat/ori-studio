@@ -2,6 +2,7 @@
 # One spec 8.3 decision run from a committed state: the benchmarks and the
 # held-out set one pattern at a time, the broad run side by side, then the
 # decision facts. usage: scripts/cp-instructions/decision-run.sh <label> [jobs]
+# CP_INSTRUCTIONS_BROAD=skip leaves out the broad run.
 set -eu
 label=${1:?label, e.g. round-0}
 jobs=${2:-8}
@@ -25,8 +26,15 @@ bin=target/release/cp-instructions-report
 echo "benchmarks done $(date '+%H:%M:%S')" >> "$out/meta.txt"
 "$bin" --set held-out --decision-run --out "$out/held-out" > "$out/held-out.log" 2>&1
 echo "held-out done $(date '+%H:%M:%S')" >> "$out/meta.txt"
-"$bin" --set broad --decision-run --jobs "$jobs" --no-pictures --out "$out/broad" > "$out/broad.log" 2>&1
-echo "broad done $(date '+%H:%M:%S')" >> "$out/meta.txt"
+if [ "${CP_INSTRUCTIONS_BROAD:-run}" = skip ]; then
+  # The rules read only the benchmarks and held-out; a rerun that only
+  # re-applies them after a defect fix may leave the broad run to the next
+  # full decision run.
+  echo "broad skipped (CP_INSTRUCTIONS_BROAD=skip)" >> "$out/meta.txt"
+else
+  "$bin" --set broad --decision-run --jobs "$jobs" --no-pictures --out "$out/broad" > "$out/broad.log" 2>&1
+  echo "broad done $(date '+%H:%M:%S')" >> "$out/meta.txt"
+fi
 target/release/cp-instructions-decision "$out" > "$out/decision.md"
 echo "finished $(date '+%Y-%m-%d %H:%M:%S')" >> "$out/meta.txt"
 cat "$out/decision.md"
