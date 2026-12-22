@@ -10,8 +10,6 @@
 //! and head as `tests/fixtures/fold-crane/crane-on-bird-base.json` stores
 //! them, on the bird base imported from Beloch's crease pattern.
 
-#![cfg(feature = "family-reverse")]
-
 #[path = "../../oristudio-fold/tests/ida/mod.rs"]
 mod ida;
 mod support;
@@ -20,10 +18,10 @@ use std::collections::BTreeMap;
 
 use oristudio_fold::random::{self, Rng};
 use oristudio_fold::{
-    CollapseCrease, CollapseTo, CompletionLimits, CompoundRefused, CreasePatternInput, Direction,
-    EdgeId, Fix, ImportKind, ImportSegment, ImportSpace, ImportTarget, ImportedPattern, Isometry,
-    PlainFold, ReverseChoices, ReverseFold, ReverseKind, ReverseOutcome, Seed, Sheet, Side,
-    StartSide, State, StoredOpening,
+    CollapseCrease, CollapseTo, CompletionLimits, CompoundRefused, Crease, CreaseKind,
+    CreasePatternInput, Direction, EdgeId, Fix, ImportKind, ImportSegment, ImportSpace,
+    ImportTarget, ImportedPattern, Isometry, Letter, PlainFold, ReverseChoices, ReverseFold,
+    ReverseKind, ReverseOutcome, Seed, Sheet, Side, StartSide, State, StoredOpening, VertexId,
 };
 use oristudio_geometry::Line;
 use oristudio_sequence::equality::{FormKey, Mode, same_form};
@@ -550,6 +548,131 @@ fn a_spine_with_its_turned_letters_is_not_accepted() {
         }
     }
     eprintln!("spine unturned: {refused} rewrites refused, {parents} parents not proven");
+    assert!(refused + parents > 20);
+}
+
+/// Where three or more creases of the spine's line meet at one vertex, the
+/// runs are split there, so the family may propose turning any of them. A
+/// set that differs from the turned one only at such a vertex, the hinges
+/// opened and that set turned back, gives no parent that is the true one,
+/// and the fold along ℓ proves none of the parents it gives.
+#[test]
+fn a_spine_changed_where_three_creases_meet_is_not_accepted() {
+    let (mut refused, mut parents) = (0, 0);
+    for step in all_steps() {
+        let child = &step.child;
+        let diff = step.parent.crease_diff(child);
+        let Some(spine) = diff.reversed.first().and_then(|&id| child.crease_line(id)) else {
+            continue;
+        };
+        let on_line: Vec<&Crease> = child
+            .creases()
+            .iter()
+            .filter(|c| c.kind.is_folded())
+            .filter(|c| child.crease_line(c.id).is_some_and(|l| l.approx_eq(&spine)))
+            .collect();
+        let mut meets: BTreeMap<VertexId, Vec<EdgeId>> = BTreeMap::new();
+        for crease in &on_line {
+            for v in crease.vertices {
+                meets.entry(v).or_default().push(crease.id);
+            }
+        }
+        let change = |id: &EdgeId, to: Option<CollapseTo>| {
+            let crease = child.creases().iter().find(|c| c.id == *id)?;
+            let [a, b] = crease.vertices.map(|v| child.vertices()[v.0 as usize]);
+            let to = to.or(match crease.kind {
+                CreaseKind::Folded(Letter::Mountain) => Some(CollapseTo::Valley),
+                CreaseKind::Folded(Letter::Valley) => Some(CollapseTo::Mountain),
+                _ => None,
+            })?;
+            Some(CollapseCrease {
+                a,
+                b,
+                to,
+                angle: None,
+            })
+        };
+        let hinges: Vec<CollapseCrease> = diff
+            .added
+            .iter()
+            .filter_map(|id| change(id, Some(CollapseTo::Open)))
+            .collect();
+        let Some(on_hinge) = hinges.first().cloned() else {
+            continue;
+        };
+        for at in meets.values().filter(|ids| ids.len() >= 3) {
+            let k = at.len().min(6);
+            for mask in 1..1usize << k {
+                let flipped: Vec<EdgeId> = (0..k)
+                    .filter(|b| mask & (1 << b) != 0)
+                    .map(|b| at[b])
+                    .collect();
+                let turned: Vec<EdgeId> = diff
+                    .reversed
+                    .iter()
+                    .copied()
+                    .filter(|id| !flipped.contains(id))
+                    .chain(
+                        flipped
+                            .iter()
+                            .copied()
+                            .filter(|id| !diff.reversed.contains(id)),
+                    )
+                    .collect();
+                if turned.is_empty() {
+                    continue;
+                }
+                let mut changes = hinges.clone();
+                changes.extend(turned.iter().filter_map(|id| change(id, None)));
+                let Ok(rewritten) = rewrite(child, &changes, CAP, &CompletionLimits::default())
+                else {
+                    refused += 1;
+                    continue;
+                };
+                for parent in &rewritten.parents {
+                    assert!(
+                        same_form(parent, &step.parent, Mode::Search).is_err(),
+                        "{}: {turned:?} gives the parent",
+                        step.label
+                    );
+                    let (Some(a), Some(b)) = (
+                        parent.resolve_point(on_hinge.a),
+                        parent.resolve_point(on_hinge.b),
+                    ) else {
+                        continue;
+                    };
+                    let Some(line) = Line::from_points(a, b) else {
+                        continue;
+                    };
+                    for kind in [ReverseKind::Inside, ReverseKind::Outside] {
+                        for side in [Side::Positive, Side::Negative] {
+                            let op = ReverseFold {
+                                line,
+                                side,
+                                anchor: Seed::All,
+                                kind,
+                            };
+                            assert!(
+                                prove(
+                                    parent,
+                                    &Forward::Reverse(op, ReverseChoices::default()),
+                                    child,
+                                    CAP
+                                )
+                                .is_err(),
+                                "{}: proven with {turned:?} turned",
+                                step.label
+                            );
+                        }
+                    }
+                    parents += 1;
+                }
+            }
+        }
+    }
+    eprintln!(
+        "spine changed where three creases meet: {refused} rewrites refused, {parents} parents not proven"
+    );
     assert!(refused + parents > 20);
 }
 

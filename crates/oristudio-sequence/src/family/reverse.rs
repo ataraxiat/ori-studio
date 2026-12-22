@@ -132,13 +132,14 @@ fn tip(child: &State, faces: &CreaseFaces, fold_line: &FoldLine, flaps: &[&Flap]
 
 /// The sets of the tip's creases the move may have turned. On each line of
 /// the tip's folded creases, a run of them joined end to end through inside
-/// vertices turns whole or not at all (such a vertex keeps M − V when two of
-/// its creases on one line turn together). Where a run reaches the inside
-/// end of a hinge and the hinges' opening leaves only it and a crease of the
-/// paper that stays, straight on from it on the sheet, the two were one
-/// crease before the move: the run must turn when their letters differ and
-/// must not when they agree. Other runs may turn or not, each subset of at
-/// most [`FREE_RUNS`] of them tried.
+/// vertices where only two of them meet turns whole or not at all (such a
+/// vertex keeps M − V only when both turn). Where three or more meet, a
+/// mountain and a valley of them may turn and leave the rest, so the runs
+/// end there. Where a run reaches the inside end of a hinge and the hinges'
+/// opening leaves only it and a crease of the paper that stays, straight on
+/// from it on the sheet, the two were one crease before the move: the run
+/// must turn when their letters differ and must not when they agree. Other
+/// runs may turn or not, each subset of at most [`FREE_RUNS`] of them tried.
 fn spines(
     child: &State,
     faces: &CreaseFaces,
@@ -219,8 +220,9 @@ fn spines(
 }
 
 /// The creases of one line joined end to end through the vertices `joins`
-/// accepts, in crease order.
+/// accepts where exactly two of them meet, in crease order.
 fn runs<'a>(on_line: &[&'a Crease], joins: impl Fn(&VertexId) -> bool) -> Vec<Vec<&'a Crease>> {
+    let pair = |v: &VertexId| on_line.iter().filter(|c| c.vertices.contains(v)).count() == 2;
     let mut runs: Vec<Vec<&Crease>> = Vec::new();
     for &crease in on_line {
         let joined: Vec<usize> = (0..runs.len())
@@ -228,7 +230,7 @@ fn runs<'a>(on_line: &[&'a Crease], joins: impl Fn(&VertexId) -> bool) -> Vec<Ve
                 runs[k].iter().any(|c| {
                     c.vertices
                         .iter()
-                        .any(|v| joins(v) && crease.vertices.contains(v))
+                        .any(|v| crease.vertices.contains(v) && joins(v) && pair(v))
                 })
             })
             .collect();

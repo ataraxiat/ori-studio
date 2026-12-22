@@ -3,7 +3,6 @@
 //! candidate parents, and keeps only the parents a forward move proves.
 
 pub mod plain;
-#[cfg(feature = "family-reverse")]
 pub mod reverse;
 
 use oristudio_fold::anchor::SheetSegment;
@@ -33,23 +32,16 @@ pub struct Candidate {
 pub enum Family {
     /// Valley and mountain folds through all or some layers.
     Plain,
-    /// Inside and outside reverse folds: off by default (feature
-    /// `family-reverse`) until their round trip passes.
-    #[cfg(feature = "family-reverse")]
+    /// Inside and outside reverse folds.
     Reverse,
 }
 
 impl Family {
-    pub const ALL: &'static [Family] = &[
-        Family::Plain,
-        #[cfg(feature = "family-reverse")]
-        Family::Reverse,
-    ];
+    pub const ALL: &'static [Family] = &[Family::Plain, Family::Reverse];
 
     pub fn name(self) -> &'static str {
         match self {
             Family::Plain => "plain",
-            #[cfg(feature = "family-reverse")]
             Family::Reverse => "reverse",
         }
     }
@@ -59,7 +51,6 @@ impl Family {
     pub fn candidates(self, child: &State) -> Vec<Candidate> {
         match self {
             Family::Plain => plain::candidates(child),
-            #[cfg(feature = "family-reverse")]
             Family::Reverse => reverse::candidates(child),
         }
     }

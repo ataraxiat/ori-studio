@@ -27,11 +27,6 @@ include = [
 [lints]
 workspace = true
 
-[features]
-# Move family 2, inside and outside reverse folds: off until its round trip
-# passes (spec 8.2's budget).
-family-reverse = []
-
 [dependencies]
 oristudio-fold = { path = "../oristudio-fold" }
 oristudio-geometry = { path = "../oristudio-geometry" }
