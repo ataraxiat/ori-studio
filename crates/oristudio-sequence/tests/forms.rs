@@ -130,3 +130,31 @@ fn published_order_counts_match_when_the_corpus_is_present() {
         );
     }
 }
+
+#[test]
+fn a_form_by_its_choice_is_the_listed_form() {
+    let set =
+        FormSet::enumerate(&kabuto(), DEFAULT_ORDERS, &CompletionLimits::default()).expect("forms");
+    for (index, choice) in set.choices().iter().enumerate() {
+        let listed = set.form(index).expect("listed form");
+        let chosen = set.form_of_choice(choice).expect("form of its choice");
+        assert_eq!(chosen.index, Some(index));
+        assert_eq!(&chosen.choice, choice);
+        assert_eq!(StateRef::of(&chosen.state), StateRef::of(&listed.state));
+    }
+}
+
+#[test]
+fn a_form_past_the_listed_orders_has_no_list_index() {
+    let all =
+        FormSet::enumerate(&kabuto(), DEFAULT_ORDERS, &CompletionLimits::default()).expect("forms");
+    let capped = FormSet::enumerate(&kabuto(), 4, &CompletionLimits::default()).expect("forms");
+    let last = all.choices().last().expect("an order");
+    let chosen = capped.form_of_choice(last).expect("an order past the cap");
+    assert_eq!(chosen.index, None);
+    assert_eq!(
+        StateRef::of(&chosen.state),
+        StateRef::of(&all.form(all.len() - 1).expect("form").state)
+    );
+    assert!(capped.form_of_choice(&[99, 99, 99]).is_err());
+}

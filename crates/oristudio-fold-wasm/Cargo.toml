@@ -6,7 +6,8 @@ edition.workspace = true
 # Not the workspace GPL default: this wrapper reaches `oristudio-fold` (with
 # its `kernel` feature), `oristudio-layer-order` and `oristudio-geometry`
 # (original work), and the ports `oristudio-cp` (Oriedita), `treemaker-flatfold`
-# (Flat-Folder) and `treemaker-fold`, all MIT OR Apache-2.0. Nothing it reaches
+# (Flat-Folder) and `treemaker-fold`, and `oristudio-sequence` (original
+# work, for Make instructions), all MIT OR Apache-2.0. Nothing it reaches
 # has a dependency edge to the TreeMaker port, so it carries the same
 # MIT OR Apache-2.0. See LICENSING.md.
 license = "MIT OR Apache-2.0"
@@ -32,6 +33,12 @@ workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+# Make instructions with named moves (`oristudio-sequence`'s feature of the
+# same name). Off by default here: `build:oristudio-fold-wasm` passes it, and
+# `sequenceCapabilities().moveSearch` reports what the build has.
+move-search = ["oristudio-sequence/move-search"]
+
 [dependencies]
 # Plan D1: `oristudio-fold`'s `kernel` feature is on, so the browser reuses the
 # CP kernel's own loaders and writers — Import CP reads `.cp`, `.fold`, `.ori`
@@ -44,6 +51,8 @@ oristudio-fold = { path = "../oristudio-fold", features = ["kernel"] }
 oristudio-layer-order = { path = "../oristudio-layer-order" }
 oristudio-cp.workspace = true
 oristudio-geometry = { path = "../oristudio-geometry" }
+# Make instructions (`src/sequence`): the sequencer, its plan and the forms.
+oristudio-sequence = { path = "../oristudio-sequence", default-features = false }
 treemaker-fold.workspace = true
 console_error_panic_hook.workspace = true
 # The Layer order dialog's calls (`src/steer`) hand their pairs, stacks and

@@ -23,6 +23,9 @@ pub const PLAN_VERSION: u32 = 1;
 
 pub const TOOL_VERSION: &str = env!("CARGO_PKG_VERSION");
 
+/// Whether this build searches for named moves (the `move-search` feature).
+pub const MOVE_SEARCH: bool = cfg!(feature = "move-search");
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Plan {
     pub version: u32,
@@ -520,6 +523,8 @@ pub enum StopReason {
     /// The engine refused the pattern: see `Plan::refusal`.
     NoFinishedForm,
     FinalProofFailed,
+    /// The owner stopped the search.
+    Stopped,
 }
 
 impl StopReason {
@@ -531,6 +536,7 @@ impl StopReason {
             StopReason::TimeLimit => "time_limit",
             StopReason::NoFinishedForm => "no_finished_form",
             StopReason::FinalProofFailed => "final_proof_failed",
+            StopReason::Stopped => "stopped",
         }
     }
 }

@@ -2,6 +2,8 @@
 //! failing test, reported, not worked around in the engine). A gap still
 //! open is ignored so the crate's suite stays green (run with `--ignored` to
 //! see it fail); a fixed one stays here as a regression test.
+// The grid test needs the move search; its imports go unused without it.
+#![cfg_attr(not(feature = "move-search"), allow(unused))]
 
 use std::time::Duration;
 
@@ -124,6 +126,7 @@ fn a_tuck_lands_after_a_flat_crease_splits_its_target() {
 /// final proof replays it after the precreases, where the engine refused the
 /// first with `layer_order` until it read the tuck's target and the faces
 /// above and below it as flat layers.
+#[cfg(feature = "move-search")]
 #[test]
 fn a_collapsed_grid_tucks_under_faces_its_precreases_split() {
     let path = support::repo_root().join("tests/fixtures/flat-folder/brown_4x4_A25.fold");

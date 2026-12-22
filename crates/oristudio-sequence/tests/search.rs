@@ -1,5 +1,6 @@
 //! The backwards search's shortcuts (spec 6.2, "Search control"): each one
 //! skips work and never changes what the search finds.
+#![cfg(feature = "move-search")]
 
 use std::time::Duration;
 

@@ -193,19 +193,21 @@ pub fn run_pattern(
     };
     let forms_ms = elapsed_ms(clock, started);
 
-    let mut tried: Vec<Result<FinishedForm, (usize, Refusal)>> = (0..set.len())
-        .map(|i| set.form(i).map_err(|r| (i, r)))
-        .collect();
+    let mut tried: Vec<(usize, Result<FinishedForm, Refusal>)> =
+        (0..set.len()).map(|i| (i, set.form(i))).collect();
     let mut authored_index = None;
     let mut authored_missing = None;
     match authored {
         None => {}
         Some(Err(why)) => authored_missing = Some(why),
-        Some(Ok(target)) => match set.find(&target, AUTHORED_SEARCH_CAP) {
-            Some(form) => {
-                authored_index = Some(form.index);
-                if form.index >= set.len() {
-                    tried.push(Ok(form));
+        Some(Ok(target)) => match set
+            .find(&target, AUTHORED_SEARCH_CAP)
+            .and_then(|form| Some((form.index?, form)))
+        {
+            Some((index, form)) => {
+                authored_index = Some(index);
+                if index >= set.len() {
+                    tried.push((index, Ok(form)));
                 }
             }
             None => {
@@ -219,20 +221,19 @@ pub fn run_pattern(
     let mut orders = Vec::with_capacity(tried.len());
     let mut forms = Vec::with_capacity(tried.len());
     let mut stops = Vec::with_capacity(tried.len());
-    for form in tried {
-        let (index, choice, planned) = match form {
+    for (index, form) in tried {
+        let (choice, planned) = match form {
             Ok(form) => {
                 let sequenced = sequence(&form, &config.limits, clock);
-                let entry = (form.index, form.choice.clone(), sequenced.plan);
+                let entry = (form.choice.clone(), sequenced.plan);
                 forms.push(Some(form));
                 stops.push(sequenced.stopped_at);
                 entry
             }
-            Err((index, refusal)) => {
+            Err(refusal) => {
                 forms.push(None);
                 stops.push(None);
                 (
-                    index,
                     set.choices()[index].clone(),
                     Plan::refused(pattern.hash.clone(), refusal, 0),
                 )
