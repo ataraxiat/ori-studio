@@ -16,6 +16,7 @@ import { track } from '../analytics';
 import {
   CP_DETECT_OPEN_EVENT,
   isCpDetectCanvasImageDetail,
+  isCpDetectImageFileDetail,
   type CpDetectCanvasImageDetail,
 } from '../lib/cpDetectEntry';
 import { useCpDetectSuggestionStore } from '../cp-workspace/images/cpDetectSuggestionStore';
@@ -86,7 +87,9 @@ import {
   createCpSuppressionRegion,
   DETECT_SUPPRESSED_CHECK_CLASSES,
 } from '../cp-workspace/annotations/suppressionRegion';
-import { createCpImage, IMAGE_JPEG_QUALITY, type CpImage } from '../cp-workspace/images/cpImage';
+import { IMAGE_JPEG_QUALITY, type CpImage } from '../cp-workspace/images/cpImage';
+import { commitAnnotationEdit, createSourceUnderlay } from '../cp-workspace/images/sourceUnderlay';
+import { useImportReviewStore } from '../cp-workspace/import-review/importReviewStore';
 import { Button } from './ui/Button';
 import { IconButton } from './ui/IconButton';
 import './CpDetectImportModal.css';
@@ -174,9 +177,6 @@ const DETECT_DECODER_BACKEND = 'legacy_candidate_exact_solve_v1' as const;
  * this constant is the name of it.
  */
 const DETECT_PAPER_INSET_PX = 32;
-
-/** The opacity a Review & Fix underlay is shown at: a picture to repair over, not the drawing. */
-const DETECT_UNDERLAY_OPACITY = 0.5;
 
 /**
  * Outward margin on the suppression region, as a fraction of the paper.
@@ -368,12 +368,14 @@ export function CpDetectImportModal() {
   }, [solveRun]);
 
   const loadCanvasImageRef = useRef<(detail: CpDetectCanvasImageDetail) => void>(() => undefined);
+  const loadHandedImageRef = useRef<(file: OpenBinaryFileResult) => void>(() => undefined);
 
   useEffect(() => {
     const onOpen = (event: Event) => {
       setOpen(true);
       const detail = (event as CustomEvent<unknown>).detail;
       if (isCpDetectCanvasImageDetail(detail)) loadCanvasImageRef.current(detail);
+      else if (isCpDetectImageFileDetail(detail)) loadHandedImageRef.current(detail.file);
     };
     window.addEventListener(CP_DETECT_OPEN_EVENT, onOpen);
     return () => window.removeEventListener(CP_DETECT_OPEN_EVENT, onOpen);
@@ -607,6 +609,26 @@ export function CpDetectImportModal() {
   useEffect(() => {
     loadCanvasImageRef.current = (detail) => void loadCanvasImage(detail);
   }, [loadCanvasImage]);
+
+  /** An image the Import crease pattern dialog chose or drew: the same entry as a pick. */
+  const loadHandedImage = useCallback(
+    async (file: OpenBinaryFileResult) => {
+      setBusy('opening');
+      setError(null);
+      try {
+        await loadImageFile(file, 'picker');
+      } catch (caught) {
+        setError(cpDetectError(caught).message);
+      } finally {
+        setBusy(null);
+      }
+    },
+    [loadImageFile]
+  );
+
+  useEffect(() => {
+    loadHandedImageRef.current = (file) => void loadHandedImage(file);
+  }, [loadHandedImage]);
 
   const confirmRights = useCallback(() => {
     setRightsConfirmed(true);
@@ -917,43 +939,40 @@ export function CpDetectImportModal() {
                 annotation.id === canvasImage.annotationId && isImageAnnotation(annotation)
             ) ?? null)
           : null;
-        let annotationsChanged = false;
-        if (underlay && paper) {
-          // Review & Fix builds its own rectified underlay, and the canvas image
-          // would be a second copy of the same picture under it: one image, so
-          // the original goes and the region owns the one that stays.
-          if (canvasAnnotation) {
-            store.removeAnnotation(canvasAnnotation.id);
-            annotationsChanged = true;
-          }
-          const annotations = repairAnnotations(
-            paper,
-            underlay,
-            recognition.solveInput,
-            t('dialogs:cpDetectImport.regionLabel', 'Detected crease pattern'),
-            bottomAnnotationZ(beforeAnnotations)
-          );
-          for (const annotation of annotations) store.addAnnotation(annotation);
-          annotationsChanged = true;
+        // The canvas image goes whether or not Review & Fix replaces it with the
+        // rectified underlay: one image is left, and the region owns it. A clean
+        // add keeps no image, as the direct flow never did.
+        const repair =
+          underlay && paper
+            ? repairAnnotations(
+                paper,
+                underlay,
+                recognition.solveInput,
+                t('dialogs:cpDetectImport.regionLabel', 'Detected crease pattern'),
+                bottomAnnotationZ(beforeAnnotations)
+              )
+            : [];
+        // A second, overlay-only history entry, so one undo takes the image
+        // (and the region) back off and a second undo takes the creases with
+        // them. Recorded after the changes because the store already holds
+        // the post-gesture layer by then.
+        commitAnnotationEdit(
+          store,
+          beforeAnnotations,
+          { remove: canvasAnnotation ? [canvasAnnotation.id] : [], add: repair },
+          label
+        );
+        if (repair.length > 0) {
           // The same event the rail tool fires, distinguished only by `source`:
           // a region drawn by hand and one set up by a detection import are the
           // same object doing two different jobs, and separating them is how we
           // tell whether anyone found the tool.
           track('cp suppression region created', { source: 'detect' });
-        } else if (canvasAnnotation) {
-          // Not demoted to an underlay: outside Review & Fix nothing owns a
-          // locked image — no region, no handles, no context menu — so it
-          // would sit under the pattern with no way to remove it.
-          store.removeAnnotation(canvasAnnotation.id);
-          annotationsChanged = true;
         }
-        if (annotationsChanged) {
-          // A second, overlay-only history entry, so one undo takes the image
-          // (and the region) back off and a second undo takes the creases with
-          // them. Recorded after the changes because the store already holds
-          // the post-gesture layer by then.
-          store.recordAnnotationHistory(beforeAnnotations, label);
-        }
+        useImportReviewStore.getState().begin({
+          sourceName: source.name,
+          underlayId: repair.find(isImageAnnotation)?.id ?? null,
+        });
         useLayoutStore.getState().activateWorkspace('edit');
         // No check is run here. This used to run seven, then one —
         // `FlatFoldableCheck`, which is a drag-path tool: it traces the loop the
@@ -2108,23 +2127,18 @@ function repairAnnotations(
   const paperWidth = paper.maxX - paper.minX;
   const paperHeight = paper.maxY - paper.minY;
   const margin = Math.max(paperWidth, paperHeight) * REGION_PAPER_MARGIN_RATIO;
-  const image = createCpImage({
+  const image = createSourceUnderlay({
     src: imageSrc.src,
     naturalWidth: imageSrc.width,
     naturalHeight: imageSrc.height,
     center,
     width: box.width,
     height: box.height,
-    // Locked so it never takes a click meant for the creases over it, and at
-    // half opacity so it reads as an underlay rather than as the drawing.
-    //
     // Locked is absolute — no body, no handles, no context menu, and
     // `annotationAtModelPoint` skips it — so the region below has to carry the
     // controls for it, which is what `imageId` is for. Accepting the solve
     // unlocks it; deleting the region deletes it.
-    opacity: DETECT_UNDERLAY_OPACITY,
-    locked: true,
-    z: bottomZ - 1,
+    bottomZ,
   });
   return [
     image,

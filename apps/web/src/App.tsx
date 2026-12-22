@@ -5,6 +5,7 @@ import { Toaster } from 'sonner';
 import { BpOptimizerModal } from './components/BpOptimizerModal';
 import { CommandDialogModal } from './components/CommandDialogModal';
 import { CpDetectImportModal } from './components/CpDetectImportModal';
+import { ImportCreasePatternDialog } from './components/import-crease-pattern/ImportCreasePatternDialog';
 import { GlobalErrorReporter } from './components/errors/GlobalErrorReporter';
 import { OverlayErrorBoundary } from './components/errors/OverlayErrorBoundary';
 import { GlobalToasts } from './components/GlobalToasts';
@@ -215,6 +216,9 @@ export default function App() {
       <OverlayErrorBoundary id="select-by-index">
         <SelectByIndexModal />
         <ShareLinkModal />
+      </OverlayErrorBoundary>
+      <OverlayErrorBoundary id="import-crease-pattern">
+        <ImportCreasePatternDialog />
       </OverlayErrorBoundary>
       <OverlayErrorBoundary id="cp-detect-import">
         <CpDetectImportModal />

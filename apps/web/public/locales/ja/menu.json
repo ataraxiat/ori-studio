@@ -97,6 +97,7 @@
     "exportV4": "TreeMaker 4 をエクスポート...",
     "exportV5": "TreeMaker 5 をエクスポート...",
     "importAdd": "インポート（追加）...",
+    "importCreasePattern": "展開図をインポート…",
     "importDiagramSteps": "図解の手順をインポート…",
     "new": "新規プロジェクト",
     "open": "開く...",

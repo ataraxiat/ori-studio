@@ -526,6 +526,121 @@
     },
     "closeLabel": "{{title}} schließen"
   },
+  "importCreasePattern": {
+    "addLabel": "Faltmuster importieren",
+    "another": "Andere Datei wählen…",
+    "block": {
+      "confirm": "Prüfe, was jede Liniengruppe bedeutet, und bestätige dann, um zu importieren.",
+      "noLines": "Es sind keine Linien zum Importieren ausgewählt.",
+      "raster": "Die Erkennung aus einem Bild ist hier nicht verfügbar.",
+      "snap": "Wähle, ob die Punkte einrasten sollen, um zu importieren."
+    },
+    "box": {
+      "found": "Der umrandete Bereich passt am besten. Ziehe seine Ecken, um ihn zu ändern.",
+      "none": "Es wurde keine Umrandung gefunden, daher ist die ganze Seite gewählt. Ziehe die Ecken, um das Faltmuster zu umranden."
+    },
+    "boxHeading": "Wo das Muster liegt",
+    "choose": "Datei wählen…",
+    "cleanHeading": "Bereinigung",
+    "confirm": "Ich habe geprüft, was jede Liniengruppe bedeutet",
+    "corner": {
+      "bottomLeft": "unten links",
+      "bottomRight": "unten rechts",
+      "topLeft": "oben links",
+      "topRight": "oben rechts"
+    },
+    "curves_one": "{{count}} Kurve wurde ignoriert. Es werden nur gerade Linien importiert.",
+    "curves_other": "{{count}} Kurven wurden ignoriert. Es werden nur gerade Linien importiert.",
+    "dash": {
+      "dashDot": "strichpunktiert",
+      "dashDotDot": "strich-punkt-punktiert",
+      "dashed": "gestrichelt",
+      "dotted": "gepunktet",
+      "solid": "durchgezogen"
+    },
+    "detect": "In „CP aus Bild erkennen“ öffnen",
+    "drop": "Lege hier eine PDF, eine SVG oder ein PNG-, JPEG- oder WebP-Bild ab.",
+    "exact": {
+      "checking": "Es wird geprüft, ob die Linien auf einem faltbaren Raster liegen…",
+      "choice": "Punkte am Raster einrasten",
+      "exact": "Jede Linie liegt genau auf einem Raster, das sich falten lässt.",
+      "keep": "Wie gezeichnet lassen",
+      "offLattice": "Einige Linien liegen nicht auf einem regelmäßigen Raster, daher gibt es nichts, woran sie einrasten könnten. Sie werden wie gezeichnet importiert.",
+      "snap": "Punkte einrasten",
+      "snappable": "Die Linien liegen nahe an einem exakten Raster, aber nicht darauf. Beim Einrasten würden sich Punkte um bis zu {{share}} % der längeren Papierseite verschieben. Nichts bewegt sich, solange du nicht „Punkte einrasten“ wählst."
+    },
+    "filterName": "PDF, SVG oder Bild",
+    "footer": {
+      "raster": "Die Seite wird in „CP aus Bild erkennen“ geöffnet, das vor der Nutzung des Bildes nachfragt.",
+      "vector": "Die Faltlinien werden zu Bearbeiten hinzugefügt, mit dem Seitenbild darunter."
+    },
+    "groupName_one": "{{count}} Linie ({{dash}})",
+    "groupName_other": "{{count}} Linien ({{dash}})",
+    "groups": "Liniengruppen",
+    "groupsHeading": "Was die Linien bedeuten",
+    "import": "Importieren",
+    "meaning": {
+      "auxiliary": "Hilfslinie",
+      "border": "Rand",
+      "ignore": "Ignorieren",
+      "mountain": "Berg",
+      "unassigned": "Nicht zugewiesene Faltlinie",
+      "valley": "Tal"
+    },
+    "meaningOf": "Bedeutung von {{lines}} Linien",
+    "moveCorner": "Ecke {{corner}} verschieben",
+    "nextOutline": "Nächste Umrandung",
+    "noBorder": "Keine Gruppe ist der Rand, daher wird die Kante des Bereichs als Papierkante gezeichnet.",
+    "noGroups": "Im Bereich liegen keine Linien.",
+    "outlineOf": "{{n}} von {{total}}",
+    "outlines": "Gefundene Umrandungen",
+    "pageNumber": "Seite {{n}}",
+    "pages": "Seiten",
+    "pickerTitle": "Faltmuster importieren",
+    "picture": "Das Bild für die Erkennung",
+    "preview": "Seite mit umrandetem Faltmuster",
+    "previousOutline": "Vorherige Umrandung",
+    "reason": {
+      "colour": "an der Farbe",
+      "dash": "am Strichmuster",
+      "grey": "sie ist grau oder weiß",
+      "neutral": "nichts in der Zeichnung gibt es vor",
+      "outline": "sie verläuft entlang der Umrandung"
+    },
+    "report": {
+      "conflicts_one": "{{count}} Stelle, an der eine Berg- und eine Talfalte übereinanderlagen, blieb nicht zugewiesen.",
+      "conflicts_other": "{{count}} Stellen, an denen eine Berg- und eine Talfalte übereinanderlagen, blieben nicht zugewiesen.",
+      "joined": "{{joined}} Linienenden, die fast aufeinandertrafen, wurden verbunden, und {{onto}} wurden auf eine Linie verschoben, die sie fast berührten.",
+      "merged_one": "{{count}} doppeltes oder überlappendes Stück wurde zusammengeführt.",
+      "merged_other": "{{count}} doppelte oder überlappende Stücke wurden zusammengeführt.",
+      "moved": "Die größte Punktverschiebung beträgt {{share}} % der längeren Papierseite.",
+      "nearMisses_one": "{{count}} Linienende kam nahe an eine Linie heran, blieb aber unverbunden.",
+      "nearMisses_other": "{{count}} Linienenden kamen nahe an eine Linie heran, blieben aber unverbunden.",
+      "notMoved": "Es wurde kein Punkt verschoben.",
+      "read_one": "{{count}} Linie gelesen ({{ignored}} als ignoriert beiseitegelegt).",
+      "read_other": "{{count}} Linien gelesen ({{ignored}} als ignoriert beiseitegelegt).",
+      "split_one": "Linien an {{count}} Kreuzung oder Einmündung geteilt.",
+      "split_other": "Linien an {{count}} Kreuzungen und Einmündungen geteilt.",
+      "unassigned_one": "{{count}} Faltlinie wird nicht zugewiesen importiert.",
+      "unassigned_other": "{{count}} Faltlinien werden nicht zugewiesen importiert."
+    },
+    "route": {
+      "enough_one": "Die Seite zeichnet {{count}} lesbare Linie, daher wird sie als Vektor gelesen.",
+      "enough_other": "Die Seite zeichnet {{count}} lesbare Linien, daher werden sie als Vektoren gelesen.",
+      "few_one": "Die Seite zeichnet nur {{count}} lesbare Linie, daher wird sie als Bild behandelt.",
+      "few_other": "Die Seite zeichnet nur {{count}} lesbare Linien, daher wird sie als Bild behandelt.",
+      "imageOnly": "Die Seite ist ein Bild ohne lesbare Linien, daher wird sie als Bild behandelt.",
+      "picture": "Das ist ein Bild, daher werden seine Linien mit „CP aus Bild erkennen“ gefunden.",
+      "raster": "Aus dem Bild erkennen",
+      "switched": "Du hast diesen Weg gewählt. Vorgeschlagen war der andere.",
+      "vector": "Linien lesen"
+    },
+    "routeHeading": "Wie gelesen wird",
+    "routeLabel": "Wie die Seite gelesen wird",
+    "suggested": "Vorschlag: {{meaning}}, {{reason}}.",
+    "title": "Faltmuster importieren",
+    "unassignedNote": "Berg- und Talfalte lassen sich in dieser Zeichnung nicht unterscheiden, daher werden diese Faltlinien nicht zugewiesen importiert. Weise sie in Bearbeiten einzeln zu, bevor du eine Anleitung erstellst."
+  },
   "layerOrder": {
     "apply": "Anwenden",
     "applyBusy": "Warte, bis die Prüfung fertig ist",

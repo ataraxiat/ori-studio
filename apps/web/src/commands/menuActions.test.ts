@@ -964,6 +964,32 @@ describe('menu actions', () => {
     }
   });
 
+  it('opens the Import crease pattern dialog from the File menu', async () => {
+    const listener = vi.fn();
+    window.addEventListener('ori-studio:import-crease-pattern', listener);
+    try {
+      await expect(createMenuActionHandler(createDeps())('file.importCreasePattern')).resolves.toBe(
+        true
+      );
+      expect(listener).toHaveBeenCalledOnce();
+    } finally {
+      window.removeEventListener('ori-studio:import-crease-pattern', listener);
+    }
+  });
+
+  it('takes Make instructions and opens nothing until Phase 4 wires it', async () => {
+    const detect = vi.fn();
+    window.addEventListener('ori-studio:detect-cp-image', detect);
+    try {
+      await expect(createMenuActionHandler(createDeps())('cp.makeInstructions')).resolves.toBe(
+        true
+      );
+      expect(detect).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener('ori-studio:detect-cp-image', detect);
+    }
+  });
+
   it('opens the Diagram export dialog from the File menu, to give focus back where it was', async () => {
     const button = document.createElement('button');
     document.body.append(button);
@@ -1339,19 +1365,27 @@ describe('the menus behind a modal dialog', () => {
   /** The File menu's imports: each loads another file into the document under the dialog. */
   describe('File ▸ Import Diagram Steps and Detect CP from Image', () => {
     const DETECT_REQUEST = 'ori-studio:detect-cp-image';
+    const IMPORT_REQUEST = 'ori-studio:import-crease-pattern';
     let detectRequests = 0;
+    let importRequests = 0;
     const countDetectRequest = () => {
       detectRequests += 1;
+    };
+    const countImportRequest = () => {
+      importRequests += 1;
     };
     const openImport = vi.fn<(...args: unknown[]) => void>();
     const cases = [
       { id: 'file.importDiagramSteps', ran: () => openImport.mock.calls.length > 0 },
       { id: 'file.detectCpImage', ran: () => detectRequests > 0 },
+      { id: 'file.importCreasePattern', ran: () => importRequests > 0 },
     ];
 
     beforeEach(async () => {
       detectRequests = 0;
+      importRequests = 0;
       window.addEventListener(DETECT_REQUEST, countDetectRequest);
+      window.addEventListener(IMPORT_REQUEST, countImportRequest);
       openImport.mockClear();
       const { useImportDialogStore } = await import('../diagram/import/importDialogStore');
       useImportDialogStore.setState({ open: openImport });
@@ -1361,6 +1395,7 @@ describe('the menus behind a modal dialog', () => {
 
     afterEach(async () => {
       window.removeEventListener(DETECT_REQUEST, countDetectRequest);
+      window.removeEventListener(IMPORT_REQUEST, countImportRequest);
       const { useImportDialogStore } = await import('../diagram/import/importDialogStore');
       useImportDialogStore.setState(useImportDialogStore.getInitialState(), true);
     });

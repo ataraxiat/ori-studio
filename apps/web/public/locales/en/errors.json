@@ -61,6 +61,10 @@
   "global": {
     "title": "Something went wrong in the background"
   },
+  "importCreasePattern": {
+    "addFailed": "The crease pattern could not be added.",
+    "unsupported": "Use a PDF, an SVG, or a PNG, JPEG or WebP image."
+  },
   "projectFile": {
     "damaged": "This Ori Studio project can't be read. It may be damaged, or saved by a version this app doesn't support.",
     "tooNew": "This project was saved by a newer version of Ori Studio. Update Ori Studio, then open it again.",
@@ -78,6 +82,14 @@
   "unsupportedBrowser": {
     "description": "Its engines run in module Web Workers, which this browser does not support. Update to a current version of Firefox, Chrome, Edge or Safari and open this page again.",
     "title": "Ori Studio can’t run in this browser"
+  },
+  "vectorImport": {
+    "notSvg": "This file is not an SVG drawing.",
+    "pageOutOfRange": "The PDF has no such page.",
+    "pdfDamaged": "This file is not a readable PDF. It may be damaged or cut short.",
+    "pdfEncrypted": "This PDF is protected by a password. Save an unprotected copy and import that.",
+    "pdfUnreadable": "The PDF could not be read. Try saving it again from the program that made it.",
+    "unknown": "The file could not be imported."
   },
   "worker": {
     "cpDetect": "Crease-pattern detection stopped unexpectedly. Try importing the image again.",

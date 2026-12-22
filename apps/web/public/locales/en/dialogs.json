@@ -526,6 +526,121 @@
     },
     "closeLabel": "Close {{title}}"
   },
+  "importCreasePattern": {
+    "addLabel": "Import crease pattern",
+    "another": "Choose another file…",
+    "block": {
+      "confirm": "Check what each group of lines means, then confirm, to import.",
+      "noLines": "No lines are chosen to import.",
+      "raster": "Detecting from a picture is not available here.",
+      "snap": "Choose whether to snap the points, to import."
+    },
+    "box": {
+      "found": "The outlined box is the best match. Drag its corners to change it.",
+      "none": "No outline was found, so the whole page is chosen. Drag the corners to outline the crease pattern."
+    },
+    "boxHeading": "Where the pattern is",
+    "choose": "Choose file…",
+    "cleanHeading": "Clean-up",
+    "confirm": "I have checked what each group of lines means",
+    "corner": {
+      "bottomLeft": "bottom left",
+      "bottomRight": "bottom right",
+      "topLeft": "top left",
+      "topRight": "top right"
+    },
+    "curves_one": "1 curved piece was ignored. Only straight lines are imported.",
+    "curves_other": "{{count}} curved pieces were ignored. Only straight lines are imported.",
+    "dash": {
+      "dashDot": "dash-dot",
+      "dashDotDot": "dash-dot-dot",
+      "dashed": "dashed",
+      "dotted": "dotted",
+      "solid": "solid"
+    },
+    "detect": "Open in Detect CP from Image",
+    "drop": "Drop a PDF, an SVG, or a PNG, JPEG or WebP image here.",
+    "exact": {
+      "checking": "Checking that the lines sit on a grid that can be folded…",
+      "choice": "Snap points to the grid",
+      "exact": "Every line sits exactly on a grid that can be folded.",
+      "keep": "Keep as drawn",
+      "offLattice": "Some lines do not sit on a regular grid, so there is nothing to snap them to. They import as drawn.",
+      "snap": "Snap points",
+      "snappable": "The lines are close to an exact grid but not on it. Snapping would move points by up to {{share}}% of the paper’s longer side. Nothing moves unless you choose Snap points."
+    },
+    "filterName": "PDF, SVG or image",
+    "footer": {
+      "raster": "The page opens in Detect CP from Image, which asks before it uses the picture.",
+      "vector": "The creases are added to Edit with the page picture under them."
+    },
+    "groupName_one": "1 {{dash}} line",
+    "groupName_other": "{{count}} {{dash}} lines",
+    "groups": "Line groups",
+    "groupsHeading": "What the lines mean",
+    "import": "Import",
+    "meaning": {
+      "auxiliary": "Auxiliary",
+      "border": "Border",
+      "ignore": "Ignore",
+      "mountain": "Mountain",
+      "unassigned": "Unassigned crease",
+      "valley": "Valley"
+    },
+    "meaningOf": "What {{lines}} lines mean",
+    "moveCorner": "Move the {{corner}} corner",
+    "nextOutline": "Next outline",
+    "noBorder": "No group is the border, so the edge of the box is drawn as the paper’s edge.",
+    "noGroups": "There are no lines inside the box.",
+    "outlineOf": "{{n}} of {{total}}",
+    "outlines": "Outlines found",
+    "pageNumber": "Page {{n}}",
+    "pages": "Pages",
+    "pickerTitle": "Import crease pattern",
+    "picture": "The picture to detect from",
+    "preview": "Page with the crease pattern outlined",
+    "previousOutline": "Previous outline",
+    "reason": {
+      "colour": "from its colour",
+      "dash": "from its dash pattern",
+      "grey": "it is grey or white",
+      "neutral": "nothing in the drawing says",
+      "outline": "it runs along the outline"
+    },
+    "report": {
+      "conflicts_one": "1 place where a mountain and a valley lay on each other was left unassigned.",
+      "conflicts_other": "{{count}} places where a mountain and a valley lay on each other were left unassigned.",
+      "joined": "Joined {{joined}} line ends that nearly met, and moved {{onto}} onto a line they nearly touched.",
+      "merged_one": "Merged 1 duplicate or overlapping piece.",
+      "merged_other": "Merged {{count}} duplicate or overlapping pieces.",
+      "moved": "The largest point movement is {{share}}% of the paper’s longer side.",
+      "nearMisses_one": "1 line end came close to a line but was left unjoined.",
+      "nearMisses_other": "{{count}} line ends came close to a line but were left unjoined.",
+      "notMoved": "No point was moved.",
+      "read_one": "Read 1 line ({{ignored}} set aside as ignored).",
+      "read_other": "Read {{count}} lines ({{ignored}} set aside as ignored).",
+      "split_one": "Split lines at 1 crossing or junction.",
+      "split_other": "Split lines at {{count}} crossings and junctions.",
+      "unassigned_one": "1 crease will import unassigned.",
+      "unassigned_other": "{{count}} creases will import unassigned."
+    },
+    "route": {
+      "enough_one": "The page draws 1 line that can be read, so it is read as vectors.",
+      "enough_other": "The page draws {{count}} lines that can be read, so they are read as vectors.",
+      "few_one": "The page draws only 1 line that can be read, so it is treated as a picture.",
+      "few_other": "The page draws only {{count}} lines that can be read, so it is treated as a picture.",
+      "imageOnly": "The page is a picture with no lines to read, so it is treated as a picture.",
+      "picture": "This is a picture, so its lines are found by Detect CP from Image.",
+      "raster": "Detect from the picture",
+      "switched": "You chose this route. The suggestion was the other one.",
+      "vector": "Read its lines"
+    },
+    "routeHeading": "How to read it",
+    "routeLabel": "How to read the page",
+    "suggested": "Suggested: {{meaning}}, {{reason}}.",
+    "title": "Import crease pattern",
+    "unassignedNote": "Mountain and valley cannot be told apart in this drawing, so those creases import unassigned. Assign each one in Edit before you make instructions."
+  },
   "layerOrder": {
     "apply": "Apply",
     "applyBusy": "Wait for the check to finish",

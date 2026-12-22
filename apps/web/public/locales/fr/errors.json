@@ -61,6 +61,10 @@
   "global": {
     "title": "Une erreur s'est produite en arrière-plan"
   },
+  "importCreasePattern": {
+    "addFailed": "Le patron de plis n’a pas pu être ajouté.",
+    "unsupported": "Utilisez un PDF, un SVG ou une image PNG, JPEG ou WebP."
+  },
   "projectFile": {
     "damaged": "Ce projet Ori Studio est illisible. Il est peut-être endommagé, ou enregistré avec une version que cette application ne prend pas en charge.",
     "tooNew": "Ce projet a été enregistré avec une version plus récente d'Ori Studio. Mettez Ori Studio à jour, puis rouvrez-le.",
@@ -78,6 +82,14 @@
   "unsupportedBrowser": {
     "description": "Ses moteurs s'exécutent dans des Web Workers de type module, que ce navigateur ne prend pas en charge. Passez à une version récente de Firefox, Chrome, Edge ou Safari, puis rouvrez cette page.",
     "title": "Ori Studio ne peut pas fonctionner dans ce navigateur"
+  },
+  "vectorImport": {
+    "notSvg": "Ce fichier n’est pas un dessin SVG.",
+    "pageOutOfRange": "Le PDF n’a pas cette page.",
+    "pdfDamaged": "Ce fichier n’est pas un PDF lisible. Il est peut-être endommagé ou tronqué.",
+    "pdfEncrypted": "Ce PDF est protégé par un mot de passe. Enregistrez une copie non protégée et importez-la.",
+    "pdfUnreadable": "Le PDF n’a pas pu être lu. Essayez de l’enregistrer de nouveau depuis le programme qui l’a créé.",
+    "unknown": "Le fichier n’a pas pu être importé."
   },
   "worker": {
     "cpDetect": "La détection de patron de plis s'est arrêtée de façon inattendue. Réessayez d'importer l'image.",

@@ -50,6 +50,7 @@ import { announceUpdateCheck } from '../lib/updateFeedback';
 import { endOpenCanvasSessions } from '../cp-workspace/canvasObjects/canvasSessions';
 import type { FoldMenuVerb } from '../fold/sequence/foldCommands';
 import { loadFold } from '../workspaces/foldGateway';
+import { openImportCreasePattern } from '../lib/importCreasePatternEntry';
 import { runToolHistory } from '../workspaces/toolHistory';
 import { isShortcutBarrierOpen } from '../keyboard/shortcutDispatcher';
 import { runModalHistory, type ModalHistoryVerb } from '../keyboard/dialogShortcuts';
@@ -62,6 +63,7 @@ export const MENU_ACTION_IDS = [
   'file.open',
   'file.importAdd',
   'file.detectCpImage',
+  'file.importCreasePattern',
   'file.save',
   'file.saveAs',
   'file.settings',
@@ -155,6 +157,7 @@ export const MENU_ACTION_IDS = [
   'cp.fixInaccurate',
   'cp.exactSolve',
   'cp.analyzeReferences',
+  'cp.makeInstructions',
   'cp.changeCircleColor',
   'cp.organizeCircles',
   'cp.setActiveCreaseAngle',
@@ -502,6 +505,7 @@ const HELD_BEHIND_MODAL_ACTIONS: ReadonlySet<MenuActionId> = new Set<MenuActionI
   'file.importAdd',
   'file.importDiagramSteps',
   'file.detectCpImage',
+  'file.importCreasePattern',
   'fold.import-cp',
   'fold.start-from-edit-folded-figure',
   'fold.send-to-edit',
@@ -725,6 +729,9 @@ export function createMenuActionHandler(deps: MenuActionDependencies) {
         return (deps.showStartScreen ?? requestStartScreen)();
       case 'file.detectCpImage':
         window.dispatchEvent(new CustomEvent('ori-studio:detect-cp-image'));
+        return true;
+      case 'file.importCreasePattern':
+        openImportCreasePattern();
         return true;
       case 'file.importDiagramSteps':
         (await import('../diagram/import/importDialogStore')).useImportDialogStore
@@ -1021,6 +1028,10 @@ export function createMenuActionHandler(deps: MenuActionDependencies) {
       // supplies none dispatches every id it is handed.
       case 'cp.exactSolve':
         window.dispatchEvent(new CustomEvent(CP_EXACT_SOLVE_REQUEST_EVENT));
+        return true;
+      // Phase 4 (Make instructions) wires this: the import review's Continue
+      // dispatches it, and until then it opens nothing.
+      case 'cp.makeInstructions':
         return true;
       // Reading, not authoring: it opens the References workspace and asks it
       // to analyse the pattern. The request is a store counter rather than a

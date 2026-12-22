@@ -516,6 +516,111 @@
     },
     "closeLabel": "关闭 {{title}}"
   },
+  "importCreasePattern": {
+    "addLabel": "导入折痕图",
+    "another": "选择其他文件…",
+    "block": {
+      "confirm": "请检查每组线条的含义并确认，然后才能导入。",
+      "noLines": "没有选择要导入的线条。",
+      "raster": "此处无法从图片检测。",
+      "snap": "请选择是否吸附各点，然后才能导入。"
+    },
+    "box": {
+      "found": "框出的区域是最匹配的结果。拖动角点可更改。",
+      "none": "未找到轮廓，已选中整个页面。请拖动角点框出折痕图。"
+    },
+    "boxHeading": "折痕图位置",
+    "choose": "选择文件…",
+    "cleanHeading": "清理",
+    "confirm": "我已检查每组线条的含义",
+    "corner": {
+      "bottomLeft": "左下",
+      "bottomRight": "右下",
+      "topLeft": "左上",
+      "topRight": "右上"
+    },
+    "curves_other": "已忽略 {{count}} 段曲线。只会导入直线。",
+    "dash": {
+      "dashDot": "点划线",
+      "dashDotDot": "双点划线",
+      "dashed": "虚线",
+      "dotted": "点线",
+      "solid": "实线"
+    },
+    "detect": "在“从图像检测 CP”中打开",
+    "drop": "将 PDF、SVG 或 PNG、JPEG、WebP 图像拖放到此处。",
+    "exact": {
+      "checking": "正在检查线条是否位于可折叠的网格上…",
+      "choice": "将点吸附到网格",
+      "exact": "所有线条都精确位于可折叠的网格上。",
+      "keep": "保持原样",
+      "offLattice": "部分线条不在规则网格上，没有可吸附的位置。它们将按原样导入。",
+      "snap": "吸附各点",
+      "snappable": "这些线条接近精确网格，但不在网格上。吸附会使点最多移动纸张长边的 {{share}}%。除非选择“吸附各点”，否则不会移动任何点。"
+    },
+    "filterName": "PDF、SVG 或图像",
+    "footer": {
+      "raster": "页面将在“从图像检测 CP”中打开，使用图片前会先询问。",
+      "vector": "折痕将添加到编辑中，页面图片垫在下方。"
+    },
+    "groupName_other": "{{count}} 条{{dash}}",
+    "groups": "线条分组",
+    "groupsHeading": "线条的含义",
+    "import": "导入",
+    "meaning": {
+      "auxiliary": "辅助线",
+      "border": "边界",
+      "ignore": "忽略",
+      "mountain": "山折",
+      "unassigned": "未指定折痕",
+      "valley": "谷折"
+    },
+    "meaningOf": "{{lines}}线条的含义",
+    "moveCorner": "移动{{corner}}角点",
+    "nextOutline": "下一个轮廓",
+    "noBorder": "没有任何一组是边界，因此框的边缘将绘制为纸张边缘。",
+    "noGroups": "框内没有线条。",
+    "outlineOf": "第 {{n}} 个，共 {{total}} 个",
+    "outlines": "找到的轮廓",
+    "pageNumber": "第 {{n}} 页",
+    "pages": "页面",
+    "pickerTitle": "导入折痕图",
+    "picture": "用于检测的图片",
+    "preview": "已框出折痕图的页面",
+    "previousOutline": "上一个轮廓",
+    "reason": {
+      "colour": "根据颜色",
+      "dash": "根据线型",
+      "grey": "因为是灰色或白色",
+      "neutral": "因为图中没有任何依据",
+      "outline": "因为它沿着轮廓"
+    },
+    "report": {
+      "conflicts_other": "有 {{count}} 处山折与谷折重叠，已保留为未指定。",
+      "joined": "已连接 {{joined}} 个几乎相接的线端，并将 {{onto}} 个移到几乎接触的线上。",
+      "merged_other": "已合并 {{count}} 段重复或重叠的线段。",
+      "moved": "点的最大移动量为纸张长边的 {{share}}%。",
+      "nearMisses_other": "有 {{count}} 个线端接近某条线，但未连接。",
+      "notMoved": "没有移动任何点。",
+      "read_other": "已读取 {{count}} 条线（其中 {{ignored}} 条按忽略处理）。",
+      "split_other": "已在 {{count}} 处交叉和连接点分割线条。",
+      "unassigned_other": "有 {{count}} 条折痕将以未指定导入。"
+    },
+    "route": {
+      "enough_other": "页面绘有 {{count}} 条可读取的线，因此按矢量读取。",
+      "few_other": "页面只绘有 {{count}} 条可读取的线，因此按图片处理。",
+      "imageOnly": "页面是一张没有可读取线条的图片，因此按图片处理。",
+      "picture": "这是一张图片，因此用“从图像检测 CP”查找其中的线条。",
+      "raster": "从图片检测",
+      "switched": "这是你选择的方式。建议的是另一种。",
+      "vector": "读取线条"
+    },
+    "routeHeading": "读取方式",
+    "routeLabel": "页面读取方式",
+    "suggested": "建议：{{meaning}}，{{reason}}。",
+    "title": "导入折痕图",
+    "unassignedNote": "此图无法区分山折和谷折，因此这些折痕将以未指定导入。制作折纸说明前，请在编辑中逐条指定。"
+  },
   "layerOrder": {
     "apply": "应用",
     "applyBusy": "请等待检查完成",
