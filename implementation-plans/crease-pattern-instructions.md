@@ -1,0 +1,49 @@
+# Crease pattern to folding instructions
+
+## Goal
+
+Turn a crease pattern (from a PDF page, an image, an SVG or a native file) into instructions that a person can fold from a blank square. Creases are located by folding. After creasing, the steps are named moves that the Fold engine proves, where that is possible, and an honest guided collapse where it is not. The design is `docs/specs/2026-12-22-crease-pattern-instructions-design.md` (the spec). This plan tracks its delivery order (spec section 8) and holds the decision log that the spec requires.
+
+## Approach
+
+The work follows the spec's phases in order. Each phase ends in a commit on the local branch `cp-instructions`.
+
+1. Phase 0 records the baseline: the build, the existing test results, the corpus and one References-to-PDF run.
+2. Phases 1 to 3 build `crates/oristudio-sequence`, a Rust crate with no UI. It searches backwards from the finished model, proves every move by replaying the engine's real forward move, and stops at a flat sheet, a known base or a guided collapse.
+3. The Phase 3 decision (spec 8.3) chooses move-by-move mode or guided-collapse-only mode from a recorded benchmark run.
+4. Phases 4 to 6 add the app surface: Make instructions, SVG and vector PDF import, and the raster routes.
+
+The orchestrating agent makes every decision without the owner. Each decision is a row in the log below.
+
+## Affected Areas
+
+- `crates/oristudio-sequence` (new)
+- `crates/oristudio-fold`, `crates/oristudio-fold-wasm` (small changes only, each with a failing test first)
+- `crates/oristudio-precrease` (called, not changed, unless a failing test shows a need)
+- `apps/web` (Phases 4 to 6)
+- `artifacts/cp-instructions/` (ignored by Git: reports and pictures)
+
+## Checklist
+
+- [ ] Phase 0: baseline build and tests, corpus, kabuto through References to a diagram PDF
+- [ ] Phase 1: crate, plan format, corpus loader, command-line report, layer orders, failing benchmark tests
+- [ ] Phase 2: move families with round-trip and rejection tests
+- [ ] Phase 3: search, known bases, guided collapse, crease locating, final proof
+- [ ] Phase 3 decision (spec 8.3)
+- [ ] Phase 4: Make instructions (WASM bridge, worker, plan view, Diagram assembly)
+- [ ] Phase 5: SVG and vector PDF import
+- [ ] Phase 6: raster routes
+- [ ] Final report (spec 8.6)
+
+## Decisions
+
+| # | Decision | Rule | Evidence | Result |
+| --- | --- | --- | --- | --- |
+| 1 | Work on branch `cp-instructions`, cut from `main` at `83c3cffc7` (the pinned `c68686225` plus two docs commits), in the worktree `.claude/worktrees/cp-instructions` so that the main checkout stays on `main` | 8.1 | `git log --oneline -3` | Branch created |
+| 2 | Install the pinned Rust 1.96.1 with the `wasm32-unknown-unknown` target. Build `wasm-pack` 0.13.1 (the version in `scripts/wasm-pack.json`) from crates.io with `--locked`, because that release has no prebuilt binary for `aarch64-apple-darwin` | 8.1, minimal toolchain fix | `rustc 1.96.1`, `wasm-pack 0.13.1` | Toolchain ready |
+| 3 | Clone Flat-Folder to `/Users/griffin/Projects/github/flat-folder` at `d50004815fb738d009e5b87b2307fbaefa717ef0`, and set `CP_INSTRUCTIONS_CORPUS=/Users/griffin/Projects/github/flat-folder/examples` | 4 | `git rev-parse HEAD` in the clone; 755 `.fold` files under `examples/` (the spec counts 748 readable ones; the broad run reports which files do not load) | Corpus available |
+| 4 | Run builds, test runs and corpus runs only while this run holds the machine claim on the board of the session in `~/Projects/ledger-agent`, which benchmarks inference backends | Owner instruction for this run | Claim commit `62381d6` in that repository | In force |
+| 5 | Run the web unit tests with `NODE_OPTIONS=--no-experimental-webstorage` | 8.1, minimal toolchain fix | The machine has Node 26 only; CI uses Node 22. Under Node 26, 1020 jsdom tests fail on `localStorage` being undefined (`artifacts/cp-instructions/phase0/test-web.log`). With the flag, a failing file passes 17 of 17 | Web baseline rerun with the flag |
+| 6 | Run the Rust baseline as `cargo test --workspace --exclude ori-studio` (the Tauri desktop crate) | 8.1 | The first run stopped in `ort-sys`, which timed out downloading ONNX Runtime from `cdn.pyke.io`. The desktop crate is outside this work, and the download is large while the disk had 12 GB free | Rust baseline rerun without it |
+| 7 | Build with a local, untracked `.cargo/config.toml` in the worktree: incremental compilation off, `line-tables-only` debug information, none for dependencies | Disk safety | The first baseline grew `target/` to 14 GB and the disk fell to 7 GB free (other sessions build on the same disk). After clearing this run's own `target/debug`, 25 GB were free | In force for every build in this run |
+| 8 | The kabuto goes through References to a diagram PDF in the app, driven by `scripts/cp-instructions/kabuto-references-pdf.mjs` (headless Playwright). The Rust fallback was not needed | 8.2 Phase 0 | `artifacts/cp-instructions/phase0/kabuto-references.pdf` (2 pages, 32153 bytes): 12 References steps and 4 turn-overs. Playwright 1.60.0 wants headless shell 1223, which is not installed, so the script uses the newest cached shell (1246), still headless | Done |
