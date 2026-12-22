@@ -6,15 +6,14 @@ use std::collections::BTreeMap;
 
 use oristudio_fold::random::{self, Rng};
 use oristudio_fold::{
-    CollapseCrease, CollapseTo, CompletionLimits, CompletionRefusal, CreasePatternInput, Direction,
-    ImportKind, ImportRefusal, ImportSegment, ImportSpace, ImportTarget, ImportedPattern, Letter,
-    ReverseChoices, Seed, Side, SinkChoices, SinkFold, SinkKind, StartSide, State, TuckChoices,
-    VertexChoices, VertexId,
+    CollapseCrease, CollapseTo, CompletionLimits, CreasePatternInput, Direction, ImportKind,
+    ImportSegment, ImportSpace, ImportTarget, ImportedPattern, Letter, ReverseChoices, Seed, Side,
+    SinkChoices, SinkFold, SinkKind, StartSide, State, TuckChoices, VertexChoices, VertexId,
 };
 use oristudio_geometry::Line;
 use oristudio_sequence::equality::{Mode, same_form};
 use oristudio_sequence::prove::{Forward, Unproven, prove};
-use oristudio_sequence::rewrite::{NoParent, rewrite};
+use oristudio_sequence::rewrite::rewrite;
 use oristudio_sequence::signature::{examples, undo};
 
 mod support;
@@ -98,8 +97,12 @@ fn undoing_a_plain_fold_by_its_signature_rewrites_to_its_parent() {
     assert!(steps > 150 && partial > 0 && moved > 0);
 }
 
+/// A turned letter frees the order across the crease: its two faces are no
+/// longer one rigid piece, so their pair is left to the completion. The
+/// kite's first flap, its crease turned to a mountain, lies on the other
+/// side of the paper it covered.
 #[test]
-fn a_rewrite_that_contradicts_a_carried_pair_has_no_parent() {
+fn a_turned_crease_frees_the_pair_across_it() {
     let kite = support::classics()
         .into_iter()
         .find(|c| c.name == "kite-base")
@@ -111,19 +114,22 @@ fn a_rewrite_that_contradicts_a_carried_pair_has_no_parent() {
         to: CollapseTo::Mountain,
         angle: None,
     };
-    let refusal = rewrite(child, &[reversed], CAP, &CompletionLimits::default())
-        .map(|r| r.parents.len())
-        .expect_err("a parent");
-    assert!(
-        matches!(
-            refusal,
-            NoParent::Order(ImportRefusal::NoOrder {
-                refusal: CompletionRefusal::FixedContradictory { .. },
-                ..
-            })
-        ),
-        "{refusal:?}"
-    );
+    let rewritten = rewrite(child, &[reversed], CAP, &CompletionLimits::default())
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert!(rewritten.moved > 0, "no pair left to the completion");
+    let flap = [0.9, 0.1];
+    let depth = |state: &State| {
+        let face = state.face_at(flap)?;
+        let stack = state.stack_at(state.resolve_point(flap)?)?;
+        Some((stack.iter().position(|&f| f == face)?, stack.len()))
+    };
+    let (before, layers) = depth(child).unwrap_or_else(|| panic!("no flap"));
+    assert!(layers > 1);
+    assert!(!rewritten.parents.is_empty());
+    for parent in &rewritten.parents {
+        let (after, _) = depth(parent).unwrap_or_else(|| panic!("no flap"));
+        assert_eq!(after, layers - 1 - before, "the flap stays on its side");
+    }
 }
 
 /// A random compound move of `state` drawn by `oristudio_fold::random`.

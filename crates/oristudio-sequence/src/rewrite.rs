@@ -7,16 +7,20 @@
 //! child's faces is named by sheet points and found again among the derived
 //! faces (Collapse keeps an opened crease as a flat one, so the faces are
 //! the same). A pair is carried as a seed of the completion when the move
-//! does not touch it: both faces still overlap and lie where they lay
-//! relative to each other (the same motion took both from the child to the
-//! parent). A pair with one face moved against the other is left to the
-//! completion, because the move changes it: carrying every pair refuses the
-//! true parent of a mountain fold of the bottom layers or a tuck. A parent
-//! that contradicts a carried pair is no parent.
+//! does not touch it: both faces still overlap, lie where they lay relative
+//! to each other (the same motion took both from the child to the parent),
+//! and are one rigid piece, joined through creases the rewrite leaves alone.
+//! Any other pair is left to the completion, because the move changes it:
+//! carrying every pair refuses the true parent of a mountain fold of the
+//! bottom layers or a tuck, and the two halves of a reverse fold's tip turn
+//! with the same motion but swap their order where the spine turned. A
+//! parent that contradicts a carried pair is no parent.
+
+use std::collections::HashMap;
 
 use oristudio_fold::{
     BrokenWitness, CollapseCrease, CollapseError, CollapseNamed, Collapsing, CompletionLimits,
-    FaceId, FixedKind, FixedPair, ImportRefusal, Isometry, State, WitnessOrder,
+    Crease, FaceId, FixedKind, FixedPair, ImportRefusal, Isometry, State, VertexId, WitnessOrder,
 };
 use oristudio_geometry::TOL;
 
@@ -32,7 +36,7 @@ pub struct Rewritten {
     pub more: bool,
     /// The child's pairs fixed as seeds; those left out because their faces
     /// no longer overlap; and those left out because the move turned one
-    /// face against the other.
+    /// face against the other or the rewrite cut them apart.
     pub carried: usize,
     pub apart: usize,
     pub moved: usize,
@@ -86,6 +90,8 @@ pub fn rewrite(
                 .after(&child.isometry(child_face)?.inverse()),
         )
     };
+    let pieces = Pieces::new(child, changes);
+    let piece = |f: FaceId| pieces.of(child.face_at(unordered.face_witness(f)?)?);
     let (mut apart, mut moved) = (0, 0);
     let mut seeds = Vec::new();
     for [upper, lower] in pairs {
@@ -93,8 +99,8 @@ pub fn rewrite(
             apart += 1;
             continue;
         }
-        let together = match (motion(upper), motion(lower)) {
-            (Some(a), Some(b)) => a.distance_on(&b, PROBES) <= TOL,
+        let together = match (motion(upper), motion(lower), piece(upper), piece(lower)) {
+            (Some(a), Some(b), Some(p), Some(q)) => p == q && a.distance_on(&b, PROBES) <= TOL,
             _ => false,
         };
         if !together {
@@ -123,4 +129,90 @@ pub fn rewrite(
         apart,
         moved,
     })
+}
+
+/// The faces on each side of every crease, by its two vertices.
+pub(crate) struct CreaseFaces(HashMap<[VertexId; 2], Vec<FaceId>>);
+
+impl CreaseFaces {
+    pub(crate) fn new(state: &State) -> CreaseFaces {
+        let mut map: HashMap<[VertexId; 2], Vec<FaceId>> = HashMap::new();
+        for face in state.faces() {
+            let ring = &face.ring;
+            for (k, &u) in ring.iter().enumerate() {
+                let w = ring[(k + 1) % ring.len()];
+                map.entry(key(u, w)).or_default().push(face.id);
+            }
+        }
+        CreaseFaces(map)
+    }
+
+    pub(crate) fn of(&self, crease: &Crease) -> &[FaceId] {
+        let [u, w] = crease.vertices;
+        self.0.get(&key(u, w)).map_or(&[], Vec::as_slice)
+    }
+}
+
+fn key(u: VertexId, w: VertexId) -> [VertexId; 2] {
+    if u.0 <= w.0 { [u, w] } else { [w, u] }
+}
+
+/// The child's rigid pieces under a rewrite: its faces joined across every
+/// crease that no change covers.
+struct Pieces {
+    index: HashMap<FaceId, usize>,
+    root: Vec<usize>,
+}
+
+impl Pieces {
+    fn new(child: &State, changes: &[CollapseCrease]) -> Pieces {
+        let index: HashMap<FaceId, usize> = child
+            .faces()
+            .iter()
+            .enumerate()
+            .map(|(k, f)| (f.id, k))
+            .collect();
+        let mut root: Vec<usize> = (0..index.len()).collect();
+        let faces = CreaseFaces::new(child);
+        for crease in child.creases() {
+            let ends = crease.vertices.map(|v| child.vertices()[v.0 as usize]);
+            if changes
+                .iter()
+                .any(|c| ends.iter().all(|&p| on_segment(p, c.a, c.b)))
+            {
+                continue;
+            }
+            if let [f, g] = faces.of(crease) {
+                let (a, b) = (find(&mut root, index[f]), find(&mut root, index[g]));
+                root[a] = b;
+            }
+        }
+        for k in 0..root.len() {
+            root[k] = find(&mut root, k);
+        }
+        Pieces { index, root }
+    }
+
+    fn of(&self, face: FaceId) -> Option<usize> {
+        self.index.get(&face).map(|&k| self.root[k])
+    }
+}
+
+fn find(root: &mut [usize], mut k: usize) -> usize {
+    while root[k] != k {
+        root[k] = root[root[k]];
+        k = root[k];
+    }
+    k
+}
+
+fn on_segment(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> bool {
+    let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+    let length = dx.hypot(dy);
+    if length <= TOL {
+        return (p[0] - a[0]).hypot(p[1] - a[1]) <= TOL;
+    }
+    let along = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length;
+    let off = ((p[0] - a[0]) * dy - (p[1] - a[1]) * dx).abs() / length;
+    off <= TOL && (-TOL..=length + TOL).contains(&along)
 }

@@ -3,12 +3,17 @@
 //! candidate parents, and keeps only the parents a forward move proves.
 
 pub mod plain;
+#[cfg(feature = "family-reverse")]
+pub mod reverse;
 
-use oristudio_fold::State;
 use oristudio_fold::anchor::SheetSegment;
+use oristudio_fold::{CreaseKind, Direction, EdgeId, Fix, Flap, PlainFold, Side, State};
+use oristudio_geometry::{Line, LineIndex, TOL};
 
 use crate::plan::MoveFamily;
 use crate::prove::Forward;
+
+type Point = [f64; 2];
 
 /// A proven last move.
 #[derive(Debug, Clone)]
@@ -17,7 +22,122 @@ pub struct Candidate {
     pub parent: State,
     /// Lands on the child from `parent`, with the choices a replay needs.
     pub forward: Forward,
-    /// The child's creases the move folds: folded in the child and not in
-    /// the parent, by their sheet segments.
+    /// The child's creases the move folds or turns: folded in the child,
+    /// and flat, absent or of the other letter in the parent, by their sheet
+    /// segments.
     pub explains: Vec<SheetSegment>,
+}
+
+/// The families the search can undo, in build order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Family {
+    /// Valley and mountain folds through all or some layers.
+    Plain,
+    /// Inside and outside reverse folds: off by default (feature
+    /// `family-reverse`) until their round trip passes.
+    #[cfg(feature = "family-reverse")]
+    Reverse,
+}
+
+impl Family {
+    pub const ALL: &'static [Family] = &[
+        Family::Plain,
+        #[cfg(feature = "family-reverse")]
+        Family::Reverse,
+    ];
+
+    /// Every proven last move of this family that ends at `child`, in a
+    /// fixed order.
+    pub fn candidates(self, child: &State) -> Vec<Candidate> {
+        match self {
+            Family::Plain => plain::candidates(child),
+            #[cfg(feature = "family-reverse")]
+            Family::Reverse => reverse::candidates(child),
+        }
+    }
+}
+
+pub(crate) const SIDES: [Side; 2] = [Side::Positive, Side::Negative];
+
+/// A line of the child's folded creases, in the child's model frame.
+pub(crate) struct FoldLine {
+    pub(crate) line: Line,
+    /// The longest folded crease on it, by its sheet ends: what names the
+    /// line in another frame.
+    pub(crate) sheet: [Point; 2],
+    pub(crate) creases: Vec<EdgeId>,
+}
+
+/// The child's folded lines, each once, in the order of their first crease.
+pub(crate) fn fold_lines(child: &State) -> Vec<FoldLine> {
+    let mut index = LineIndex::new(TOL);
+    let mut lines: Vec<FoldLine> = Vec::new();
+    for crease in child.creases() {
+        if !crease.kind.is_folded() {
+            continue;
+        }
+        let Some(line) = child.crease_line(crease.id) else {
+            continue;
+        };
+        let ends = crease.vertices.map(|v| child.vertices()[v.0 as usize]);
+        let (id, new) = index.insert(line);
+        if new {
+            lines.push(FoldLine {
+                line,
+                sheet: ends,
+                creases: Vec::new(),
+            });
+        }
+        let Some(fold_line) = lines.get_mut(id) else {
+            continue;
+        };
+        fold_line.creases.push(crease.id);
+        if length(ends) > length(fold_line.sheet) {
+            fold_line.sheet = ends;
+        }
+    }
+    lines
+}
+
+/// The flaps on `side` of the line, as the engine finds them: those a fold
+/// of the side would move, or when everything would move, the ones it
+/// offers to pick from.
+pub(crate) fn flaps(child: &State, line: &Line, side: Side) -> Vec<Flap> {
+    match child.analyse_fold(&PlainFold::new(*line, side, Direction::Valley)) {
+        Ok(analysis) => analysis.flaps,
+        Err(refused) => refused
+            .fixes
+            .into_iter()
+            .find_map(|fix| match fix {
+                Fix::PickFlap { flaps } => Some(flaps),
+                _ => None,
+            })
+            .unwrap_or_default(),
+    }
+}
+
+/// The child's creases the move folded or turned: folded in the child, and
+/// flat, absent or of the other letter in the parent.
+pub(crate) fn explains(parent: &State, child: &State) -> Vec<SheetSegment> {
+    let diff = parent.crease_diff(child);
+    let made: Vec<EdgeId> = diff
+        .added
+        .iter()
+        .chain(&diff.reversed)
+        .copied()
+        .chain(diff.refolded.iter().map(|r| r.edge))
+        .collect();
+    child
+        .creases()
+        .iter()
+        .filter(|c| matches!(c.kind, CreaseKind::Folded(_)) && made.contains(&c.id))
+        .map(|c| {
+            let [a, b] = c.vertices.map(|v| child.vertices()[v.0 as usize]);
+            SheetSegment::new(a, b)
+        })
+        .collect()
+}
+
+pub(crate) fn length([a, b]: [Point; 2]) -> f64 {
+    (b[0] - a[0]).hypot(b[1] - a[1])
 }
