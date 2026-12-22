@@ -30,6 +30,7 @@ workspace = true
 [dependencies]
 oristudio-fold = { path = "../oristudio-fold" }
 oristudio-geometry = { path = "../oristudio-geometry" }
+oristudio-precrease = { path = "../oristudio-precrease" }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

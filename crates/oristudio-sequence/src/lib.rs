@@ -13,6 +13,7 @@
 pub mod corpus;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod corpus_fs;
+pub mod creasing;
 pub mod digest;
 pub mod equality;
 pub mod family;
