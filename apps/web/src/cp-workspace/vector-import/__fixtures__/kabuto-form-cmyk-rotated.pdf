@@ -1,0 +1,81 @@
+%PDF-1.5
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 400 400] /Matrix [0.8 0 0 0.8 40 60] /Length 853 >>
+stream
+0 G 2 w [] 0 d
+200 400 m 0 400 l S
+0 400 m 0 200 l S
+300 0 m 400 0 l S
+400 0 m 400 100 l S
+0 0 m 58.5786 0 l S
+58.5786 0 m 200 0 l S
+400 200 m 400 341.4214 l S
+400 341.4214 m 400 400 l S
+0 200 m 0 58.5786 l S
+0 58.5786 m 0 0 l S
+200 0 m 250 0 l S
+250 0 m 300 0 l S
+400 100 m 400 150 l S
+400 150 m 400 200 l S
+400 400 m 341.4214 400 l S
+341.4214 400 m 200 400 l S
+1 1 0 0 K 1.2 w [5 3] 0 d
+200 0 m 200 200 l S
+200 200 m 400 200 l S
+100 100 m 0 200 l S
+200 0 m 400 200 l S
+200 400 m 300 300 l S
+200 400 m 0 200 l S
+100 100 m 58.5786 0 l S
+300 300 m 400 341.4214 l S
+250 0 m 400 150 l S
+0 1 1 0 K 1.2 w [6 2 1 2] 0 d
+200 200 m 200 400 l S
+0 200 m 200 200 l S
+200 0 m 100 100 l S
+0 0 m 100 100 l S
+100 100 m 200 200 l S
+300 300 m 400 200 l S
+200 200 m 300 300 l S
+300 300 m 400 400 l S
+300 0 m 400 100 l S
+100 100 m 0 58.5786 l S
+300 300 m 341.4214 400 l S
+
+endstream
+endobj
+5 0 obj
+<<  /Length 30 >>
+stream
+q 1 0 0 -1 0 420 cm
+/Fm1 Do
+Q
+
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 420] /Rotate 90 /Contents 5 0 R /Resources << /Font << /F1 3 0 R >> /XObject << /Fm1 4 0 R >> >> >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000001167 00000 n 
+0000001248 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R  >>
+startxref
+1411
+%%EOF

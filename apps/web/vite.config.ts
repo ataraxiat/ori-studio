@@ -143,6 +143,9 @@ const UNCACHEABLE_PATTERNS: readonly RegExp[] = [
  * - The Layer order engine's worker, fetched when the Layer order dialog or a
  *   host's engine first spawns one (`layer-order/engine/layerOrderRuntime.ts`).
  *   It loads the Fold engine's wasm, excluded above by its own name.
+ * - The vector PDF reader: pdfjs-dist's worker, and the chunk that holds the
+ *   library (`pdfjsHost.ts`, the only module that imports it), fetched when a
+ *   PDF is first opened for import (`cp-workspace/vector-import/`).
  */
 const UNWARMED_PATTERNS: readonly RegExp[] = [
   /^assets\/diagramPdfWorker-[^/]+\.js$/,
@@ -151,6 +154,8 @@ const UNWARMED_PATTERNS: readonly RegExp[] = [
   /^assets\/foldSequenceWorker-[^/]+\.js$/,
   /^assets\/oristudio_fold_wasm_bg-[^/]+\.wasm$/,
   /^assets\/layerOrderWorker-[^/]+\.js$/,
+  /^assets\/pdfjsWorker-[^/]+\.js$/,
+  /^assets\/pdfjsHost-[^/]+\.js$/,
 ];
 
 /** Where {@link simPerfLogSink} appends. Gitignored (`artifacts/`). */
@@ -262,7 +267,8 @@ function serviceWorkerManifest(
 
   // Code the page loads through an `import()` (the workspace, above all), with the CSS
   // Vite attaches to it — what a session that never left the landing page has not
-  // fetched. The entry and its static imports load with the shell, so they are left out.
+  // fetched. The entry and its static imports load with the shell, so they are left out,
+  // and so are the chunks `UNWARMED_PATTERNS` names (pdfjs-dist's, today).
   const staticGraph = new Set<string>();
   const addStatic = (fileName: string) => {
     if (staticGraph.has(fileName)) return;
@@ -281,7 +287,7 @@ function serviceWorkerManifest(
     ),
   ]
     .map((name) => `/${name}`)
-    .filter((path) => !uncacheable.includes(path))
+    .filter((path) => !uncacheable.includes(path) && warmable(path.slice(1)))
     .sort();
 
   const body = {
