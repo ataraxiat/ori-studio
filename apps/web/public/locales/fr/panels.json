@@ -572,6 +572,7 @@
       "blockUnassigned_one": "{{count}} pli n’est pas attribué. Faites-en un pli montagne ou vallée.",
       "blockUnassigned_many": "{{count}} de plis ne sont pas attribués. Faites de chacun un pli montagne ou vallée.",
       "blockUnassigned_other": "{{count}} plis ne sont pas attribués. Faites de chacun un pli montagne ou vallée.",
+      "checkingProblems": "Vérification…",
       "continue": "Continuer",
       "dismiss": "Fermer la vérification",
       "hidePicture": "Masquer l’image source",

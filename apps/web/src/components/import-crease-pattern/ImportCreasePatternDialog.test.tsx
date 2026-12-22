@@ -14,6 +14,9 @@ const mocks = vi.hoisted(() => ({
   pick: vi.fn(),
   exactness: vi.fn(),
   importIntoEdit: vi.fn(async () => undefined),
+  renderPagePicture: vi.fn(),
+  loadGate: null as Promise<void> | null,
+  loaded: [] as { close: () => Promise<void> }[],
 }));
 
 vi.mock('../../platform/fileService', async (original) => ({
@@ -24,8 +27,22 @@ vi.mock('../../cp-workspace/vector-import/exactness', () => ({
   checkExactness: mocks.exactness,
 }));
 vi.mock('./importIntoEdit', () => ({ importIntoEdit: mocks.importIntoEdit }));
+vi.mock('../../cp-workspace/vector-import/pdfReader', async (original) => {
+  const real = await original<typeof import('../../cp-workspace/vector-import/pdfReader')>();
+  return {
+    ...real,
+    loadPdf: async (data: Uint8Array) => {
+      await mocks.loadGate;
+      const doc = await real.loadPdf(data);
+      const close = vi.fn(doc.close);
+      const watched = { ...doc, close };
+      mocks.loaded.push(watched);
+      return watched;
+    },
+  };
+});
 vi.mock('../../cp-workspace/vector-import/pageRender', () => ({
-  renderPagePicture: async () => ({ src: 'data:image/png;base64,AA', width: 10, height: 10 }),
+  renderPagePicture: mocks.renderPagePicture,
   renderUnderlay: async () => ({ src: 'data:image/jpeg;base64,AA', width: 10, height: 10 }),
   renderPdfThumbnail: async () => 'data:image/png;base64,AA',
   renderPageFile: async (
@@ -79,12 +96,19 @@ const checkbox = () => document.querySelector('input[type="checkbox"]') as HTMLI
 async function openWith(file: OpenBinaryFileResult) {
   mocks.pick.mockResolvedValueOnce(file);
   await act(async () => openImportCreasePattern());
-  await press('Choose file…');
+  await press(/^Choose (another )?file…$/);
 }
 
 beforeEach(async () => {
   vi.clearAllMocks();
   mocks.exactness.mockResolvedValue({ kind: 'exact' } satisfies ExactnessVerdict);
+  mocks.renderPagePicture.mockResolvedValue({
+    src: 'data:image/png;base64,AA',
+    width: 10,
+    height: 10,
+  });
+  mocks.loadGate = null;
+  mocks.loaded = [];
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -315,6 +339,44 @@ describe('Import crease pattern', () => {
     expect(pages[0].getAttribute('aria-pressed')).toBe('true');
     await press('Page 2');
     expect(button('Page 2')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('shows no error from the first file’s preview when a second file replaces it', async () => {
+    mocks.renderPagePicture.mockImplementationOnce(
+      (source: { doc: { close: () => Promise<void> } }) =>
+        new Promise((_, reject) => {
+          const close = source.doc.close;
+          source.doc.close = async () => {
+            reject(new Error('Worker was destroyed'));
+            await close();
+          };
+        })
+    );
+    await openWith(fixture('multipage.pdf', 'application/pdf'));
+    await openWith(fixture('kabuto-rgb.pdf', 'application/pdf'));
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+    expect(document.querySelectorAll('[aria-label="Line groups"] li').length).toBeGreaterThan(0);
+  });
+
+  it('clears the error of a file that failed when the next one opens', async () => {
+    await openWith(fixture('encrypted.pdf', 'application/pdf'));
+    expect(document.querySelector('[role="alert"]')).not.toBeNull();
+    await openWith(fixture('kabuto-styled.svg', 'image/svg+xml'));
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('closes a PDF that finishes loading after the dialog has closed', async () => {
+    let release: () => void = () => undefined;
+    mocks.loadGate = new Promise((resolve) => (release = resolve));
+    mocks.pick.mockResolvedValueOnce(fixture('kabuto-rgb.pdf', 'application/pdf'));
+    await act(async () => openImportCreasePattern());
+    await press('Choose file…');
+    await press('Cancel');
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    release();
+    await settle();
+    expect(mocks.loaded).toHaveLength(1);
+    expect(mocks.loaded[0].close).toHaveBeenCalled();
   });
 
   it('puts an encrypted PDF in plain words', async () => {

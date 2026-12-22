@@ -533,7 +533,8 @@
       "confirm": "Prüfe, was jede Liniengruppe bedeutet, und bestätige dann, um zu importieren.",
       "noLines": "Es sind keine Linien zum Importieren ausgewählt.",
       "raster": "Die Erkennung aus einem Bild ist hier nicht verfügbar.",
-      "snap": "Wähle, ob die Punkte einrasten sollen, um zu importieren."
+      "snap": "Wähle, ob die Punkte einrasten sollen, um zu importieren.",
+      "zeroExtent": "Die gewählten Linien liegen alle auf einer Geraden und beschreiben daher kein Papier. Wähle mehr Linien, um zu importieren."
     },
     "box": {
       "found": "Der umrandete Bereich passt am besten. Ziehe seine Ecken, um ihn zu ändern.",

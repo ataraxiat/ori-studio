@@ -506,6 +506,7 @@
       "blockChecking": "正在检查折痕图能否平折…",
       "blockFoldable_other": "此折痕图无法平折：有 {{count}} 个可折叠性错误。",
       "blockUnassigned_other": "有 {{count}} 条折痕未指定。请将每条指定为山折或谷折。",
+      "checkingProblems": "正在检查…",
       "continue": "继续",
       "dismiss": "关闭检查",
       "hidePicture": "隐藏原图",

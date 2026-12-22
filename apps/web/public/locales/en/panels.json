@@ -539,6 +539,7 @@
       "blockFoldable_other": "The pattern cannot fold flat: {{count}} foldability errors.",
       "blockUnassigned_one": "1 crease is unassigned. Make it a mountain or a valley.",
       "blockUnassigned_other": "{{count}} creases are unassigned. Make each a mountain or a valley.",
+      "checkingProblems": "Checking…",
       "continue": "Continue",
       "dismiss": "Close the review",
       "hidePicture": "Hide the source picture",

@@ -9,6 +9,8 @@ import {
   type ImportChoices,
 } from './importSession';
 import { readSvgVector } from './svgReader';
+import { cleanUp, type CleanSegment } from './cleanUp';
+import { labelStrokes, paperEdgeStrokes } from './meaningChoices';
 import { fixtureText, page as plainPage, stroke } from './testSupport';
 import type { Corners } from './geometry';
 
@@ -95,6 +97,7 @@ describe('importBlock', () => {
     confirmed: false,
     snapAsked: false,
     snapAnswered: false,
+    segments: null,
   };
 
   it('holds Import until the meanings are confirmed', () => {
@@ -112,6 +115,40 @@ describe('importBlock', () => {
     const ignored = Object.fromEntries(view.groups.map((g) => [g.id, 'ignore' as const]));
     expect(importBlock({ ...base, confirmed: true, meanings: ignored })).toBe('no-lines');
     expect(importBlock({ ...base, confirmed: true, groups: [] })).toBe('no-lines');
+  });
+
+  it('refuses lines that have no width or no height, whatever was confirmed', () => {
+    const line = (a: [number, number], b: [number, number]): CleanSegment => ({
+      a,
+      b,
+      meaning: 'mountain',
+    });
+    const confirmed = { ...base, confirmed: true };
+    expect(importBlock({ ...confirmed, segments: [line([0, 0.5], [1, 0.5])] })).toBe('zero-extent');
+    expect(importBlock({ ...confirmed, segments: [line([0.5, 0], [0.5, 1])] })).toBe('zero-extent');
+    expect(
+      importBlock({ ...confirmed, segments: [line([0, 0.5], [1, 0.5]), line([0, 0], [1, 1])] })
+    ).toBeNull();
+  });
+
+  it('sees no width or height in a lone horizontal border, and sees the paper round a lone crease', () => {
+    const box: Corners = [
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [0, 100],
+    ];
+    const group = { id: 'g', strokes: [stroke([0, 50], [100, 50])] } as never;
+    const confirmed = { ...base, confirmed: true, groups: [group] };
+    const border = cleanUp(labelStrokes([group], { g: 'border' }), box).segments;
+    expect(importBlock({ ...confirmed, meanings: { g: 'border' }, segments: border })).toBe(
+      'zero-extent'
+    );
+    const crease = cleanUp(
+      [...labelStrokes([group], { g: 'mountain' }), ...paperEdgeStrokes(box)],
+      box
+    ).segments;
+    expect(importBlock({ ...confirmed, meanings: { g: 'mountain' }, segments: crease })).toBeNull();
   });
 
   it('lets the picture route through when Detect is here, and refuses it when it is not', () => {

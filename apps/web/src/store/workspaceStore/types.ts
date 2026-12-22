@@ -398,6 +398,12 @@ export interface ProjectSliceState {
    */
   cpLoadFailure: CpLoadFailure | null;
   oristudioCpCamvResult: OristudioCpCommandResult | null;
+  /**
+   * The lines changed after `oristudioCpCamvResult` was checked, and the check of
+   * the lines as they are now has not landed yet. The result is still drawn, but
+   * nothing may treat it as the answer for the current pattern.
+   */
+  oristudioCpCamvStale: boolean;
   oristudioCpHistoryPast: OristudioCpHistoryEntry[];
   oristudioCpHistoryFuture: OristudioCpHistoryEntry[];
   /**

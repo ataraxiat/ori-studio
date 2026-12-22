@@ -95,18 +95,20 @@ export function ImportReviewBar() {
           <ChevronUp size={15} />
         </IconButton>
         <span className={styles.count} aria-live="polite">
-          {problems.count === 0
-            ? t('panels:creasePattern.importReview.noProblems', 'No problems')
-            : problems.position === null
-              ? t('panels:creasePattern.importReview.problemCount', {
-                  count: problems.count,
-                  defaultValue_one: '1 problem',
-                  defaultValue_other: '{{count}} problems',
-                })
-              : t('panels:creasePattern.importReview.problemAt', '{{n}} of {{total}}', {
-                  n: problems.position,
-                  total: problems.count,
-                })}
+          {problems.checking
+            ? t('panels:creasePattern.importReview.checkingProblems', 'Checking…')
+            : problems.count === 0
+              ? t('panels:creasePattern.importReview.noProblems', 'No problems')
+              : problems.position === null
+                ? t('panels:creasePattern.importReview.problemCount', {
+                    count: problems.count,
+                    defaultValue_one: '1 problem',
+                    defaultValue_other: '{{count}} problems',
+                  })
+                : t('panels:creasePattern.importReview.problemAt', '{{n}} of {{total}}', {
+                    n: problems.position,
+                    total: problems.count,
+                  })}
         </span>
         <IconButton
           size="sm"

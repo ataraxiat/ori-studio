@@ -17,7 +17,7 @@ import { problemEntries, steppedProblem } from './problemStepping';
 export interface ImportReviewBinding {
   sourceName: string;
   underlay: { opacity: number; hidden: boolean } | null;
-  problems: { count: number; position: number | null };
+  problems: { checking: boolean; count: number; position: number | null };
   blocks: ContinueBlock[];
   setOpacity: (opacity: number) => void;
   toggleUnderlay: () => void;
@@ -33,6 +33,7 @@ export function useImportReview(): ImportReviewBinding | null {
   const annotations = useWorkspaceStore((state) => state.oristudioCpAnnotations);
   const updateAnnotation = useWorkspaceStore((state) => state.updateAnnotation);
   const camv = useWorkspaceStore((state) => state.oristudioCpCamvResult);
+  const camvStale = useWorkspaceStore((state) => state.oristudioCpCamvStale);
   const lines = useWorkspaceStore(
     (state) => state.oristudioCpDocument?.document.crease_pattern.line_segments
   );
@@ -51,14 +52,15 @@ export function useImportReview(): ImportReviewBinding | null {
     [lines]
   );
   const problems = useMemo(() => problemEntries(entries), [entries]);
+  const checked = camv !== null && !camvStale;
   const blocks = useMemo(
     () =>
       continueBlocks({
-        checked: camv !== null,
+        checked,
         errorCount: countCpDiagnosticErrors(camv?.diagnostic_entries),
         unassignedCount,
       }),
-    [camv, unassignedCount]
+    [camv, checked, unassignedCount]
   );
 
   const underlayId = underlayImage?.id;
@@ -85,7 +87,11 @@ export function useImportReview(): ImportReviewBinding | null {
   return {
     sourceName: review.sourceName,
     underlay: underlayImage ? { opacity: underlayImage.opacity, hidden } : null,
-    problems: { count: problems.length, position: position < 0 ? null : position + 1 },
+    problems: {
+      checking: !checked,
+      count: problems.length,
+      position: position < 0 ? null : position + 1,
+    },
     blocks,
     setOpacity,
     toggleUnderlay,

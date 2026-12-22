@@ -533,7 +533,8 @@
       "confirm": "Check what each group of lines means, then confirm, to import.",
       "noLines": "No lines are chosen to import.",
       "raster": "Detecting from a picture is not available here.",
-      "snap": "Choose whether to snap the points, to import."
+      "snap": "Choose whether to snap the points, to import.",
+      "zeroExtent": "The chosen lines all lie on one straight line, so they describe no paper. Choose more lines to import."
     },
     "box": {
       "found": "The outlined box is the best match. Drag its corners to change it.",

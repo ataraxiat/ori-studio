@@ -7699,7 +7699,9 @@
     "errors:vectorImport.pdfDamaged": "3f117bede962",
     "errors:vectorImport.pdfEncrypted": "29c3b5bb50b9",
     "errors:vectorImport.pdfUnreadable": "56057ddcfed5",
-    "errors:vectorImport.unknown": "953d1b6c38af"
+    "errors:vectorImport.unknown": "953d1b6c38af",
+    "panels:creasePattern.importReview.checkingProblems": "ec963ffc911b",
+    "dialogs:importCreasePattern.block.zeroExtent": "6481bcd062ae"
   },
   "es": {
     "common:cancel": "19766ed6ccb2",
@@ -15403,7 +15405,9 @@
     "errors:vectorImport.pdfDamaged": "3f117bede962",
     "errors:vectorImport.pdfEncrypted": "29c3b5bb50b9",
     "errors:vectorImport.pdfUnreadable": "56057ddcfed5",
-    "errors:vectorImport.unknown": "953d1b6c38af"
+    "errors:vectorImport.unknown": "953d1b6c38af",
+    "panels:creasePattern.importReview.checkingProblems": "ec963ffc911b",
+    "dialogs:importCreasePattern.block.zeroExtent": "6481bcd062ae"
   },
   "fr": {
     "common:cancel": "19766ed6ccb2",
@@ -23107,7 +23111,9 @@
     "errors:vectorImport.pdfDamaged": "3f117bede962",
     "errors:vectorImport.pdfEncrypted": "29c3b5bb50b9",
     "errors:vectorImport.pdfUnreadable": "56057ddcfed5",
-    "errors:vectorImport.unknown": "953d1b6c38af"
+    "errors:vectorImport.unknown": "953d1b6c38af",
+    "panels:creasePattern.importReview.checkingProblems": "ec963ffc911b",
+    "dialogs:importCreasePattern.block.zeroExtent": "6481bcd062ae"
   },
   "ja": {
     "common:cancel": "19766ed6ccb2",
@@ -30344,7 +30350,9 @@
     "errors:vectorImport.pdfDamaged": "3f117bede962",
     "errors:vectorImport.pdfEncrypted": "29c3b5bb50b9",
     "errors:vectorImport.pdfUnreadable": "56057ddcfed5",
-    "errors:vectorImport.unknown": "953d1b6c38af"
+    "errors:vectorImport.unknown": "953d1b6c38af",
+    "panels:creasePattern.importReview.checkingProblems": "ec963ffc911b",
+    "dialogs:importCreasePattern.block.zeroExtent": "6481bcd062ae"
   },
   "ko": {
     "common:cancel": "19766ed6ccb2",
@@ -37581,7 +37589,9 @@
     "errors:vectorImport.pdfDamaged": "3f117bede962",
     "errors:vectorImport.pdfEncrypted": "29c3b5bb50b9",
     "errors:vectorImport.pdfUnreadable": "56057ddcfed5",
-    "errors:vectorImport.unknown": "953d1b6c38af"
+    "errors:vectorImport.unknown": "953d1b6c38af",
+    "panels:creasePattern.importReview.checkingProblems": "ec963ffc911b",
+    "dialogs:importCreasePattern.block.zeroExtent": "6481bcd062ae"
   },
   "pt-BR": {
     "common:cancel": "19766ed6ccb2",
@@ -45283,7 +45293,9 @@
     "errors:vectorImport.pdfDamaged": "3f117bede962",
     "errors:vectorImport.pdfEncrypted": "29c3b5bb50b9",
     "errors:vectorImport.pdfUnreadable": "56057ddcfed5",
-    "errors:vectorImport.unknown": "953d1b6c38af"
+    "errors:vectorImport.unknown": "953d1b6c38af",
+    "panels:creasePattern.importReview.checkingProblems": "ec963ffc911b",
+    "dialogs:importCreasePattern.block.zeroExtent": "6481bcd062ae"
   },
   "ru": {
     "common:cancel": "19766ed6ccb2",
@@ -52985,7 +52997,9 @@
     "errors:vectorImport.pdfDamaged": "3f117bede962",
     "errors:vectorImport.pdfEncrypted": "29c3b5bb50b9",
     "errors:vectorImport.pdfUnreadable": "56057ddcfed5",
-    "errors:vectorImport.unknown": "953d1b6c38af"
+    "errors:vectorImport.unknown": "953d1b6c38af",
+    "panels:creasePattern.importReview.checkingProblems": "ec963ffc911b",
+    "dialogs:importCreasePattern.block.zeroExtent": "6481bcd062ae"
   },
   "zh-CN": {
     "common:cancel": "19766ed6ccb2",
@@ -60222,6 +60236,8 @@
     "errors:vectorImport.pdfDamaged": "3f117bede962",
     "errors:vectorImport.pdfEncrypted": "29c3b5bb50b9",
     "errors:vectorImport.pdfUnreadable": "56057ddcfed5",
-    "errors:vectorImport.unknown": "953d1b6c38af"
+    "errors:vectorImport.unknown": "953d1b6c38af",
+    "panels:creasePattern.importReview.checkingProblems": "ec963ffc911b",
+    "dialogs:importCreasePattern.block.zeroExtent": "6481bcd062ae"
   }
 }

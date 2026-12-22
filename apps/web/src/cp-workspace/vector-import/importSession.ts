@@ -17,6 +17,7 @@ import {
 } from './lineMeaning';
 import { meaningsInForce, type MeaningChoice } from './meaningChoices';
 import { chooseRoute, type RouteChoice } from './route';
+import type { CleanSegment } from './cleanUp';
 import type { VectorPage, VectorStroke } from './vectorTypes';
 
 export type ImportRoute = 'vector' | 'raster';
@@ -119,7 +120,11 @@ export function deriveImport(
   };
 }
 
-export type ImportBlock = 'no-lines' | 'confirm-meanings' | 'choose-snap' | 'raster-unavailable';
+/** Paper units, where the longer side is 1. */
+const ZERO_EXTENT = 1e-9;
+
+export type ImportBlock =
+  'no-lines' | 'zero-extent' | 'confirm-meanings' | 'choose-snap' | 'raster-unavailable';
 
 /**
  * Why Import cannot be pressed yet, or null when it can. The first reason wins,
@@ -133,11 +138,28 @@ export function importBlock(input: {
   confirmed: boolean;
   snapAsked: boolean;
   snapAnswered: boolean;
+  /** The cleaned segments Import would add, once clean-up has run. */
+  segments: readonly CleanSegment[] | null;
 }): ImportBlock | null {
   if (input.route === 'raster') return input.rasterAvailable ? null : 'raster-unavailable';
   const used = input.groups.some((g) => input.meanings[g.id] !== 'ignore');
   if (!used) return 'no-lines';
+  if (input.segments && input.segments.length > 0 && hasZeroExtent(input.segments)) {
+    return 'zero-extent';
+  }
   if (!input.confirmed) return 'confirm-meanings';
   if (input.snapAsked && !input.snapAnswered) return 'choose-snap';
   return null;
+}
+
+/**
+ * Lines that all lie on one horizontal or one vertical line describe no paper.
+ * The kernel's FOLD import scales by the pattern's height, so a flat pattern
+ * comes back with non-finite points (implementation-plans/oristudio-cp-zero-extent-import.issue.md).
+ */
+function hasZeroExtent(segments: readonly CleanSegment[]): boolean {
+  const xs = segments.flatMap((s) => [s.a[0], s.b[0]]);
+  const ys = segments.flatMap((s) => [s.a[1], s.b[1]]);
+  const flat = (values: number[]) => Math.max(...values) - Math.min(...values) <= ZERO_EXTENT;
+  return flat(xs) || flat(ys);
 }

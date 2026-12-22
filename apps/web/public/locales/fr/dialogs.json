@@ -543,7 +543,8 @@
       "confirm": "Vérifiez ce que signifie chaque groupe de lignes, puis confirmez pour importer.",
       "noLines": "Aucune ligne n’est choisie pour l’importation.",
       "raster": "La détection à partir d’une image n’est pas disponible ici.",
-      "snap": "Choisissez s’il faut aimanter les points, pour importer."
+      "snap": "Choisissez s’il faut aimanter les points, pour importer.",
+      "zeroExtent": "Les lignes choisies sont toutes sur une même droite, elles ne décrivent donc aucun papier. Choisis plus de lignes pour importer."
     },
     "box": {
       "found": "Le cadre tracé est la meilleure correspondance. Faites glisser ses coins pour le modifier.",

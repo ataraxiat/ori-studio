@@ -506,6 +506,7 @@
       "blockChecking": "패턴이 평평하게 접히는지 확인하는 중…",
       "blockFoldable_other": "이 패턴은 평평하게 접을 수 없습니다. 접힘 가능성 오류가 {{count}}개 있습니다.",
       "blockUnassigned_other": "미지정 접는 선이 {{count}}개 있습니다. 각각 산접기나 골접기로 지정하세요.",
+      "checkingProblems": "확인 중…",
       "continue": "계속",
       "dismiss": "검토 닫기",
       "hidePicture": "원본 그림 숨기기",

@@ -572,6 +572,7 @@
       "blockUnassigned_one": "{{count}} pliegue está sin asignar. Conviértelo en monte o valle.",
       "blockUnassigned_many": "{{count}} de pliegues están sin asignar. Convierte cada uno en monte o valle.",
       "blockUnassigned_other": "{{count}} pliegues están sin asignar. Convierte cada uno en monte o valle.",
+      "checkingProblems": "Comprobando…",
       "continue": "Continuar",
       "dismiss": "Cerrar la revisión",
       "hidePicture": "Ocultar la imagen de origen",

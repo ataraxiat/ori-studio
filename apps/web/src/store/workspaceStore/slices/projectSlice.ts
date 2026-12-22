@@ -2508,6 +2508,7 @@ export const createProjectSlice: WorkspaceSliceCreator<ProjectSlice> = (set, get
     oristudioCpError: null,
     cpLoadFailure: null,
     oristudioCpCamvResult: null,
+    oristudioCpCamvStale: false,
     oristudioCpHistoryPast: [],
     oristudioCpHistoryFuture: [],
     nativeProjectExtensions: {},
@@ -3043,6 +3044,7 @@ export const createProjectSlice: WorkspaceSliceCreator<ProjectSlice> = (set, get
 
     scheduleOristudioCamvRefresh: () => {
       if (camvRefreshTimer !== null) clearTimeout(camvRefreshTimer);
+      if (!get().oristudioCpCamvStale) set({ oristudioCpCamvStale: true });
       camvRefreshTimer = setTimeout(() => {
         camvRefreshTimer = null;
         // Snapshot the document we're checking; the result is discarded if any edit,
@@ -3052,9 +3054,17 @@ export const createProjectSlice: WorkspaceSliceCreator<ProjectSlice> = (set, get
         if (!pending) return;
         void runOristudioCpCheckCommand('CheckCamv')
           .then((result) => {
-            if (get().oristudioCpDocument?.document !== pending) return;
+            if (get().oristudioCpDocument?.document !== pending) {
+              // Not every replacement schedules a check of its own, and a result
+              // left stale with nothing coming would hold Continue on "checking".
+              if (camvRefreshTimer === null && get().oristudioCpDocument) {
+                get().scheduleOristudioCamvRefresh();
+              }
+              return;
+            }
             set({
               oristudioCpCamvResult: result.operation === 'CheckCamv' ? result : null,
+              oristudioCpCamvStale: false,
             });
           })
           .catch(() => {

@@ -84,9 +84,14 @@ export function useImportCreasePattern(onClose: () => void) {
   const [exactness, setExactness] = useState<ExactnessVerdict | 'checking' | null>(null);
   const [snap, setSnap] = useState<SnapChoice | null>(null);
   const docRef = useRef<PdfDocument | null>(null);
+  // Bumped by every open and by unmount: async work that started under an older
+  // value belongs to a file the owner has left, so it neither reports an error
+  // nor keeps a document open.
+  const openSerial = useRef(0);
 
   useEffect(
     () => () => {
+      openSerial.current += 1;
       void docRef.current?.close().catch(() => undefined);
     },
     []
@@ -112,9 +117,11 @@ export function useImportCreasePattern(onClose: () => void) {
     setPicture(null);
     if (!source || !page) return;
     let live = true;
+    const serial = openSerial.current;
+    const current = () => live && serial === openSerial.current;
     renderPagePicture(source, page, PREVIEW_DIMENSION)
-      .then((rendered) => live && setPicture(rendered))
-      .catch((caught) => live && setError(vectorImportErrorMessage(t, caught)));
+      .then((rendered) => current() && setPicture(rendered))
+      .catch((caught) => current() && setError(vectorImportErrorMessage(t, caught)));
     return () => {
       live = false;
     };
@@ -162,6 +169,7 @@ export function useImportCreasePattern(onClose: () => void) {
           confirmed: choices.confirmed,
           snapAsked,
           snapAnswered: snap !== null,
+          segments: cleaned?.segments ?? null,
         })
       : null;
   const working = stale || exactness === 'checking' || cleaned === null;
@@ -178,6 +186,8 @@ export function useImportCreasePattern(onClose: () => void) {
         );
         return;
       }
+      const serial = (openSerial.current += 1);
+      const current = () => serial === openSerial.current;
       setBusy('reading');
       setError(null);
       void docRef.current?.close().catch(() => undefined);
@@ -186,8 +196,13 @@ export function useImportCreasePattern(onClose: () => void) {
         dispatch({ type: 'reset' });
         if (kind === 'pdf') {
           const doc = await loadPdf(opened.bytes);
+          if (!current()) {
+            void doc.close().catch(() => undefined);
+            return;
+          }
           docRef.current = doc;
           const read = await readPdfVector(doc, 1);
+          if (!current()) return;
           setFile({
             name: opened.name,
             kind,
@@ -220,10 +235,11 @@ export function useImportCreasePattern(onClose: () => void) {
           });
         }
       } catch (caught) {
+        if (!current()) return;
         setFile(null);
         setError(vectorImportErrorMessage(t, caught));
       } finally {
-        setBusy(null);
+        if (current()) setBusy(null);
       }
     },
     [t]

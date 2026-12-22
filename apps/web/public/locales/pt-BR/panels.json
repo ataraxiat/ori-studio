@@ -572,6 +572,7 @@
       "blockUnassigned_one": "{{count}} vinco não está atribuído. Torne-o montanha ou vale.",
       "blockUnassigned_many": "{{count}} de vincos não estão atribuídos. Torne cada um montanha ou vale.",
       "blockUnassigned_other": "{{count}} vincos não estão atribuídos. Torne cada um montanha ou vale.",
+      "checkingProblems": "Verificando…",
       "continue": "Continuar",
       "dismiss": "Fechar a revisão",
       "hidePicture": "Ocultar a imagem de origem",

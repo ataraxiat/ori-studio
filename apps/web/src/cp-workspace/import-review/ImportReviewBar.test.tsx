@@ -44,7 +44,9 @@ const underlay = createSourceUnderlay({
   bottomZ: 0,
 });
 
-function seed(options: { lines?: string[]; errors?: number; checked?: boolean } = {}) {
+function seed(
+  options: { lines?: string[]; errors?: number; checked?: boolean; stale?: boolean } = {}
+) {
   const errors = Array.from({ length: options.errors ?? 0 }, (_, i) => entry(`e${i}`, 'error'));
   mocks.list.entries = errors;
   useWorkspaceStore.setState({
@@ -57,6 +59,7 @@ function seed(options: { lines?: string[]; errors?: number; checked?: boolean } 
     oristudioCpAnnotations: [underlay],
     oristudioCpCamvResult:
       options.checked === false ? null : ({ diagnostic_entries: errors } as never),
+    oristudioCpCamvStale: options.stale ?? false,
   });
   useImportReviewStore.setState({
     review: { sourceName: 'kabuto.pdf', underlayId: underlay.id, loadSerial: 7 },
@@ -188,6 +191,17 @@ describe('the import review bar', () => {
     expect(document.querySelector('[data-part="continue-reasons"]')?.textContent).toContain(
       'Checking that the pattern folds flat'
     );
+  });
+
+  it('waits for the check of the current lines when the result is from before an edit', async () => {
+    seed({ stale: true });
+    await render();
+    expect(button('Continue')!.disabled).toBe(true);
+    expect(document.querySelector('[data-part="continue-reasons"]')?.textContent).toBe(
+      'Checking that the pattern folds flat…'
+    );
+    expect(document.body.textContent).not.toContain('No problems');
+    expect(document.body.textContent).toContain('Checking…');
   });
 
   it('dispatches Make instructions from Continue when nothing blocks it', async () => {

@@ -47,6 +47,11 @@ function blockText(t: TFunction, block: ImportBlock): string {
   switch (block) {
     case 'no-lines':
       return t('dialogs:importCreasePattern.block.noLines', 'No lines are chosen to import.');
+    case 'zero-extent':
+      return t(
+        'dialogs:importCreasePattern.block.zeroExtent',
+        'The chosen lines all lie on one straight line, so they describe no paper. Choose more lines to import.'
+      );
     case 'confirm-meanings':
       return t(
         'dialogs:importCreasePattern.block.confirm',

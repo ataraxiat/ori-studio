@@ -539,6 +539,7 @@
       "blockFoldable_other": "Das Muster lässt sich nicht flach falten: {{count}} Faltbarkeitsfehler.",
       "blockUnassigned_one": "{{count}} Faltlinie ist nicht zugewiesen. Mache sie zu einer Berg- oder Talfalte.",
       "blockUnassigned_other": "{{count}} Faltlinien sind nicht zugewiesen. Mache jede zu einer Berg- oder Talfalte.",
+      "checkingProblems": "Wird geprüft…",
       "continue": "Weiter",
       "dismiss": "Prüfung schließen",
       "hidePicture": "Quellbild ausblenden",

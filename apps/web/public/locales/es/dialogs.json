@@ -543,7 +543,8 @@
       "confirm": "Revisa qué significa cada grupo de líneas y confirma para importar.",
       "noLines": "No hay líneas elegidas para importar.",
       "raster": "Detectar desde una imagen no está disponible aquí.",
-      "snap": "Elige si ajustar los puntos para importar."
+      "snap": "Elige si ajustar los puntos para importar.",
+      "zeroExtent": "Las líneas elegidas están todas en una misma recta, así que no describen ningún papel. Elige más líneas para importar."
     },
     "box": {
       "found": "El recuadro marcado es la mejor coincidencia. Arrastra sus esquinas para cambiarlo.",

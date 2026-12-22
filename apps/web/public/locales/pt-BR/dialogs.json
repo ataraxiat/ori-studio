@@ -543,7 +543,8 @@
       "confirm": "Confira o que cada grupo de linhas significa e confirme para importar.",
       "noLines": "Nenhuma linha está escolhida para importar.",
       "raster": "Detectar a partir de uma imagem não está disponível aqui.",
-      "snap": "Escolha se os pontos devem ser alinhados, para importar."
+      "snap": "Escolha se os pontos devem ser alinhados, para importar.",
+      "zeroExtent": "As linhas escolhidas estão todas em uma mesma reta, então não descrevem nenhum papel. Escolha mais linhas para importar."
     },
     "box": {
       "found": "O quadro destacado é a melhor correspondência. Arraste os cantos para alterá-lo.",
