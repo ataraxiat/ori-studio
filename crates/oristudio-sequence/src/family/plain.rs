@@ -21,13 +21,13 @@
 
 use oristudio_fold::anchor::SheetSegment;
 use oristudio_fold::{
-    CollapseCrease, CollapseTo, CompletionLimits, CreaseKind, Direction, EdgeId, FaceId, Fix, Flap,
-    Isometry, Placement, PlainFold, Seed, Side, State,
+    CollapseCrease, CollapseTo, CompletionLimits, Direction, FaceId, Flap, Isometry, Placement,
+    PlainFold, Seed, Side, State,
 };
-use oristudio_geometry::{Line, LineIndex, TOL};
+use oristudio_geometry::{Line, TOL};
 
 use crate::equality::{Mode, same_form};
-use crate::family::Candidate;
+use crate::family::{Candidate, FoldLine, SIDES, explains, flaps, fold_lines};
 use crate::plan::MoveFamily;
 use crate::prove::{Forward, prove};
 use crate::rewrite::rewrite;
@@ -37,20 +37,10 @@ type Point = [f64; 2];
 /// At most this many parents per rewrite, and layers per depth seed.
 const CAP: usize = 8;
 
-const SIDES: [Side; 2] = [Side::Positive, Side::Negative];
 const DIRECTIONS: [Direction; 2] = [Direction::Valley, Direction::Mountain];
 
 /// Three points not on one line: two isometries that agree on them agree.
 const PROBES: [Point; 3] = [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]];
-
-/// A line of the child's folded creases, in the child's model frame.
-struct FoldLine {
-    line: Line,
-    /// The longest folded crease on it, by its sheet ends: what names the
-    /// line in another frame.
-    sheet: [Point; 2],
-    creases: Vec<EdgeId>,
-}
 
 /// A parent before its proof, and the child's sheet points of the paper the
 /// undo moved.
@@ -81,36 +71,6 @@ pub fn candidates(child: &State) -> Vec<Candidate> {
         }
     }
     found
-}
-
-fn fold_lines(child: &State) -> Vec<FoldLine> {
-    let mut index = LineIndex::new(TOL);
-    let mut lines: Vec<FoldLine> = Vec::new();
-    for crease in child.creases() {
-        if !crease.kind.is_folded() {
-            continue;
-        }
-        let Some(line) = child.crease_line(crease.id) else {
-            continue;
-        };
-        let ends = crease.vertices.map(|v| child.vertices()[v.0 as usize]);
-        let (id, new) = index.insert(line);
-        if new {
-            lines.push(FoldLine {
-                line,
-                sheet: ends,
-                creases: Vec::new(),
-            });
-        }
-        let Some(fold_line) = lines.get_mut(id) else {
-            continue;
-        };
-        fold_line.creases.push(crease.id);
-        if length(ends) > length(fold_line.sheet) {
-            fold_line.sheet = ends;
-        }
-    }
-    lines
 }
 
 /// The parents an unfold along the line on `side` gives: each flap alone
@@ -161,23 +121,6 @@ fn unfold(child: &State, fold_line: &FoldLine, side: Side, at: Vec<Point>) -> Ve
             })
         })
         .collect()
-}
-
-/// The flaps on `side` of the line, as the engine finds them: those a fold
-/// of the side would move, or when everything would move, the ones it
-/// offers to pick from.
-fn flaps(child: &State, line: &Line, side: Side) -> Vec<Flap> {
-    match child.analyse_fold(&PlainFold::new(*line, side, Direction::Valley)) {
-        Ok(analysis) => analysis.flaps,
-        Err(refused) => refused
-            .fixes
-            .into_iter()
-            .find_map(|fix| match fix {
-                Fix::PickFlap { flaps } => Some(flaps),
-                _ => None,
-            })
-            .unwrap_or_default(),
-    }
 }
 
 /// The parents with the flap's hinge creases on the line opened, each with
@@ -321,29 +264,4 @@ fn tucks(child: &State, moved: &[Point]) -> Vec<Placement> {
         out.extend(witness(*below).map(|at| Placement::Over { at }));
     }
     out
-}
-
-/// The child's creases folded by the move: folded in the child, and flat or
-/// absent in the parent.
-fn explains(parent: &State, child: &State) -> Vec<SheetSegment> {
-    let diff = parent.crease_diff(child);
-    let folded: Vec<EdgeId> = diff
-        .added
-        .iter()
-        .copied()
-        .chain(diff.refolded.iter().map(|r| r.edge))
-        .collect();
-    child
-        .creases()
-        .iter()
-        .filter(|c| matches!(c.kind, CreaseKind::Folded(_)) && folded.contains(&c.id))
-        .map(|c| {
-            let [a, b] = c.vertices.map(|v| child.vertices()[v.0 as usize]);
-            SheetSegment::new(a, b)
-        })
-        .collect()
-}
-
-fn length([a, b]: [Point; 2]) -> f64 {
-    (b[0] - a[0]).hypot(b[1] - a[1])
 }
