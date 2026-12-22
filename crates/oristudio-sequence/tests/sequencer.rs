@@ -34,47 +34,6 @@ fn planned(form: &FinishedForm, limits: &Limits) -> Plan {
     plan(form, limits, &support::StepClock::new())
 }
 
-/// A unit square with the given creases, each `(from, to, letter)`, and its
-/// border split where they meet it.
-fn square_with(creases: &[([f64; 2], [f64; 2], &str)]) -> String {
-    let mut border: Vec<[f64; 2]> = vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
-    for &(a, b, _) in creases {
-        for p in [a, b] {
-            if !border.contains(&p) {
-                border.push(p);
-            }
-        }
-    }
-    let around = |p: &[f64; 2]| {
-        let [x, y] = *p;
-        if y == 0.0 {
-            x
-        } else if x == 1.0 {
-            1.0 + y
-        } else if y == 1.0 {
-            3.0 - x
-        } else {
-            4.0 - y
-        }
-    };
-    border.sort_by(|p, q| around(p).total_cmp(&around(q)));
-    let index = |p: [f64; 2]| border.iter().position(|q| *q == p).unwrap_or(0);
-    let mut edges: Vec<[usize; 2]> = (0..border.len())
-        .map(|i| [i, (i + 1) % border.len()])
-        .collect();
-    let mut letters: Vec<&str> = vec!["B"; edges.len()];
-    for &(a, b, letter) in creases {
-        edges.push([index(a), index(b)]);
-        letters.push(letter);
-    }
-    json!({
-        "vertices_coords": border,
-        "edges_vertices": edges,
-        "edges_assignment": letters,
-    })
-    .to_string()
-}
-
 fn move_count(plan: &Plan) -> usize {
     plan.steps
         .iter()
@@ -225,7 +184,7 @@ fn a_collapse_never_counts_as_a_named_move() {
 fn a_judgement_fold_keeps_its_label_in_the_plan_json() {
     let (s, c) = 17f64.to_radians().sin_cos();
     let t = s / c * 0.5;
-    let text = square_with(&[([0.0, 0.5 - t], [1.0, 0.5 + t], "V")]);
+    let text = support::square_with(&[([0.0, 0.5 - t], [1.0, 0.5 + t], "V")]);
     let set = forms(&text);
     let form = set.form(0).unwrap_or_else(|e| panic!("{e}"));
     let plan = planned(&form, &LIMITS);
@@ -279,7 +238,11 @@ fn no_step_text_measures() {
         .collect();
     let (s, c) = 17f64.to_radians().sin_cos();
     let t = s / c * 0.5;
-    let awkward = forms(&square_with(&[([0.0, 0.5 - t], [1.0, 0.5 + t], "V")]));
+    let awkward = forms(&support::square_with(&[(
+        [0.0, 0.5 - t],
+        [1.0, 0.5 + t],
+        "V",
+    )]));
     plans.push(planned(
         &awkward.form(0).unwrap_or_else(|e| panic!("{e}")),
         &LIMITS,
@@ -326,7 +289,8 @@ fn the_same_input_and_limits_give_the_same_plan() {
 /// instruction with a repeat, each copy proven and replayed on its own.
 #[test]
 fn mirror_image_flaps_fold_as_a_move_and_its_repeat() {
-    let text = square_with(&[([0.0, 0.5], [0.5, 0.0], "V"), ([0.5, 0.0], [1.0, 0.5], "V")]);
+    let text =
+        support::square_with(&[([0.0, 0.5], [0.5, 0.0], "V"), ([0.5, 0.0], [1.0, 0.5], "V")]);
     let set = forms(&text);
     let form = set.form(0).unwrap_or_else(|e| panic!("{e}"));
     let plan = planned(&form, &LIMITS);

@@ -14,7 +14,7 @@ use oristudio_sequence::bases::{self, KnownBases};
 use oristudio_sequence::equality::{Mode, same_form};
 use oristudio_sequence::plan::KnownBase;
 use oristudio_sequence::plan_op::{EngineOp, PlanOp, PlanSequence};
-use oristudio_sequence::symmetry::{Symmetry, Variant};
+use oristudio_sequence::symmetry::{Symmetry, Variant, transformed};
 use serde_json::Value;
 
 mod support;
@@ -340,7 +340,7 @@ fn every_base_under_every_variant_replays_onto_its_moved_form() {
         let counts = state.crease_counts();
         let mut distinct: Vec<State> = Vec::new();
         for v in Variant::all() {
-            let target = support::transformed_state(&state, v);
+            let target = transformed(&state, v).unwrap_or_else(|e| panic!("{e}"));
             let replayed = stored
                 .transformed(v)
                 .replay(Sheet::square())
@@ -374,7 +374,7 @@ fn the_matcher_finds_every_base_under_every_variant() {
     for base in bases::ALL {
         let state = base_state(base);
         for v in Variant::all() {
-            let target = support::transformed_state(&state, v);
+            let target = transformed(&state, v).unwrap_or_else(|e| panic!("{e}"));
             let found = known
                 .find(&target)
                 .unwrap_or_else(|| panic!("{base:?} {v:?} not found"));

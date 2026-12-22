@@ -24,7 +24,8 @@ use oristudio_fold::{
     ReverseKind, ReverseOutcome, Seed, Sheet, Side, StartSide, State, StoredOpening, VertexId,
 };
 use oristudio_geometry::Line;
-use oristudio_sequence::equality::{FormKey, Mode, same_form};
+use oristudio_sequence::equality::{FormKey, Mode, same_form, same_layers_of};
+use oristudio_sequence::family::reverse::{attempts, may_land};
 use oristudio_sequence::family::{Candidate, Family};
 use oristudio_sequence::plan::MoveFamily;
 use oristudio_sequence::prove::{Forward, Unproven, prove};
@@ -424,6 +425,118 @@ fn every_reverse_fold_is_undone_to_its_parent() {
         missed.len()
     );
     assert!(missed.is_empty(), "parents not found: {missed:#?}");
+}
+
+/// The family skips a fold that [`may_land`] rules out, without asking the
+/// engine. Over the round trips' children, the other kind's landings and
+/// the parents with the spine left unturned, it never skips the fold that
+/// made a child, and every fold it skips the engine refuses or lands
+/// elsewhere: each landing orders the faces outside the tip as the parent
+/// does, which the child does not.
+#[test]
+fn every_fold_the_family_skips_is_refused_or_lands_elsewhere() {
+    let (mut skipped, mut kept, mut elsewhere) = (0usize, 0usize, 0usize);
+    let mut codes: BTreeMap<&'static str, usize> = BTreeMap::new();
+    let mut wrong = Vec::new();
+    let mut check = |parent: &State, op: &ReverseFold, child: &State, label: &str| {
+        if may_land(parent, op, child) {
+            kept += 1;
+            return;
+        }
+        skipped += 1;
+        let forward = Forward::Reverse(op.clone(), ReverseChoices::default());
+        match prove(parent, &forward, child, CAP) {
+            Err(Unproven::Refused(code)) => *codes.entry(code).or_default() += 1,
+            Err(Unproven::Differs { .. }) => {
+                elsewhere += 1;
+                let tip = parent
+                    .analyse_reverse(op)
+                    .map(|a| a.tip)
+                    .unwrap_or_default();
+                for (_, landed) in forward.landings(parent, CAP).unwrap_or_default() {
+                    if same_layers_of(parent, &landed, |f| !tip.contains(&f)).is_err() {
+                        wrong.push(format!("{label}: a landing reorders faces outside the tip"));
+                    }
+                }
+            }
+            Ok(_) => wrong.push(format!("{label}: skipped, and the engine proves it")),
+        }
+    };
+    for step in all_steps() {
+        assert!(
+            may_land(&step.parent, &step.op, &step.child),
+            "{}: the fold that made the child is skipped",
+            step.label
+        );
+        for attempt in attempts(&step.child) {
+            for op in &attempt.folds {
+                check(&attempt.parent, op, &step.child, &step.label);
+            }
+        }
+        let altered = Forward::Reverse(
+            ReverseFold {
+                kind: other(step.op.kind),
+                ..step.op.clone()
+            },
+            ReverseChoices::default(),
+        );
+        for (_, landed) in altered.landings(&step.parent, CAP).unwrap_or_default() {
+            for attempt in attempts(&landed) {
+                for op in &attempt.folds {
+                    check(&attempt.parent, op, &landed, &step.label);
+                }
+            }
+        }
+        let diff = step.parent.crease_diff(&step.child);
+        let hinges: Vec<CollapseCrease> = step
+            .child
+            .creases()
+            .iter()
+            .filter(|c| diff.added.contains(&c.id))
+            .map(|c| {
+                let [a, b] = c.vertices.map(|v| step.child.vertices()[v.0 as usize]);
+                CollapseCrease {
+                    a,
+                    b,
+                    to: CollapseTo::Open,
+                    angle: None,
+                }
+            })
+            .collect();
+        let (Some(on_line), Ok(rewritten)) = (
+            hinges.first(),
+            rewrite(&step.child, &hinges, CAP, &CompletionLimits::default()),
+        ) else {
+            continue;
+        };
+        for parent in &rewritten.parents {
+            let (Some(a), Some(b)) = (
+                parent.resolve_point(on_line.a),
+                parent.resolve_point(on_line.b),
+            ) else {
+                continue;
+            };
+            let Some(line) = Line::from_points(a, b) else {
+                continue;
+            };
+            for kind in [ReverseKind::Inside, ReverseKind::Outside] {
+                for side in [Side::Positive, Side::Negative] {
+                    let op = ReverseFold {
+                        line,
+                        side,
+                        anchor: Seed::All,
+                        kind,
+                    };
+                    check(parent, &op, &step.child, &step.label);
+                }
+            }
+        }
+    }
+    eprintln!(
+        "{skipped} folds skipped: refused as {codes:?}, {elsewhere} landed elsewhere; {kept} kept"
+    );
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    assert!(skipped > 0, "some fold is skipped, so the test can see one");
 }
 
 fn other(kind: ReverseKind) -> ReverseKind {

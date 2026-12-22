@@ -19,6 +19,8 @@ use oristudio_fold::witness::on_front_side;
 use oristudio_fold::{CreaseKind, CreaseMark, FaceId, Letter, State};
 use oristudio_geometry::{Line, LineIndex, TOL, convex};
 
+use crate::symmetry::Variant;
+
 type Point = [f64; 2];
 
 /// What a comparison ignores besides ids and face decomposition.
@@ -159,17 +161,42 @@ pub struct FormKey(Vec<(Option<CreaseKind>, [i64; 2], [i64; 2])>);
 
 impl FormKey {
     pub fn of(state: &State) -> FormKey {
+        FormKey::moved(state, |p| p, |kind| kind)
+    }
+
+    /// The key of `state` moved by a sheet symmetry, read off `state`
+    /// without building the moved state: every run's ends mapped by `v`,
+    /// and the letters swapped with the sides.
+    pub fn of_image(state: &State, v: Variant) -> FormKey {
+        let swap = |kind: CreaseKind| match (kind, v.swapped) {
+            (CreaseKind::Folded(Letter::Mountain), true) => CreaseKind::Folded(Letter::Valley),
+            (CreaseKind::Folded(Letter::Valley), true) => CreaseKind::Folded(Letter::Mountain),
+            (kind, _) => kind,
+        };
+        FormKey::moved(state, |p| v.point(p), swap)
+    }
+
+    fn moved(
+        state: &State,
+        point: impl Fn(Point) -> Point,
+        kind: impl Fn(CreaseKind) -> CreaseKind,
+    ) -> FormKey {
         let mut parts: Vec<(Option<CreaseKind>, [i64; 2], [i64; 2])> = state
             .sheet()
             .outline()
             .iter()
             .map(|&p| (None, quantum(p), [0, 0]))
             .collect();
-        parts.extend(runs(state, CreaseKind::is_folded).into_iter().map(|r| {
-            let (a, b) = (quantum(r.a), quantum(r.b));
-            let (a, b) = if a <= b { (a, b) } else { (b, a) };
-            (Some(r.kind), a, b)
-        }));
+        let mut folded: Vec<_> = runs(state, CreaseKind::is_folded)
+            .into_iter()
+            .map(|r| {
+                let (a, b) = (quantum(point(r.a)), quantum(point(r.b)));
+                let (a, b) = if a <= b { (a, b) } else { (b, a) };
+                (Some(kind(r.kind)), a, b)
+            })
+            .collect();
+        folded.sort();
+        parts.extend(folded);
         FormKey(parts)
     }
 }
@@ -186,8 +213,20 @@ pub fn same_form(first: &State, second: &State, mode: Mode<'_>) -> Result<(), Fo
         creases(first, second, is_flat, allowed)?;
         marks(first, second, allowed)?;
     }
-    layers(first, second, false)?;
-    layers(second, first, true)
+    layers(first, second, false, |_| true)?;
+    layers(second, first, true, |_| true)
+}
+
+/// Whether `second` orders every overlapping pair of `first`'s faces that
+/// `keep` accepts as `first` does, read as [`same_form`] reads it. A fold
+/// that leaves those faces in place keeps their order, so a parent that
+/// fails this against the child cannot land on it.
+pub fn same_layers_of(
+    first: &State,
+    second: &State,
+    keep: impl Fn(FaceId) -> bool,
+) -> Result<(), FormDifference> {
+    layers(first, second, false, keep)
 }
 
 fn is_flat(kind: CreaseKind) -> bool {
@@ -294,9 +333,17 @@ fn marks(first: &State, second: &State, allowed: &[SheetSegment]) -> Result<(), 
 
 /// Every overlapping pair of `from`'s faces, read in `to` at a pair of sheet
 /// points whose images coincide. `swapped` when `from` is the second state.
-fn layers(from: &State, to: &State, swapped: bool) -> Result<(), FormDifference> {
+fn layers(
+    from: &State,
+    to: &State,
+    swapped: bool,
+    keep: impl Fn(FaceId) -> bool,
+) -> Result<(), FormDifference> {
     for (pair, _) in from.order().pairs() {
         let [f, g] = pair.faces();
+        if !keep(f) || !keep(g) {
+            continue;
+        }
         let (Some(fi), Some(gi), Some(tf), Some(tg)) = (
             from.face_image(f),
             from.face_image(g),

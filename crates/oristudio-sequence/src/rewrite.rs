@@ -18,11 +18,14 @@
 
 use std::collections::HashMap;
 
+use std::f64::consts::TAU;
+
 use oristudio_fold::{
-    BrokenWitness, CollapseCrease, CollapseError, CollapseNamed, Collapsing, CompletionLimits,
-    Crease, FaceId, FixedKind, FixedPair, ImportRefusal, Isometry, State, VertexId, WitnessOrder,
+    BrokenWitness, CollapseCrease, CollapseError, CollapseNamed, CollapseTo, Collapsing,
+    CompletionLimits, Crease, CreaseKind, FaceId, FixedKind, FixedPair, ImportRefusal, Isometry,
+    Letter, State, VertexId, WitnessOrder,
 };
-use oristudio_geometry::TOL;
+use oristudio_geometry::{TOL, convex};
 
 /// Three points not on one line: two isometries that agree on them agree.
 const PROBES: [[f64; 2]; 3] = [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]];
@@ -48,6 +51,10 @@ pub enum NoParent {
     /// not have.
     #[error(transparent)]
     Collapse(#[from] CollapseError),
+    /// The changes leave a vertex that cannot fold flat, found before the
+    /// Collapse, which refuses them for it ([`not_flat_at`]).
+    #[error("the changes do not fold flat at {0:?}")]
+    NotFlat([f64; 2]),
     #[error("the rewrite folds short of flat")]
     Spatial,
     #[error("a face of the child has no witness")]
@@ -70,6 +77,9 @@ pub fn rewrite(
     cap: usize,
     limits: &CompletionLimits,
 ) -> Result<Rewritten, NoParent> {
+    if let Some(at) = not_flat_at(child, changes) {
+        return Err(NoParent::NotFlat(at));
+    }
     let collapsing = Collapsing::new(child, &CollapseNamed::existing(changes))?;
     let pattern = collapsing.flat().ok_or(NoParent::Spatial)?;
     let unordered = pattern.unordered();
@@ -130,6 +140,86 @@ pub fn rewrite(
         moved,
     })
 }
+
+/// The first inside vertex a change touches where the child's folded
+/// creases, with the changes made, cannot fold flat: one of them ends there
+/// alone, or they break Maekawa's or Kawasaki's theorem. These are the rules
+/// the engine's Collapse checks at every vertex of the derived pattern
+/// (`collapse_not_flat_at_vertex`), read here off the child without
+/// deriving it, which costs far more. A vertex no change touches keeps the
+/// child's creases, which fold flat. A fold left short of flat changes the
+/// rules where it lies, so a change with an angle is not read.
+pub fn not_flat_at(child: &State, changes: &[CollapseCrease]) -> Option<[f64; 2]> {
+    if changes.iter().any(|c| c.angle.is_some()) {
+        return None;
+    }
+    let vertices = child.vertices();
+    let ends = |c: &Crease| c.vertices.map(|v| vertices[v.0 as usize]);
+    let change = |c: &Crease| {
+        let [a, b] = ends(c);
+        changes
+            .iter()
+            .find(|ch| on_segment(a, ch.a, ch.b) && on_segment(b, ch.a, ch.b))
+    };
+    let letter = |c: &Crease| match change(c) {
+        Some(ch) => match ch.to {
+            CollapseTo::Open => None,
+            CollapseTo::Mountain => Some(Letter::Mountain),
+            CollapseTo::Valley => Some(Letter::Valley),
+        },
+        None => match c.kind {
+            CreaseKind::Folded(l) => Some(l),
+            CreaseKind::Flat(_) | CreaseKind::Border => None,
+        },
+    };
+    let mut touched: Vec<VertexId> = child
+        .creases()
+        .iter()
+        .filter(|c| change(c).is_some())
+        .flat_map(|c| c.vertices)
+        .collect();
+    touched.sort_by_key(|v| v.0);
+    touched.dedup();
+    let outline = child.sheet().outline();
+    for v in touched {
+        let p = vertices[v.0 as usize];
+        if !convex::contains_point(outline, p, TOL) {
+            continue;
+        }
+        let mut rays: Vec<(f64, Letter)> = child
+            .creases()
+            .iter()
+            .filter(|c| c.vertices.contains(&v))
+            .filter_map(|c| {
+                let l = letter(c)?;
+                let [u, w] = c.vertices;
+                let q = vertices[if u == v { w } else { u }.0 as usize];
+                Some(((q[1] - p[1]).atan2(q[0] - p[0]), l))
+            })
+            .collect();
+        if rays.is_empty() {
+            continue;
+        }
+        let mountains = rays.iter().filter(|r| r.1 == Letter::Mountain).count();
+        if rays.len() == 1 || mountains.abs_diff(rays.len() - mountains) != 2 {
+            return Some(p);
+        }
+        rays.sort_by(|r, s| r.0.total_cmp(&s.0));
+        let alternate: f64 = (0..rays.len())
+            .map(|k| {
+                let sector = (rays[(k + 1) % rays.len()].0 - rays[k].0).rem_euclid(TAU);
+                if k % 2 == 0 { sector } else { -sector }
+            })
+            .sum();
+        if alternate.abs() > ANGLE_TOL {
+            return Some(p);
+        }
+    }
+    None
+}
+
+/// The engine's Collapse allows this far from Kawasaki's sums, in radians.
+const ANGLE_TOL: f64 = 1e-6;
 
 /// The faces on each side of every crease, by its two vertices.
 pub(crate) struct CreaseFaces(HashMap<[VertexId; 2], Vec<FaceId>>);

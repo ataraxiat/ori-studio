@@ -351,3 +351,68 @@ fn a_refused_move_is_unproven_with_the_engines_code() {
         Err(Unproven::Refused(code)) if !code.is_empty()
     ));
 }
+
+/// `rewrite` refuses a change set that leaves a vertex unable to fold flat
+/// before it asks the engine's Collapse. Over random changes to the classic
+/// and random plain-fold states, every set it refuses so the Collapse
+/// refuses for the same reason, and every set the Collapse derives it lets
+/// through.
+#[test]
+fn a_change_set_refused_before_the_collapse_is_one_the_collapse_refuses() {
+    use oristudio_fold::{CollapseError, CollapseNamed, CollapseRefusal, Collapsing};
+    use oristudio_sequence::rewrite::not_flat_at;
+    let mut states: Vec<State> = support::classics()
+        .into_iter()
+        .flat_map(|c| c.path)
+        .collect();
+    states.extend(support::plain_steps(20).into_iter().map(|s| s.child));
+    let (mut early, mut late, mut derived) = (0, 0, 0);
+    let mut rng = Rng::new(7);
+    for state in &states {
+        let folded: Vec<[[f64; 2]; 2]> = state
+            .creases()
+            .iter()
+            .filter(|c| c.kind.is_folded())
+            .map(|c| c.vertices.map(|v| state.vertices()[v.0 as usize]))
+            .collect();
+        if folded.is_empty() {
+            continue;
+        }
+        for _ in 0..20 {
+            let mut changes: Vec<CollapseCrease> = Vec::new();
+            for _ in 0..1 + rng.below(4) {
+                let [a, b] = folded[rng.below(folded.len())];
+                if changes.iter().any(|c| c.a == a && c.b == b) {
+                    continue;
+                }
+                let to = [CollapseTo::Open, CollapseTo::Mountain, CollapseTo::Valley][rng.below(3)];
+                changes.push(CollapseCrease {
+                    a,
+                    b,
+                    to,
+                    angle: None,
+                });
+            }
+            let collapsed = Collapsing::new(state, &CollapseNamed::existing(&changes));
+            let not_flat = matches!(
+                collapsed,
+                Err(CollapseError::Refused(
+                    CollapseRefusal::NotFlatAtVertex { .. }
+                ))
+            );
+            match not_flat_at(state, &changes) {
+                Some(at) => {
+                    early += 1;
+                    assert!(
+                        not_flat,
+                        "refused at {at:?}, but the Collapse gives {collapsed:?}"
+                    );
+                }
+                None if not_flat => late += 1,
+                None => derived += usize::from(collapsed.is_ok()),
+            }
+        }
+    }
+    eprintln!("{early} refused before the Collapse, {late} only by it, {derived} derived");
+    assert!(early > 0 && derived > 0, "both answers are seen");
+}
