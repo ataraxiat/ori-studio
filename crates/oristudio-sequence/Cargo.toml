@@ -38,3 +38,8 @@ thiserror.workspace = true
 [[bin]]
 name = "cp-instructions-report"
 path = "src/bin/cp-instructions-report.rs"
+
+[dev-dependencies]
+# `oristudio_fold::random`: the seeded plain-fold sequences the round-trip
+# tests undo.
+oristudio-fold = { path = "../oristudio-fold", features = ["random-sequences"] }

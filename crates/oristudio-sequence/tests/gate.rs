@@ -1,0 +1,186 @@
+//! The move-by-move gate (spec 8.3) as `gate::check` applies it to one plan.
+
+use oristudio_sequence::corpus::Benchmark;
+use oristudio_sequence::digest::StateRef;
+use oristudio_sequence::gate::{TIME_LIMIT_MS, check};
+use oristudio_sequence::plan::{
+    FinalProof, KnownBase, MoveFamily, PLAN_VERSION, Plan, PlanStatus, Step, StepKind, StopReason,
+    Summary,
+};
+
+fn state() -> StateRef {
+    StateRef {
+        digest: "ab".repeat(32),
+        mountains: 1,
+        valleys: 1,
+        faces: 2,
+    }
+}
+
+fn base(base: KnownBase) -> Step {
+    Step::new(
+        StepKind::Base { base },
+        "base",
+        state(),
+        state(),
+        vec![],
+        vec![],
+    )
+}
+
+fn named(family: MoveFamily) -> Step {
+    Step::new(
+        StepKind::Move { family },
+        "State::fold",
+        state(),
+        state(),
+        vec![],
+        vec![],
+    )
+}
+
+fn collapse() -> Step {
+    Step::new(
+        StepKind::GuidedCollapse,
+        "collapse",
+        state(),
+        state(),
+        vec![],
+        vec![],
+    )
+}
+
+fn plan(status: PlanStatus, steps: Vec<Step>) -> Plan {
+    Plan {
+        version: PLAN_VERSION,
+        tool_version: "0.0.0".to_string(),
+        engine_version: 9,
+        input_hash: "cd".repeat(32),
+        order: vec![0],
+        status,
+        steps,
+        summary: Summary {
+            folded_creases: 10,
+            by_moves: 10,
+            by_bases: 0,
+            by_collapse: 0,
+            final_proof: FinalProof::Passed,
+            time_ms: 1_000,
+            states_searched: 10,
+            stop_reason: StopReason::Complete,
+        },
+        refusal: None,
+    }
+}
+
+#[test]
+fn the_crane_passes_with_a_bird_base_and_named_reverse_folds() {
+    let crane = plan(
+        PlanStatus::MoveByMove,
+        vec![
+            base(KnownBase::Bird),
+            named(MoveFamily::InsideReverse),
+            named(MoveFamily::InsideReverse),
+            named(MoveFamily::InsideReverse),
+        ],
+    );
+    assert_eq!(check(Benchmark::Crane, &crane), Ok(()));
+}
+
+#[test]
+fn the_crane_passes_with_named_petal_folds_outside_a_base() {
+    let crane = plan(
+        PlanStatus::MoveByMove,
+        vec![
+            named(MoveFamily::Petal),
+            named(MoveFamily::Petal),
+            named(MoveFamily::OutsideReverse),
+        ],
+    );
+    assert_eq!(check(Benchmark::Crane, &crane), Ok(()));
+}
+
+#[test]
+fn the_crane_fails_without_named_reverse_folds() {
+    let crane = plan(
+        PlanStatus::MoveByMove,
+        vec![base(KnownBase::Bird), named(MoveFamily::Valley)],
+    );
+    assert!(check(Benchmark::Crane, &crane).is_err());
+}
+
+#[test]
+fn the_crane_fails_when_its_petal_folds_are_neither_named_nor_in_a_bird_base() {
+    let crane = plan(
+        PlanStatus::MoveByMove,
+        vec![
+            base(KnownBase::Preliminary),
+            named(MoveFamily::InsideReverse),
+        ],
+    );
+    assert!(check(Benchmark::Crane, &crane).is_err());
+}
+
+#[test]
+fn the_crane_needs_move_by_move() {
+    let crane = plan(
+        PlanStatus::CollapseThenMoves,
+        vec![
+            collapse(),
+            named(MoveFamily::Petal),
+            named(MoveFamily::InsideReverse),
+        ],
+    );
+    assert!(check(Benchmark::Crane, &crane).is_err());
+}
+
+#[test]
+fn a_modern_pattern_passes_with_a_collapse_and_two_named_moves() {
+    let two = plan(
+        PlanStatus::CollapseThenMoves,
+        vec![
+            collapse(),
+            named(MoveFamily::Valley),
+            named(MoveFamily::Squash),
+        ],
+    );
+    assert_eq!(check(Benchmark::Modern, &two), Ok(()));
+    let one = plan(
+        PlanStatus::CollapseThenMoves,
+        vec![collapse(), named(MoveFamily::Valley)],
+    );
+    assert!(check(Benchmark::Modern, &one).is_err());
+    let all_moves = plan(PlanStatus::MoveByMove, vec![named(MoveFamily::Valley)]);
+    assert_eq!(check(Benchmark::Modern, &all_moves), Ok(()));
+    let collapse_only = plan(PlanStatus::CollapseOnly, vec![collapse()]);
+    assert!(check(Benchmark::Modern, &collapse_only).is_err());
+}
+
+#[test]
+fn kabuto_and_frog_lily_need_move_by_move() {
+    for benchmark in [Benchmark::Kabuto, Benchmark::FrogLily] {
+        let moves = plan(PlanStatus::MoveByMove, vec![named(MoveFamily::Valley)]);
+        assert_eq!(check(benchmark, &moves), Ok(()));
+        let collapsed = plan(
+            PlanStatus::CollapseThenMoves,
+            vec![
+                collapse(),
+                named(MoveFamily::Valley),
+                named(MoveFamily::Valley),
+            ],
+        );
+        assert!(check(benchmark, &collapsed).is_err());
+    }
+}
+
+#[test]
+fn a_plan_fails_without_a_passed_final_proof_or_over_time() {
+    let mut unproven = plan(PlanStatus::MoveByMove, vec![named(MoveFamily::Valley)]);
+    unproven.summary.final_proof = FinalProof::NotRun;
+    assert!(check(Benchmark::Kabuto, &unproven).is_err());
+    let mut slow = plan(PlanStatus::MoveByMove, vec![named(MoveFamily::Valley)]);
+    slow.summary.time_ms = TIME_LIMIT_MS + 1;
+    assert!(check(Benchmark::Kabuto, &slow).is_err());
+    slow.summary.time_ms = TIME_LIMIT_MS;
+    assert_eq!(check(Benchmark::Kabuto, &slow), Ok(()));
+}

@@ -14,11 +14,16 @@ pub mod corpus;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod corpus_fs;
 pub mod digest;
+pub mod equality;
+pub mod family;
 pub mod fold_input;
 pub mod forms;
 pub mod gate;
 pub mod harness;
 pub mod paint;
 pub mod plan;
+pub mod prove;
 pub mod report;
+pub mod rewrite;
 pub mod sequencer;
+pub mod signature;
