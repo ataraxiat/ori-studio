@@ -83,6 +83,7 @@
 pub mod anchor;
 pub mod anchored;
 pub mod axioms;
+pub mod canonical;
 pub mod collapse;
 pub mod complete;
 pub mod compound;

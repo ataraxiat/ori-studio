@@ -118,9 +118,10 @@ shapes are `apps/web/src/fold/engine/foldEngineWire.ts`.
     and `sunk_points(state, op, choices)` lists the sunk points an unsink's
     line and side can pull back out, for an unsink tool whose folder has
     named none.
-- **`fs1` keys** (`src/canonical.rs`): one per fact of the state, none naming
-  a face, vertex or crease by its number; the digest over them is
-  TypeScript's `keyDigest`.
+- **`fs1` keys** (`oristudio_fold::canonical`, re-exported from
+  `src/canonical.rs`): one per fact of the state, none naming a face, vertex
+  or crease by its number; the digest over them is TypeScript's
+  `keyDigest`.
 - **Import CP, Send to Edit and the FOLD export** (`src/io.rs`; plan D10,
   D16), through the CP kernel's own loaders and writers (below):
   - `import_cp(file, bytes, target, limits)` reads a `.cp`, `.fold`, `.ori`
