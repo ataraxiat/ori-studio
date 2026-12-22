@@ -1,13 +1,19 @@
 #![allow(dead_code)]
 
+pub mod osf;
+
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use oristudio_fold::{Direction, PlainFold, Sheet, SheetShape, Side, StartSide, State};
+use oristudio_fold::{
+    CreaseKind, Direction, Isometry, Letter, PlainFold, Sheet, SheetShape, Side, StartSide, State,
+    StateParts,
+};
 use oristudio_geometry::Line;
 use oristudio_sequence::corpus::CORPUS_VARIABLE;
 use oristudio_sequence::corpus_fs::Corpus;
 use oristudio_sequence::sequencer::Clock;
+use oristudio_sequence::symmetry::Variant;
 
 pub fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -175,4 +181,64 @@ pub fn plain_steps(random: u64) -> Vec<PlainStep> {
         }
     }
     steps
+}
+
+/// `state` moved by `v`, built from its parts and not by any fold: every
+/// sheet point mapped (face rings reversed by a mirror image, to stay
+/// counter-clockwise), the root's isometry composed so that every face keeps
+/// its side up under a symmetry and turns it under a swap, letters swapped
+/// with the sides, and the layer order kept. The engine validates the
+/// result as it validates any state.
+pub fn transformed_state(state: &State, v: Variant) -> State {
+    let parts = state.parts();
+    let s = v.symmetry;
+    let [l1, l2, t] = [
+        s.vector([1.0, 0.0]),
+        s.vector([0.0, 1.0]),
+        s.point([0.0, 0.0]),
+    ];
+    let sigma = Isometry([l1[0], l2[0], t[0], l1[1], l2[1], t[1]]);
+    let mut root_isometry = parts.root_isometry.after(&sigma.inverse());
+    if s.mirrored {
+        root_isometry = Isometry::MIRROR_X.after(&root_isometry);
+    }
+    if v.swapped {
+        root_isometry = Isometry::MIRROR_X.after(&root_isometry);
+    }
+    let letter = |l: Letter| match (l, v.swapped) {
+        (Letter::Mountain, true) => Letter::Valley,
+        (Letter::Valley, true) => Letter::Mountain,
+        (l, false) => l,
+    };
+    let mut faces = parts.faces.clone();
+    if s.mirrored {
+        for face in &mut faces {
+            face.ring.reverse();
+        }
+    }
+    let mut creases = parts.creases.clone();
+    for crease in &mut creases {
+        crease.kind = match crease.kind {
+            CreaseKind::Folded(l) => CreaseKind::Folded(letter(l)),
+            CreaseKind::Flat(l) => CreaseKind::Flat(letter(l)),
+            CreaseKind::Border => CreaseKind::Border,
+        };
+    }
+    let mut marks = parts.marks.clone();
+    for mark in &mut marks {
+        (mark.a, mark.b, mark.letter) = (s.point(mark.a), s.point(mark.b), letter(mark.letter));
+    }
+    State::make(StateParts {
+        sheet: parts.sheet.clone(),
+        vertices: parts.vertices.iter().map(|&p| s.point(p)).collect(),
+        creases,
+        faces,
+        root: parts.root,
+        root_isometry,
+        order: parts.order.clone(),
+        view: parts.view,
+        step: parts.step,
+        marks,
+    })
+    .unwrap_or_else(|e| panic!("{v:?}: {e}"))
 }

@@ -10,6 +10,7 @@
 //! [`corpus_fs`], which exists only off `wasm32`; the command-line report and
 //! the tests supply the clock and the corpus location.
 
+pub mod bases;
 pub mod corpus;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod corpus_fs;
@@ -17,14 +18,18 @@ pub mod creasing;
 pub mod digest;
 pub mod equality;
 pub mod family;
+pub mod final_proof;
 pub mod fold_input;
 pub mod forms;
 pub mod gate;
+pub mod guided;
 pub mod harness;
 pub mod paint;
 pub mod plan;
+pub mod plan_op;
 pub mod prove;
 pub mod report;
 pub mod rewrite;
 pub mod sequencer;
 pub mod signature;
+pub mod symmetry;
