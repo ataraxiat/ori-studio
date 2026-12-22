@@ -1,6 +1,6 @@
 ---
 name: upstream-drift
-description: Use when checking whether an upstream project Ori Studio ports has changed in a way that requires porting work, especially prompts like "run the upstream drift check", "has Oriedita moved", "check BP Studio for changes we need to port", or a monthly sync review. Triages new upstream commits into port-or-skip buckets, writes an implementation plan and opens an issue when porting is needed, and advances the sync pointer either way. This skill never ports code and never edits vendored source.
+description: Use when checking whether an upstream project Ori Studio ports has changed in a way that requires porting work, especially prompts like "run the upstream drift check", "has Oriedita moved", "check BP Studio for changes we need to port", or a monthly sync review. Triages new upstream commits into port-or-skip buckets, writes an implementation plan and a local issue draft when porting is needed, and advances the sync pointer either way, all as a local commit. This skill never ports code, never edits vendored source, and never pushes or writes to GitHub.
 ---
 
 # Upstream Drift Check
@@ -9,8 +9,9 @@ Ori Studio ports four actively-maintained upstreams. This skill answers one
 question for one of them: **has upstream moved into code we depend on, and does
 any of it require porting work?**
 
-You do **not** port code here. You produce a plan and an issue, or you record
-that there is nothing to do. Either way you advance the sync pointer.
+You do **not** port code here. You produce a plan and a local issue draft, or you record
+that there is nothing to do. Nothing leaves the machine: cloning the public upstream
+is the only network use, and it only reads. Either way you advance the sync pointer.
 
 ## Scope
 
@@ -53,7 +54,7 @@ drift.
    Order by risk, highest first.
 6. **Advance the pointer.** Update `last_checked_commit` and
    `last_checked_date` in `upstream-sync.json` — **whether or not you found
-   work.** The plan file and issue carry outstanding work. If the pointer does
+   work.** The plan file and issue draft carry outstanding work. If the pointer does
    not advance, every future run re-reports the same commits and this check
    becomes noise within two cycles.
 7. **Report.** See Outputs.
@@ -111,32 +112,41 @@ bump swallow it.
 
 ## Outputs
 
-**When nothing needs porting:** open a draft PR containing only the
-`upstream-sync.json` pointer bump. Title:
+All outputs are local. Do not run `git push`, `gh pr create`, `gh issue create`, or any other
+command that writes to GitHub. Create a local branch named `upstream/<name>-drift-<YYYY-MM-DD>`
+and commit the outputs there. Push or open a PR or issue only when the user explicitly asks in
+this conversation, and then only on the `ataraxiat/ori-studio` fork, never on
+`zacharyfmarion/ori-studio`.
+
+**When nothing needs porting:** commit only the `upstream-sync.json` pointer bump. Commit
+subject:
 
 ```
 upstream: <name> drift check <YYYY-MM-DD> - nothing to port
 ```
 
-Body is the triage table: one row per commit — SHA, bucket, one line of
+Commit body is the triage table: one row per commit, with SHA, bucket, and one line of
 reasoning. If there were no commits at all in the watch paths, say that plainly.
 
-**When something needs porting:** open both.
+**When something needs porting:** commit the new plan file and the pointer bump. Commit
+subject:
 
-1. A **draft PR** with the new plan file and the pointer bump. Title:
-   ```
-   upstream: <name> drift check <YYYY-MM-DD> - <N> to port
-   ```
-2. A **GitHub issue** — the durable tracker, because porting work often does not
-   happen the same week the drift is found and a draft PR is easy to lose among
-   agent PRs. Title:
-   ```
-   upstream sync: <name> - <N> commits to port (<YYYY-MM-DD>)
-   ```
-   Label `upstream-sync`. Body links the plan file and the PR, and carries a
-   checkbox per PORT commit so they can be closed off independently. One issue
-   per run, not per commit — at roughly six portable commits a year across all
-   upstreams, per-commit issues would be noise.
+```
+upstream: <name> drift check <YYYY-MM-DD> - <N> to port
+```
+
+Also write an issue draft to `implementation-plans/<upstream>-sync-<YYYY-MM-DD>.issue.md`,
+in the same commit. It is the durable tracker, because porting work often does not happen
+the same week the drift is found. Its first line is the title:
+
+```
+upstream sync: <name> - <N> commits to port (<YYYY-MM-DD>)
+```
+
+Its body links the plan file and carries a checkbox per PORT commit, so they can be closed
+off independently. One draft per run, not per commit.
+
+Report the branch name and the paths of the plan and issue draft to the user.
 
 ## Discipline
 
@@ -144,8 +154,8 @@ reasoning. If there were no commits at all in the watch paths, say that plainly.
   without a citation.
 - **Empty is a valid result.** If nothing needs porting, say so plainly. Do not
   invent work to justify the run.
-- **Stop if the backlog is large.** More than 25 commits to triage: stop, open
-  an issue summarizing the backlog, and ask for a human. Do not produce a plan
+- **Stop if the backlog is large.** More than 25 commits to triage: stop, write
+  a local issue draft summarizing the backlog, and ask for a human. Do not produce a plan
   you cannot support.
 - **Never modify `third_party/`.** Never change `vendored_commit`. Never port
   code. Re-vendoring is a separate, deliberate act that requires the parity

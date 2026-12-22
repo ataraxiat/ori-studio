@@ -1,12 +1,12 @@
 ---
 name: create-feature
-description: Use when the user asks to take a TreeMaker feature, bug fix, refactor, or workflow change from prompt to implementation, especially prompts like "/create a new feature", "build this feature end-to-end", "take this from plan to PR", or "own this change through validation and handoff". This skill is for repo-local delivery workflows that create and maintain implementation plans when appropriate, choose tests based on changed behavior, run deterministic validation, and open a draft PR against main.
+description: Use when the user asks to take a TreeMaker feature, bug fix, refactor, or workflow change from prompt to implementation, especially prompts like "/create a new feature", "build this feature end-to-end", "take this from plan to PR", or "own this change through validation and handoff". This skill is for repo-local delivery workflows that create and maintain implementation plans when appropriate, choose tests based on changed behavior, run deterministic validation, and commit the result to a local branch. It does not push, open pull requests, or contact GitHub.
 ---
 
 # Create Feature
 
 Use this skill when the user wants one agent to carry a repo change through
-planning, execution, validation, and PR handoff.
+planning, execution, validation, and a local handoff.
 
 ## What This Skill Owns
 
@@ -16,8 +16,8 @@ planning, execution, validation, and PR handoff.
   decision blocks progress.
 - Add or update tests that match the changed behavior.
 - Run the smallest deterministic validation set that covers the changes.
-- Open a draft PR against `main`.
-- Start the local app on an available port after the PR is ready when the
+- Commit the change to a local branch and write the PR description to a local file.
+- Start the local app on an available port after the handoff is ready when the
   change has a user-testable web UI surface.
 
 ## Required Reads
@@ -164,11 +164,12 @@ In final summaries and PR notes, report:
 - Which validations were skipped
 - Why each skipped validation was not necessary
 
-## Pull Request Handoff
+## Local Handoff
 
-Unless the user asked otherwise, open a draft PR against `main`.
+This skill never sends anything off the machine. Do not run `git push`, `gh pr create`,
+`gh issue create`, or any other command that writes to GitHub or another remote service.
 
-Before creating the PR:
+Before the handoff:
 
 1. Confirm the working tree contains only intended changes.
 2. Fill `.github/PULL_REQUEST_TEMPLATE.md` if it exists; otherwise use a concise
@@ -176,18 +177,18 @@ Before creating the PR:
 3. Include the implementation plan path in the PR notes when one was created.
 4. Summarize tests added, validations run, and intentionally skipped checks.
 
-Use:
+Then:
 
-```bash
-gh pr create --draft --base main
-```
-
-If `gh` auth or GitHub access is unavailable, stop after local validation and
-report the exact blocker.
+1. Commit the change on the local branch.
+2. Write the PR body to `implementation-plans/<slug>.pr.md` (or report it in the handoff for
+   work without a plan) so the user can open the PR themselves.
+3. Stop. Push and open a PR only when the user explicitly asks in this conversation. In that case,
+   push to `origin` (the `ataraxiat/ori-studio` fork) and target `ataraxiat/ori-studio` `main`.
+   Never push to, or open a PR or issue on, `zacharyfmarion/ori-studio`.
 
 ## Local Testing Server
 
-After the draft PR exists, start the web app for local testing when the change
+After the local handoff is ready, start the web app for local testing when the change
 touches the shared frontend or another user-testable browser surface, unless
 the user explicitly asked not to. Prefer:
 
@@ -205,7 +206,8 @@ failed.
 
 - Do not create or switch worktrees from this skill.
 - Do not skip the implementation plan for non-trivial work.
-- Do not open the PR before required local validation succeeds.
+- Do not push, open a PR, or open an issue unless the user explicitly asks.
+- Do not commit before required local validation succeeds.
 - Do not target any base branch other than `main` unless the user explicitly
   says so.
 - Do not use `unwrap()`, `expect()`, or `panic!()` in production library code

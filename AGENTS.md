@@ -5,8 +5,10 @@ Guidance for AI coding agents working in this repository.
 ## Project overview
 
 **Ori Studio** is a workspace for origami design and analysis: a React/Tauri
-frontend over a family of Rust and WebAssembly engines. The GitHub repository is
-`zacharyfmarion/ori-studio`; some local clones and internal package names still
+frontend over a family of Rust and WebAssembly engines. The upstream GitHub repository is
+`zacharyfmarion/ori-studio`. This checkout is the fork `ataraxiat/ori-studio`
+(`origin`); see "Pull requests and remote services" before any command that writes to
+GitHub. Some local clones and internal package names still
 carry the older `treemaker-rs` / `@treemaker/*` naming, which is historical and
 does **not** mean the product is TreeMaker.
 
@@ -659,20 +661,31 @@ Caveats:
   bridge above); if `setup-worktree.sh` reports 0 files copied, build them there
   and re-run.
 
-## Pull requests
+## Pull requests and remote services
 
-Unless the user explicitly says otherwise, open pull requests against `main`.
-Default to draft PRs for agent-created changes.
+Agents in this checkout keep their work on the machine. Do not run `git push`,
+`gh pr create`, `gh issue create`, `gh pr comment`, `gh api` writes, or any other
+command that sends repository content to GitHub or another remote service, unless
+the user explicitly asks for that action in the current conversation. Commit to a
+local branch and report the branch name instead.
+
+When the user does ask for a push, PR, or issue:
+
+- Push only to `origin` (`ataraxiat/ori-studio`).
+- Open PRs and issues only on `ataraxiat/ori-studio`, against its `main`, as drafts.
+  Pass `--repo ataraxiat/ori-studio` to `gh` so the target is explicit.
+- Never push to, or open a PR, issue, or comment on, `zacharyfmarion/ori-studio`.
+  The `upstream` remote is for fetching only, and its push URL is disabled.
 
 For end-to-end implementation requests such as `/create <prompt>`, "build this
 feature end-to-end", or "take this from plan to PR", use the repo-local
 `create-feature` skill under `.agents/skills/create-feature/`. That workflow
-owns planning, implementation, validation selection, draft PR creation, and PR
-handoff notes.
+owns planning, implementation, validation selection, a local commit, and the PR
+description written to a local file.
 
 For checking whether an upstream has moved into code we depend on, use the
 repo-local `upstream-drift` skill under `.agents/skills/upstream-drift/`. It
 triages new upstream commits into port-or-skip buckets, writes a sync plan and
-opens an issue when porting is needed, and advances the pointer in
+a local issue draft when porting is needed, and advances the pointer in
 `upstream-sync.json` either way. It never ports code and never edits vendored
 source. Run it for one upstream at a time, roughly monthly.

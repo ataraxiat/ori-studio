@@ -49,7 +49,7 @@ in July 2026 that he was working on Origami Simulator improvements that would
 not be public for some time.
 
 So a clean drift check here does **not** mean our port is current with the
-author's intent. When the check comes back empty, say so explicitly in the PR
+author's intent. When the check comes back empty, say so explicitly in the commit message
 body so the empty result is not over-read as "we are up to date."
 
 ## Reverse direction
