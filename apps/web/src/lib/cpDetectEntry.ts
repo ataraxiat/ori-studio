@@ -1,4 +1,5 @@
 import type { CpImageCrop } from '../cp-workspace/images/cpImage';
+import type { OpenBinaryFileResult } from '../platform/fileService';
 
 /**
  * The window event that opens the Detect dialog. `File ▸ Detect CP from
@@ -43,5 +44,33 @@ export function isCpDetectCanvasImageDetail(value: unknown): value is CpDetectCa
 
 /** Open the Detect dialog on a canvas image. */
 export function openCpDetectWithCanvasImage(detail: CpDetectCanvasImageDetail): void {
+  window.dispatchEvent(new CustomEvent(CP_DETECT_OPEN_EVENT, { detail }));
+}
+
+/**
+ * An image the Import crease pattern dialog hands to Detect: a PDF page it
+ * rendered, an image-only SVG it drew, or a PNG, JPEG or WebP the owner chose
+ * there. The dialog opens on the rights gate with the picture loaded, as a drop
+ * would leave it.
+ */
+export interface CpDetectImageFileDetail {
+  source: 'import-dialog';
+  file: OpenBinaryFileResult;
+}
+
+export function isCpDetectImageFileDetail(value: unknown): value is CpDetectImageFileDetail {
+  if (typeof value !== 'object' || value === null) return false;
+  const detail = value as Partial<CpDetectImageFileDetail>;
+  return (
+    detail.source === 'import-dialog' &&
+    typeof detail.file === 'object' &&
+    detail.file !== null &&
+    detail.file.bytes instanceof Uint8Array
+  );
+}
+
+/** Open the Detect dialog on an image the caller already has. */
+export function openCpDetectWithImageFile(file: OpenBinaryFileResult): void {
+  const detail: CpDetectImageFileDetail = { source: 'import-dialog', file };
   window.dispatchEvent(new CustomEvent(CP_DETECT_OPEN_EVENT, { detail }));
 }

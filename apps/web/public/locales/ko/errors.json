@@ -61,6 +61,10 @@
   "global": {
     "title": "백그라운드에서 문제가 발생했습니다"
   },
+  "importCreasePattern": {
+    "addFailed": "전개도를 추가하지 못했습니다.",
+    "unsupported": "PDF, SVG 또는 PNG, JPEG, WebP 이미지를 사용하세요."
+  },
   "projectFile": {
     "damaged": "이 Ori Studio 프로젝트를 읽을 수 없습니다. 파일이 손상되었거나 이 앱이 지원하지 않는 버전에서 저장되었을 수 있습니다.",
     "tooNew": "이 프로젝트는 더 새로운 버전의 Ori Studio에서 저장되었습니다. Ori Studio를 업데이트한 뒤 다시 열어 보세요.",
@@ -78,6 +82,14 @@
   "unsupportedBrowser": {
     "description": "Ori Studio의 엔진은 모듈 Web Worker에서 실행되는데, 이 브라우저는 이를 지원하지 않습니다. Firefox, Chrome, Edge 또는 Safari를 최신 버전으로 업데이트한 뒤 이 페이지를 다시 여세요.",
     "title": "이 브라우저에서는 Ori Studio를 실행할 수 없습니다"
+  },
+  "vectorImport": {
+    "notSvg": "이 파일은 SVG 그림이 아닙니다.",
+    "pageOutOfRange": "PDF에 해당 페이지가 없습니다.",
+    "pdfDamaged": "이 파일은 읽을 수 있는 PDF가 아닙니다. 손상되었거나 중간에 끊겼을 수 있습니다.",
+    "pdfEncrypted": "이 PDF는 암호로 보호되어 있습니다. 보호되지 않은 사본을 저장해 가져오세요.",
+    "pdfUnreadable": "PDF를 읽지 못했습니다. 만든 프로그램에서 다시 저장해 보세요.",
+    "unknown": "파일을 가져오지 못했습니다."
   },
   "worker": {
     "cpDetect": "전개도 감지가 예기치 않게 중지되었습니다. 이미지를 다시 가져와 보세요.",

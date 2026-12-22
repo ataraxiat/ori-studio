@@ -7461,6 +7461,77 @@ describe('workspace store slices', () => {
     expect(useWorkspaceStore.getState().oristudioCpCamvResult).toEqual(camvResult);
   });
 
+  it('marks the CAMV result stale from a mutation until the check of the new lines lands', async () => {
+    vi.useFakeTimers();
+    resetStores(seedSnapshot());
+    await useWorkspaceStore.getState().loadCreasePatternText('1 0 0 1 0\n2 0 0 0 1', {
+      filename: 'lines.cp',
+      path: '/tmp/lines.cp',
+    });
+    const loadedResult = camvErrorResult();
+    useWorkspaceStore.setState({ oristudioCpCamvResult: loadedResult });
+    expect(useWorkspaceStore.getState().oristudioCpCamvStale).toBe(false);
+    const currentDocument = useWorkspaceStore.getState().oristudioCpDocument;
+    if (!currentDocument) throw new Error('expected editable CP document');
+    oristudioCpMocks.executeOristudioCpCommand.mockResolvedValueOnce({
+      ...currentDocument,
+      document: { ...currentDocument.document },
+      lastCommandResult: { operation: 'CreaseMakeMountain', status: 'OracleTested' },
+    });
+    const freshResult: OristudioCpCommandResult = {
+      operation: 'CheckCamv',
+      status: 'OracleTested',
+      diagnostics: [],
+      diagnostic_entries: [],
+    };
+    oristudioCpMocks.runOristudioCpCheckCommand.mockResolvedValueOnce(freshResult);
+
+    await useWorkspaceStore
+      .getState()
+      .executeOristudioCpCommand('CreaseMakeMountain', { line_ids: [1, 2] });
+
+    expect(useWorkspaceStore.getState().oristudioCpCamvResult).toBe(loadedResult);
+    expect(useWorkspaceStore.getState().oristudioCpCamvStale).toBe(true);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(useWorkspaceStore.getState().oristudioCpCamvResult).toEqual(freshResult);
+    expect(useWorkspaceStore.getState().oristudioCpCamvStale).toBe(false);
+  });
+
+  it('checks again when the lines change while a CAMV check is running', async () => {
+    vi.useFakeTimers();
+    resetStores(seedSnapshot());
+    await useWorkspaceStore.getState().loadCreasePatternText('1 0 0 1 0\n2 0 0 0 1', {
+      filename: 'lines.cp',
+      path: '/tmp/lines.cp',
+    });
+    const first = useWorkspaceStore.getState().oristudioCpDocument;
+    if (!first) throw new Error('expected editable CP document');
+    let finishFirstCheck: (result: OristudioCpCommandResult) => void = () => undefined;
+    oristudioCpMocks.runOristudioCpCheckCommand.mockImplementationOnce(
+      () => new Promise((resolve) => (finishFirstCheck = resolve))
+    );
+    const fresh: OristudioCpCommandResult = {
+      operation: 'CheckCamv',
+      status: 'OracleTested',
+      diagnostics: [],
+      diagnostic_entries: [],
+    };
+    oristudioCpMocks.runOristudioCpCheckCommand.mockResolvedValueOnce(fresh);
+
+    useWorkspaceStore.getState().scheduleOristudioCamvRefresh();
+    await vi.advanceTimersByTimeAsync(200);
+    useWorkspaceStore.setState({
+      oristudioCpDocument: { ...first, document: { ...first.document } },
+    });
+    finishFirstCheck(camvErrorResult());
+    await vi.advanceTimersByTimeAsync(0);
+    expect(useWorkspaceStore.getState().oristudioCpCamvStale).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(200);
+    expect(useWorkspaceStore.getState().oristudioCpCamvResult).toEqual(fresh);
+    expect(useWorkspaceStore.getState().oristudioCpCamvStale).toBe(false);
+  });
+
   it('keeps editable CP diagnostic checks out of undo history', async () => {
     resetStores(seedSnapshot());
     const frameModelBounds = vi.fn();

@@ -17,6 +17,7 @@ export type WorkspaceCapabilityId =
   | 'file.open'
   | 'file.importAdd'
   | 'file.detectCpImage'
+  | 'file.importCreasePattern'
   | 'file.save'
   | 'file.saveAs'
   | 'file.exportV5'
@@ -112,6 +113,7 @@ export type WorkspaceCapabilityId =
   | 'cp.fixInaccurate'
   | 'cp.exactSolve'
   | 'cp.analyzeReferences'
+  | 'cp.makeInstructions'
   | 'cp.changeCircleColor'
   | 'cp.organizeCircles'
   | 'cp.setActiveCreaseAngle'
@@ -409,6 +411,16 @@ export function getWorkspaceCapabilities(
       // and a phone has no layout for the dialog.
       visible: input.cpDetectAvailable ?? cpDetectAvailableHere(),
     },
+    'file.importCreasePattern': capability(
+      !isBusy,
+      t('common:capability.importCreasePattern', 'Import crease pattern…'),
+      isBusy
+        ? busyReason(input.status, t)
+        : t(
+            'common:capability.importCreasePatternHint',
+            'Import a crease pattern from a PDF, an SVG or an image'
+          )
+    ),
     'file.save': capability(
       canSaveProject && !isBusy,
       t('common:capability.save', 'Save'),
@@ -1497,6 +1509,16 @@ export function getWorkspaceCapabilities(
         ? t(
             'common:capability.analyzeReferencesHint',
             'Find which of this pattern\u2019s lines are hard to locate by folding'
+          )
+        : t('common:capability.openEditableCpFirst', 'Open an editable crease pattern first')
+    ),
+    'cp.makeInstructions': capability(
+      canEditCp,
+      t('common:capability.makeInstructions', 'Make instructions'),
+      canEditCp
+        ? t(
+            'common:capability.makeInstructionsHint',
+            'Turn this crease pattern into folding instructions'
           )
         : t('common:capability.openEditableCpFirst', 'Open an editable crease pattern first')
     ),

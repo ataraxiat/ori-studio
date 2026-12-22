@@ -1,0 +1,52 @@
+/* The import review bar over the Edit canvas (ImportReviewBar.tsx). */
+.bar {
+  position: absolute;
+  z-index: 12;
+  /* Clears the zoom and rotation controls that sit at the bottom centre of the viewport. */
+  bottom: calc(var(--space-4) + var(--touch-target) + var(--space-4));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: calc(100% - var(--space-4) * 2);
+  padding: var(--space-2) var(--space-3);
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in srgb, var(--border-strong) 68%, transparent);
+  border-radius: calc(var(--radius) + var(--space-2));
+  background: color-mix(in srgb, var(--bg-primary) 88%, transparent);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.slider {
+  width: 96px;
+}
+
+.count {
+  min-width: 5.5em;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.proceed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.reasons {
+  margin: 0;
+  padding: 0;
+  max-width: 340px;
+  color: var(--status-warning);
+  font-size: 0.72rem;
+  list-style: none;
+}

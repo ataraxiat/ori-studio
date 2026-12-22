@@ -140,6 +140,16 @@ describe('workspace capabilities', () => {
     expect(getNextDocumentAction(state)).toBe('optimize.scale');
   });
 
+  it('offers Import crease pattern whenever the engine is not busy, and Make instructions only on an editable pattern', () => {
+    const state = capabilities();
+    expect(state['file.importCreasePattern']).toMatchObject({
+      enabled: true,
+      reason: 'Import a crease pattern from a PDF, an SVG or an image',
+    });
+    expect(state['cp.makeInstructions'].enabled).toBe(false);
+    expect(state['cp.makeInstructions'].reason).toBe('Open an editable crease pattern first');
+  });
+
   it('hides Detect CP from Image on a phone, and where the build does not carry it', () => {
     const shown = capabilities({ cpDetectAvailable: true });
     expect(shown['file.detectCpImage'].visible).toBe(true);

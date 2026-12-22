@@ -1,0 +1,53 @@
+/*
+ * The page picture with its box (PagePreview.tsx). One SVG in page units; the
+ * strokes below are drawn at a fixed width on screen however the page is scaled.
+ */
+.frame {
+  width: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.page {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.blank {
+  fill: var(--bg-secondary);
+}
+
+.box {
+  fill: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+  stroke: var(--accent-primary);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.lit {
+  stroke: var(--status-warning);
+  stroke-width: 4px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.handle {
+  fill: var(--bg-primary);
+  stroke: var(--accent-primary);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+
+.handle:focus-visible {
+  outline: none;
+  stroke-width: 4px;
+}

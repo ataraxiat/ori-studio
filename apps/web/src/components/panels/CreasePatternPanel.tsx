@@ -24,6 +24,7 @@ import type {
 } from '../../engine/oristudioCpTypes';
 import type { Point } from '../../lib/geometry';
 import { CpDiagnosticHud } from '../../cp-workspace/diagnostics/CpDiagnosticHud';
+import { ImportReviewBar } from '../../cp-workspace/import-review/ImportReviewBar';
 import { CP_VIEWPORT_CANVAS_CLASS } from '../../cp-workspace/cpViewportCanvas';
 import {
   DEFAULT_ORISTUDIO_CP_ACTION_ID,
@@ -3035,6 +3036,7 @@ export function CreasePatternPanel() {
               onDrop={annotations.handleViewportDrop}
             >
               <CpDiagnosticHud />
+              <ImportReviewBar />
               {editableCp ? (
                 <>
                   <CreasePatternWebglCanvas

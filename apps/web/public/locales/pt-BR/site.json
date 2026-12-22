@@ -227,63 +227,6 @@
     },
     "title": "Perguntas frequentes"
   },
-  "footer": {
-    "communityLabel": "Comunidade",
-    "discord": "Discord",
-    "github": "GitHub",
-    "languageLabel": "Idioma",
-    "note": "O {{name}} é livre e de código aberto.",
-    "releases": "Versões"
-  },
-  "header": {
-    "openApp": "Abrir o aplicativo"
-  },
-  "landing": {
-    "description": "O Ori Studio é um espaço de trabalho livre e de código aberto para projeto de origami: desenhe e edite padrões de vinco, projete a partir de uma estrutura em árvore ou de uma grade de box pleating e dobre o resultado no simulador. Funciona no seu navegador ou como aplicativo para desktop no macOS, Windows e Linux.",
-    "title": "Ori Studio — Espaço de trabalho para projeto de origami"
-  },
-  "nav": {
-    "diagrams": "Diagramas de origami",
-    "download": "Baixar",
-    "faq": "Perguntas frequentes",
-    "home": "Início",
-    "label": "Site",
-    "oriedita": "Oriedita",
-    "fold": "Dobradura de origami"
-  },
-  "oriedita": {
-    "about": {
-      "body": "O Oriedita é um editor de padrões de vinco gratuito desenvolvido por sua comunidade, ele próprio um fork do Orihime. O editor do Ori Studio é um port dele em Rust e WebAssembly, compatível com seus arquivos e conferido contra ele para dar os mesmos resultados. O Ori Studio é um projeto separado e não tem vínculo com o Oriedita.",
-      "link": "Site do Oriedita",
-      "title": "Sobre o Oriedita"
-    },
-    "carries": {
-      "checks": "As verificações de dobrabilidade: Kawasaki, Maekawa e big-little-big são verificados do mesmo jeito. Há algumas diferenças de nome — no Ori Studio usamos o termo dobrabilidade em vez de CAMV.",
-      "files": "Os arquivos. Abra qualquer .ori ou .orh e exporte de volta para qualquer um dos dois — um padrão de vincos pode ir e voltar entre os dois programas.",
-      "keyboard": "Seu teclado, se quiser: os atalhos do Oriedita podem ser importados para o Ori Studio.",
-      "title": "O que foi mantido",
-      "tools": "O editor. As ferramentas de desenho, construção e transformação são ports das do Oriedita e se comportam de maneira quase idêntica. Há algumas pequenas mudanças feitas para reduzir a poluição visual, como as variantes da ferramenta Estender linha reunidas em uma só."
-    },
-    "description": "O editor de padrões de vinco do Ori Studio é um port do Oriedita que funciona no seu navegador: as mesmas ferramentas e verificações de dobrabilidade, arquivos .ori e .orh nas duas direções, e seus atalhos de teclado do Oriedita importados de um arquivo .oriconfig.",
-    "different": {
-      "browser": "Ele pode rodar no navegador. O Ori Studio foi construído sobre tecnologias web modernas e roda inteiro em uma aba. Se preferir, também dá para baixá-lo como aplicativo nativo em todas as plataformas.",
-      "design": "Mais espaços de trabalho: além do de edição, o Ori Studio oferece vários espaços que atuam sobre padrões de vincos — design, simulação e referências. Todos são baseados em ótimas ferramentas de código aberto feitas pela comunidade. Reuni-las em um só lugar permite que trabalhem juntas sem troca de contexto.",
-      "references": "Suporte a 3D. Graças ao apoio de Brandon Wong (@theplantpsychologist no Instagram), o Ori Studio tem suporte nativo a vincos não planos: você pode criar padrões de vincos que não dobram planos e também calcular a forma dobrada deles.",
-      "simulate": "Você pode selecionar um padrão de vincos e simulá-lo ali mesmo para conferir rapidamente como ele vai dobrar.",
-      "title": "O que é diferente"
-    },
-    "download": "Baixar o aplicativo para desktop",
-    "eyebrow": "Compatibilidade",
-    "keyboard": {
-      "import": "Você também pode importar os atalhos de teclado que salvou no Oriedita: exporte-os nas Preferências e importe-os no Ori Studio em Configurações › Atalhos.",
-      "lead": "O layout padrão do Ori Studio é diferente de propósito — os tipos de linha ficam na fileira do meio, A, S, D e F, onde o Oriedita usa M, V e L. Se suas mãos conhecem o Oriedita, você pode mudar para os padrões do Oriedita em Configurações › Atalhos.",
-      "title": "Traga seu teclado"
-    },
-    "lead": "O editor de padrões de vinco do Ori Studio é um port do Oriedita, então deve parecer familiar logo de cara. Ele abre e exporta o formato .ori, e temos o compromisso de manter a interoperabilidade sempre que possível.",
-    "openEditor": "Abrir o editor",
-    "pageTitle": "Oriedita no seu navegador — Ori Studio",
-    "title": "Vindo do Oriedita"
-  },
   "fold": {
     "card": {
       "by": "Criação e diagrama",
@@ -445,6 +388,63 @@
       "title": "Faça sua primeira dobra"
     },
     "title": "Dobre papel na tela, um passo de cada vez"
+  },
+  "footer": {
+    "communityLabel": "Comunidade",
+    "discord": "Discord",
+    "github": "GitHub",
+    "languageLabel": "Idioma",
+    "note": "O {{name}} é livre e de código aberto.",
+    "releases": "Versões"
+  },
+  "header": {
+    "openApp": "Abrir o aplicativo"
+  },
+  "landing": {
+    "description": "O Ori Studio é um espaço de trabalho livre e de código aberto para projeto de origami: desenhe e edite padrões de vinco, projete a partir de uma estrutura em árvore ou de uma grade de box pleating e dobre o resultado no simulador. Funciona no seu navegador ou como aplicativo para desktop no macOS, Windows e Linux.",
+    "title": "Ori Studio — Espaço de trabalho para projeto de origami"
+  },
+  "nav": {
+    "diagrams": "Diagramas de origami",
+    "download": "Baixar",
+    "faq": "Perguntas frequentes",
+    "fold": "Dobradura de origami",
+    "home": "Início",
+    "label": "Site",
+    "oriedita": "Oriedita"
+  },
+  "oriedita": {
+    "about": {
+      "body": "O Oriedita é um editor de padrões de vinco gratuito desenvolvido por sua comunidade, ele próprio um fork do Orihime. O editor do Ori Studio é um port dele em Rust e WebAssembly, compatível com seus arquivos e conferido contra ele para dar os mesmos resultados. O Ori Studio é um projeto separado e não tem vínculo com o Oriedita.",
+      "link": "Site do Oriedita",
+      "title": "Sobre o Oriedita"
+    },
+    "carries": {
+      "checks": "As verificações de dobrabilidade: Kawasaki, Maekawa e big-little-big são verificados do mesmo jeito. Há algumas diferenças de nome — no Ori Studio usamos o termo dobrabilidade em vez de CAMV.",
+      "files": "Os arquivos. Abra qualquer .ori ou .orh e exporte de volta para qualquer um dos dois — um padrão de vincos pode ir e voltar entre os dois programas.",
+      "keyboard": "Seu teclado, se quiser: os atalhos do Oriedita podem ser importados para o Ori Studio.",
+      "title": "O que foi mantido",
+      "tools": "O editor. As ferramentas de desenho, construção e transformação são ports das do Oriedita e se comportam de maneira quase idêntica. Há algumas pequenas mudanças feitas para reduzir a poluição visual, como as variantes da ferramenta Estender linha reunidas em uma só."
+    },
+    "description": "O editor de padrões de vinco do Ori Studio é um port do Oriedita que funciona no seu navegador: as mesmas ferramentas e verificações de dobrabilidade, arquivos .ori e .orh nas duas direções, e seus atalhos de teclado do Oriedita importados de um arquivo .oriconfig.",
+    "different": {
+      "browser": "Ele pode rodar no navegador. O Ori Studio foi construído sobre tecnologias web modernas e roda inteiro em uma aba. Se preferir, também dá para baixá-lo como aplicativo nativo em todas as plataformas.",
+      "design": "Mais espaços de trabalho: além do de edição, o Ori Studio oferece vários espaços que atuam sobre padrões de vincos — design, simulação e referências. Todos são baseados em ótimas ferramentas de código aberto feitas pela comunidade. Reuni-las em um só lugar permite que trabalhem juntas sem troca de contexto.",
+      "references": "Suporte a 3D. Graças ao apoio de Brandon Wong (@theplantpsychologist no Instagram), o Ori Studio tem suporte nativo a vincos não planos: você pode criar padrões de vincos que não dobram planos e também calcular a forma dobrada deles.",
+      "simulate": "Você pode selecionar um padrão de vincos e simulá-lo ali mesmo para conferir rapidamente como ele vai dobrar.",
+      "title": "O que é diferente"
+    },
+    "download": "Baixar o aplicativo para desktop",
+    "eyebrow": "Compatibilidade",
+    "keyboard": {
+      "import": "Você também pode importar os atalhos de teclado que salvou no Oriedita: exporte-os nas Preferências e importe-os no Ori Studio em Configurações › Atalhos.",
+      "lead": "O layout padrão do Ori Studio é diferente de propósito — os tipos de linha ficam na fileira do meio, A, S, D e F, onde o Oriedita usa M, V e L. Se suas mãos conhecem o Oriedita, você pode mudar para os padrões do Oriedita em Configurações › Atalhos.",
+      "title": "Traga seu teclado"
+    },
+    "lead": "O editor de padrões de vinco do Ori Studio é um port do Oriedita, então deve parecer familiar logo de cara. Ele abre e exporta o formato .ori, e temos o compromisso de manter a interoperabilidade sempre que possível.",
+    "openEditor": "Abrir o editor",
+    "pageTitle": "Oriedita no seu navegador — Ori Studio",
+    "title": "Vindo do Oriedita"
   },
   "product": {
     "openWeb": "Abrir na web"

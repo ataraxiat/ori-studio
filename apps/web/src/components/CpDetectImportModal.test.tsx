@@ -152,6 +152,8 @@ import { TooltipProvider } from './ui/Tooltip';
 import { CpDetectImportModal } from './CpDetectImportModal';
 import { useCpDetectSuggestionStore } from '../cp-workspace/images/cpDetectSuggestionStore';
 import { createCpImage } from '../cp-workspace/images/cpImage';
+import { useImportReviewStore } from '../cp-workspace/import-review/importReviewStore';
+import { openCpDetectWithImageFile } from '../lib/cpDetectEntry';
 
 const IMAGE_SIZE = 1024;
 const PAPER_SIZE = 400;
@@ -992,6 +994,10 @@ describe('CpDetectImportModal add', () => {
     const region = added.find(isSuppressionRegionAnnotation);
     expect(region?.solveInput).toEqual({ schema: 'exact-solve-input-v1' });
     expect(activateWorkspace).toHaveBeenCalledWith('edit');
+    // The repair underlay is the picture the review bar's opacity and hide act on.
+    expect(useImportReviewStore.getState().review?.underlayId).toBe(
+      added.find(isImageAnnotation)?.id
+    );
     // `mode` and `outcome` are separate on purpose: this pairing is the count of
     // people who declined a clean solve to steer it by hand.
     expect(track).toHaveBeenCalledWith('cp detect imported', {
@@ -1658,5 +1664,56 @@ describe('CpDetectImportModal canvas image entry', () => {
     await settle();
     expect(detectClient.autoRectifyImage).not.toHaveBeenCalled();
     expect(bodyText()).toContain('unreadable');
+  });
+});
+
+describe('CpDetectImportModal image handed over by Import crease pattern', () => {
+  const handed = {
+    bytes: new Uint8Array([1, 2, 3]),
+    name: 'page-1.png',
+    path: null,
+    mimeType: 'image/png',
+  };
+
+  beforeEach(() => useImportReviewStore.getState().end());
+
+  it('lands on the rights gate with the image loaded, as a pick would', async () => {
+    await act(async () => {
+      root?.render(
+        <TooltipProvider>
+          <CpDetectImportModal />
+        </TooltipProvider>
+      );
+    });
+    await act(async () => openCpDetectWithImageFile(handed));
+    await vi.waitFor(() => expect(detectClient.autoRectifyImage).toHaveBeenCalledTimes(1));
+    await settle();
+    expect(rightsGate()).not.toBeNull();
+    expect(track).toHaveBeenCalledWith(
+      'cp detect image loaded',
+      expect.objectContaining({ source: 'picker' })
+    );
+  });
+
+  it('starts the import review, without a picture, when the pattern is added as it is', async () => {
+    await act(async () => {
+      root?.render(
+        <TooltipProvider>
+          <CpDetectImportModal />
+        </TooltipProvider>
+      );
+    });
+    await act(async () => openCpDetectWithImageFile(handed));
+    await vi.waitFor(() => expect(detectClient.autoRectifyImage).toHaveBeenCalledTimes(1));
+    await settle();
+    await confirmRights();
+    click('Detect');
+    await settle();
+    click('Add as-is');
+    await settle();
+    expect(useImportReviewStore.getState().review).toMatchObject({
+      sourceName: 'page-1.png',
+      underlayId: null,
+    });
   });
 });

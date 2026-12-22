@@ -61,6 +61,10 @@
   "global": {
     "title": "Algo ha fallado en segundo plano"
   },
+  "importCreasePattern": {
+    "addFailed": "No se pudo añadir el patrón de pliegues.",
+    "unsupported": "Usa un PDF, un SVG o una imagen PNG, JPEG o WebP."
+  },
   "projectFile": {
     "damaged": "No se puede leer este proyecto de Ori Studio. Puede estar dañado o haberse guardado con una versión que esta aplicación no admite.",
     "tooNew": "Este proyecto se guardó con una versión más reciente de Ori Studio. Actualiza Ori Studio y ábrelo de nuevo.",
@@ -78,6 +82,14 @@
   "unsupportedBrowser": {
     "description": "Sus motores se ejecutan en Web Workers de tipo módulo, que este navegador no admite. Actualiza a una versión actual de Firefox, Chrome, Edge o Safari y vuelve a abrir esta página.",
     "title": "Ori Studio no puede ejecutarse en este navegador"
+  },
+  "vectorImport": {
+    "notSvg": "Este archivo no es un dibujo SVG.",
+    "pageOutOfRange": "El PDF no tiene esa página.",
+    "pdfDamaged": "Este archivo no es un PDF legible. Puede estar dañado o cortado.",
+    "pdfEncrypted": "Este PDF está protegido con contraseña. Guarda una copia sin protección e impórtala.",
+    "pdfUnreadable": "No se pudo leer el PDF. Prueba a guardarlo de nuevo desde el programa que lo creó.",
+    "unknown": "No se pudo importar el archivo."
   },
   "worker": {
     "cpDetect": "La detección de patrones de pliegues se ha detenido inesperadamente. Prueba a importar la imagen de nuevo.",

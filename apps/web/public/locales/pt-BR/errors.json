@@ -61,6 +61,10 @@
   "global": {
     "title": "Algo deu errado em segundo plano"
   },
+  "importCreasePattern": {
+    "addFailed": "Não foi possível adicionar o padrão de vincos.",
+    "unsupported": "Use um PDF, um SVG ou uma imagem PNG, JPEG ou WebP."
+  },
   "projectFile": {
     "damaged": "Não foi possível ler este projeto do Ori Studio. Ele pode estar danificado ou ter sido salvo por uma versão que este aplicativo não suporta.",
     "tooNew": "Este projeto foi salvo com uma versão mais recente do Ori Studio. Atualize o Ori Studio e abra-o novamente.",
@@ -78,6 +82,14 @@
   "unsupportedBrowser": {
     "description": "Seus motores rodam em Web Workers do tipo módulo, que este navegador não suporta. Atualize para uma versão atual do Firefox, Chrome, Edge ou Safari e abra esta página novamente.",
     "title": "O Ori Studio não pode ser executado neste navegador"
+  },
+  "vectorImport": {
+    "notSvg": "Este arquivo não é um desenho SVG.",
+    "pageOutOfRange": "O PDF não tem essa página.",
+    "pdfDamaged": "Este arquivo não é um PDF legível. Ele pode estar danificado ou cortado.",
+    "pdfEncrypted": "Este PDF está protegido por senha. Salve uma cópia sem proteção e importe-a.",
+    "pdfUnreadable": "Não foi possível ler o PDF. Tente salvá-lo de novo no programa que o criou.",
+    "unknown": "Não foi possível importar o arquivo."
   },
   "worker": {
     "cpDetect": "A detecção de padrão de vincos parou inesperadamente. Tente importar a imagem novamente.",

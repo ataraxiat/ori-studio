@@ -61,6 +61,10 @@
   "global": {
     "title": "后台发生了错误"
   },
+  "importCreasePattern": {
+    "addFailed": "无法添加折痕图。",
+    "unsupported": "请使用 PDF、SVG 或 PNG、JPEG、WebP 图像。"
+  },
   "projectFile": {
     "damaged": "无法读取该 Ori Studio 项目。文件可能已损坏，或由本应用不支持的版本保存。",
     "tooNew": "该项目由更新版本的 Ori Studio 保存。请更新 Ori Studio，然后再次打开。",
@@ -78,6 +82,14 @@
   "unsupportedBrowser": {
     "description": "Ori Studio 的引擎运行在模块化 Web Worker 中，而此浏览器不支持该功能。请更新到最新版本的 Firefox、Chrome、Edge 或 Safari，然后重新打开此页面。",
     "title": "Ori Studio 无法在此浏览器中运行"
+  },
+  "vectorImport": {
+    "notSvg": "此文件不是 SVG 图形。",
+    "pageOutOfRange": "该 PDF 没有这一页。",
+    "pdfDamaged": "此文件不是可读取的 PDF，可能已损坏或不完整。",
+    "pdfEncrypted": "此 PDF 受密码保护。请保存一份未受保护的副本再导入。",
+    "pdfUnreadable": "无法读取此 PDF。请尝试在创建它的程序中重新保存。",
+    "unknown": "无法导入该文件。"
   },
   "worker": {
     "cpDetect": "折痕图检测意外停止。请重新导入该图像。",

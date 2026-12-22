@@ -516,6 +516,112 @@
     },
     "closeLabel": "{{title}}を閉じる"
   },
+  "importCreasePattern": {
+    "addLabel": "展開図をインポート",
+    "another": "別のファイルを選択…",
+    "block": {
+      "confirm": "各グループの線の意味を確認し、確認済みにするとインポートできます。",
+      "noLines": "インポートする線が選ばれていません。",
+      "raster": "ここでは画像からの検出は使えません。",
+      "snap": "インポートするには、点をスナップするかどうかを選んでください。",
+      "zeroExtent": "選んだ線がすべて一本の直線上にあるため、紙の範囲がありません。インポートするには線をさらに選んでください。"
+    },
+    "box": {
+      "found": "枠で囲んだ範囲が最も近い候補です。角をドラッグして変更できます。",
+      "none": "外形が見つからなかったため、ページ全体が選ばれています。角をドラッグして展開図を囲んでください。"
+    },
+    "boxHeading": "展開図の位置",
+    "choose": "ファイルを選択…",
+    "cleanHeading": "整理",
+    "confirm": "各グループの線の意味を確認しました",
+    "corner": {
+      "bottomLeft": "左下",
+      "bottomRight": "右下",
+      "topLeft": "左上",
+      "topRight": "右上"
+    },
+    "curves_other": "曲線 {{count}} 個を無視しました。インポートされるのは直線のみです。",
+    "dash": {
+      "dashDot": "一点鎖線",
+      "dashDotDot": "二点鎖線",
+      "dashed": "破線",
+      "dotted": "点線",
+      "solid": "実線"
+    },
+    "detect": "画像から CP を検出 で開く",
+    "drop": "PDF、SVG、または PNG・JPEG・WebP 画像をここにドロップ",
+    "exact": {
+      "checking": "線が折れる格子上にあるか確認中…",
+      "choice": "点を格子にスナップ",
+      "exact": "すべての線が、折れる格子の上に正確に乗っています。",
+      "keep": "描かれたまま使う",
+      "offLattice": "規則的な格子に乗っていない線があるため、スナップ先がありません。描かれたままインポートされます。",
+      "snap": "点をスナップ",
+      "snappable": "線は正確な格子に近いものの、乗ってはいません。スナップすると、点は最大で用紙の長辺の {{share}}% 動きます。「点をスナップ」を選ばない限り何も動きません。"
+    },
+    "filterName": "PDF、SVG、または画像",
+    "footer": {
+      "raster": "ページは「画像から CP を検出」で開き、画像を使う前に確認します。",
+      "vector": "折り線は編集に追加され、下にページの画像が残ります。"
+    },
+    "groupName_other": "{{dash}} {{count}} 本",
+    "groups": "線のグループ",
+    "groupsHeading": "線の意味",
+    "import": "インポート",
+    "meaning": {
+      "auxiliary": "補助線",
+      "border": "境界",
+      "ignore": "無視",
+      "mountain": "山折り",
+      "unassigned": "未割り当て",
+      "valley": "谷折り"
+    },
+    "meaningOf": "{{lines}}の線の意味",
+    "moveCorner": "{{corner}}の角を移動",
+    "nextOutline": "次の外形",
+    "noBorder": "境界のグループがないため、枠の端が用紙の端として描かれます。",
+    "noGroups": "枠の中に線がありません。",
+    "outlineOf": "{{n}} / {{total}}",
+    "outlines": "見つかった外形",
+    "pageNumber": "{{n}} ページ",
+    "pages": "ページ",
+    "pickerTitle": "展開図をインポート",
+    "picture": "検出元の画像",
+    "preview": "展開図を囲んだページ",
+    "previousOutline": "前の外形",
+    "reason": {
+      "colour": "色から判断",
+      "dash": "線の種類から判断",
+      "grey": "灰色または白のため",
+      "neutral": "図に手がかりがないため",
+      "outline": "外形に沿っているため"
+    },
+    "report": {
+      "conflicts_other": "山折りと谷折りが重なった {{count}} 箇所を未割り当てにしました。",
+      "joined": "ほぼ接していた線の端 {{joined}} 個をつなぎ、{{onto}} 個をほぼ接していた線の上へ移しました。",
+      "merged_other": "重複または重なった {{count}} 個の線分を結合しました。",
+      "moved": "点の最大移動量は用紙の長辺の {{share}}% です。",
+      "nearMisses_other": "線に近づいた線の端 {{count}} 個は、つなげずに残しました。",
+      "notMoved": "動かした点はありません。",
+      "read_other": "{{count}} 本の線を読み取りました（うち {{ignored}} 本は無視として除外）。",
+      "split_other": "交点と接合部 {{count}} 箇所で線を分割しました。",
+      "unassigned_other": "{{count}} 本の折り線が未割り当てでインポートされます。"
+    },
+    "route": {
+      "enough_other": "ページには読み取れる線が {{count}} 本あるため、ベクターとして読み取ります。",
+      "few_other": "ページに読み取れる線は {{count}} 本だけなので、画像として扱います。",
+      "imageOnly": "ページは読み取れる線のない画像なので、画像として扱います。",
+      "picture": "これは画像なので、線は「画像から CP を検出」で見つけます。",
+      "raster": "画像から検出",
+      "switched": "この方法はあなたが選びました。推奨は別の方法でした。",
+      "vector": "線を読み取る"
+    },
+    "routeHeading": "読み取り方",
+    "routeLabel": "ページの読み取り方",
+    "suggested": "推奨: {{meaning}}（{{reason}}）。",
+    "title": "展開図をインポート",
+    "unassignedNote": "この図では山折りと谷折りを区別できないため、これらの折り線は未割り当てでインポートされます。折り方の手順を作る前に、編集で一本ずつ割り当ててください。"
+  },
   "layerOrder": {
     "apply": "適用",
     "applyBusy": "チェックが終わるまでお待ちください",

@@ -118,6 +118,11 @@ export function getMenuBarDef(
           id: 'file.detectCpImage',
           label: t('menu:file.detectCpImage', 'Detect CP from Image...'),
         },
+        {
+          type: 'action',
+          id: 'file.importCreasePattern',
+          label: t('menu:file.importCreasePattern', 'Import crease pattern…'),
+        },
         { type: 'separator' },
         {
           type: 'action',

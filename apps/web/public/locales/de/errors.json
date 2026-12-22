@@ -61,6 +61,10 @@
   "global": {
     "title": "Im Hintergrund ist ein Fehler aufgetreten"
   },
+  "importCreasePattern": {
+    "addFailed": "Das Faltmuster konnte nicht hinzugefügt werden.",
+    "unsupported": "Verwende eine PDF, eine SVG oder ein PNG-, JPEG- oder WebP-Bild."
+  },
   "projectFile": {
     "damaged": "Dieses Ori-Studio-Projekt kann nicht gelesen werden. Möglicherweise ist es beschädigt oder wurde mit einer Version gespeichert, die diese App nicht unterstützt.",
     "tooNew": "Dieses Projekt wurde mit einer neueren Version von Ori Studio gespeichert. Aktualisiere Ori Studio und öffne es dann erneut.",
@@ -78,6 +82,14 @@
   "unsupportedBrowser": {
     "description": "Seine Engines laufen in Modul-Web-Workern, die dieser Browser nicht unterstützt. Aktualisiere auf eine aktuelle Version von Firefox, Chrome, Edge oder Safari und öffne diese Seite erneut.",
     "title": "Ori Studio kann in diesem Browser nicht laufen"
+  },
+  "vectorImport": {
+    "notSvg": "Diese Datei ist keine SVG-Zeichnung.",
+    "pageOutOfRange": "Die PDF hat keine solche Seite.",
+    "pdfDamaged": "Diese Datei ist keine lesbare PDF. Sie ist möglicherweise beschädigt oder abgeschnitten.",
+    "pdfEncrypted": "Diese PDF ist passwortgeschützt. Speichere eine ungeschützte Kopie und importiere sie.",
+    "pdfUnreadable": "Die PDF konnte nicht gelesen werden. Speichere sie erneut im Programm, das sie erstellt hat.",
+    "unknown": "Die Datei konnte nicht importiert werden."
   },
   "worker": {
     "cpDetect": "Die Faltmuster-Erkennung wurde unerwartet beendet. Versuche, das Bild erneut zu importieren.",

@@ -516,6 +516,112 @@
     },
     "closeLabel": "{{title}} 닫기"
   },
+  "importCreasePattern": {
+    "addLabel": "전개도 가져오기",
+    "another": "다른 파일 선택…",
+    "block": {
+      "confirm": "가져오려면 각 선 그룹의 의미를 확인한 다음 확인하세요.",
+      "noLines": "가져올 선이 선택되지 않았습니다.",
+      "raster": "여기서는 그림에서 감지할 수 없습니다.",
+      "snap": "가져오려면 점을 스냅할지 선택하세요.",
+      "zeroExtent": "선택한 선이 모두 한 직선 위에 있어 종이를 나타내지 않습니다. 가져오려면 선을 더 선택하세요."
+    },
+    "box": {
+      "found": "윤곽선으로 표시된 상자가 가장 잘 맞습니다. 모서리를 끌어 바꿀 수 있습니다.",
+      "none": "윤곽선을 찾지 못해 페이지 전체가 선택되었습니다. 모서리를 끌어 전개도를 둘러싸세요."
+    },
+    "boxHeading": "전개도 위치",
+    "choose": "파일 선택…",
+    "cleanHeading": "정리",
+    "confirm": "각 선 그룹의 의미를 확인했습니다",
+    "corner": {
+      "bottomLeft": "왼쪽 아래",
+      "bottomRight": "오른쪽 아래",
+      "topLeft": "왼쪽 위",
+      "topRight": "오른쪽 위"
+    },
+    "curves_other": "곡선 {{count}}개를 무시했습니다. 직선만 가져옵니다.",
+    "dash": {
+      "dashDot": "일점쇄선",
+      "dashDotDot": "이점쇄선",
+      "dashed": "파선",
+      "dotted": "점선",
+      "solid": "실선"
+    },
+    "detect": "이미지에서 CP 감지에서 열기",
+    "drop": "PDF, SVG 또는 PNG, JPEG, WebP 이미지를 여기에 놓으세요.",
+    "exact": {
+      "checking": "선이 접을 수 있는 격자 위에 있는지 확인하는 중…",
+      "choice": "점을 격자에 스냅",
+      "exact": "모든 선이 접을 수 있는 격자 위에 정확히 놓여 있습니다.",
+      "keep": "그린 그대로 유지",
+      "offLattice": "일부 선이 규칙적인 격자 위에 있지 않아 스냅할 대상이 없습니다. 그린 그대로 가져옵니다.",
+      "snap": "점 스냅",
+      "snappable": "선이 정확한 격자에 가깝지만 그 위에 있지는 않습니다. 스냅하면 점이 종이의 긴 변 기준 최대 {{share}}%까지 움직입니다. 점 스냅을 선택하지 않으면 아무것도 움직이지 않습니다."
+    },
+    "filterName": "PDF, SVG 또는 이미지",
+    "footer": {
+      "raster": "페이지가 이미지에서 CP 감지에서 열리며, 그림을 사용하기 전에 먼저 묻습니다.",
+      "vector": "접는 선이 편집에 추가되고 그 아래에 페이지 그림이 놓입니다."
+    },
+    "groupName_other": "{{dash}} {{count}}개",
+    "groups": "선 그룹",
+    "groupsHeading": "선의 의미",
+    "import": "가져오기",
+    "meaning": {
+      "auxiliary": "보조선",
+      "border": "경계",
+      "ignore": "무시",
+      "mountain": "산접기",
+      "unassigned": "미지정",
+      "valley": "골접기"
+    },
+    "meaningOf": "{{lines}} 선의 의미",
+    "moveCorner": "{{corner}} 모서리 이동",
+    "nextOutline": "다음 윤곽선",
+    "noBorder": "경계인 그룹이 없어 상자의 가장자리를 종이의 가장자리로 그립니다.",
+    "noGroups": "상자 안에 선이 없습니다.",
+    "outlineOf": "{{total}} 중 {{n}}",
+    "outlines": "찾은 윤곽선",
+    "pageNumber": "{{n}}페이지",
+    "pages": "페이지",
+    "pickerTitle": "전개도 가져오기",
+    "picture": "감지할 그림",
+    "preview": "전개도를 윤곽선으로 표시한 페이지",
+    "previousOutline": "이전 윤곽선",
+    "reason": {
+      "colour": "색상 기준",
+      "dash": "선 모양 기준",
+      "grey": "회색 또는 흰색이므로",
+      "neutral": "그림에 단서가 없으므로",
+      "outline": "윤곽선을 따라 있으므로"
+    },
+    "report": {
+      "conflicts_other": "산과 골이 서로 겹친 {{count}}곳을 미지정으로 두었습니다.",
+      "joined": "거의 맞닿은 선 끝 {{joined}}개를 이었고, {{onto}}개를 거의 닿았던 선 위로 옮겼습니다.",
+      "merged_other": "중복되거나 겹친 조각 {{count}}개를 병합했습니다.",
+      "moved": "점이 가장 많이 움직인 거리는 종이의 긴 변의 {{share}}%입니다.",
+      "nearMisses_other": "선에 가까이 있던 선 끝 {{count}}개는 잇지 않고 두었습니다.",
+      "notMoved": "움직인 점이 없습니다.",
+      "read_other": "선 {{count}}개를 읽었습니다({{ignored}}개는 무시로 제외).",
+      "split_other": "교차점과 접합부 {{count}}곳에서 선을 나눴습니다.",
+      "unassigned_other": "접는 선 {{count}}개가 미지정으로 가져와집니다."
+    },
+    "route": {
+      "enough_other": "페이지에 읽을 수 있는 선이 {{count}}개 그려져 있어 벡터로 읽습니다.",
+      "few_other": "페이지에 읽을 수 있는 선이 {{count}}개뿐이라 그림으로 처리합니다.",
+      "imageOnly": "페이지가 읽을 선이 없는 그림이라 그림으로 처리합니다.",
+      "picture": "그림이므로 선은 이미지에서 CP 감지로 찾습니다.",
+      "raster": "그림에서 감지",
+      "switched": "이 방법은 직접 선택했습니다. 권장된 것은 다른 방법이었습니다.",
+      "vector": "선 읽기"
+    },
+    "routeHeading": "읽는 방법",
+    "routeLabel": "페이지를 읽는 방법",
+    "suggested": "권장: {{meaning}}, {{reason}}.",
+    "title": "전개도 가져오기",
+    "unassignedNote": "이 그림에서는 산과 골을 구분할 수 없어 해당 접는 선이 미지정으로 가져와집니다. 접는 방법 설명서를 만들기 전에 편집에서 하나씩 지정하세요."
+  },
   "layerOrder": {
     "apply": "적용",
     "applyBusy": "검사가 끝날 때까지 기다리세요",

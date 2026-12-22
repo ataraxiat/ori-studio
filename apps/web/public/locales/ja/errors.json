@@ -61,6 +61,10 @@
   "global": {
     "title": "バックグラウンドで問題が発生しました"
   },
+  "importCreasePattern": {
+    "addFailed": "展開図を追加できませんでした。",
+    "unsupported": "PDF、SVG、または PNG・JPEG・WebP 画像を使ってください。"
+  },
   "projectFile": {
     "damaged": "この Ori Studio プロジェクトは読み込めません。ファイルが破損しているか、このアプリが対応していないバージョンで保存された可能性があります。",
     "tooNew": "このプロジェクトは新しいバージョンの Ori Studio で保存されています。Ori Studio を更新してから、もう一度開いてください。",
@@ -78,6 +82,14 @@
   "unsupportedBrowser": {
     "description": "Ori Studio のエンジンはモジュール型 Web Worker で動作しますが、このブラウザはそれに対応していません。Firefox、Chrome、Edge、Safari のいずれかを最新版に更新してから、このページをもう一度開いてください。",
     "title": "このブラウザでは Ori Studio を実行できません"
+  },
+  "vectorImport": {
+    "notSvg": "このファイルは SVG 図面ではありません。",
+    "pageOutOfRange": "その PDF にそのページはありません。",
+    "pdfDamaged": "このファイルは読み取れる PDF ではありません。壊れているか、途中で切れている可能性があります。",
+    "pdfEncrypted": "この PDF はパスワードで保護されています。保護なしのコピーを保存して、それをインポートしてください。",
+    "pdfUnreadable": "PDF を読み取れませんでした。作成したアプリでもう一度保存し直してみてください。",
+    "unknown": "ファイルをインポートできませんでした。"
   },
   "worker": {
     "cpDetect": "展開図の検出が予期せず停止しました。画像をもう一度読み込んでみてください。",
