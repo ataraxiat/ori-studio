@@ -19,6 +19,7 @@ fn run(benchmark: Benchmark) -> PatternRun {
         name: name.to_string(),
         source,
         published_orders: benchmark.published_orders(),
+        authored_order: benchmark.authored_order(),
     };
     if let Some(missing) = resolved.missing.first() {
         return PatternRun::missing(

@@ -1,12 +1,13 @@
 //! The move-by-move gate (spec 8.3) for one benchmark, as code.
 //!
 //! A pattern passes if any tried order passes. A plan passes only if its
-//! status is the one the benchmark needs, the final proof ran and passed, and
-//! it finished within five minutes.
+//! status is the one the benchmark needs, the final proof ran and passed,
+//! every precrease has a folding construction or an honest label and every
+//! fold line is located, and it finished within five minutes.
 
 use crate::corpus::Benchmark;
 use crate::harness::{PatternOutcome, PatternReport};
-use crate::plan::{FinalProof, Plan, PlanStatus};
+use crate::plan::{FinalProof, Plan, PlanStatus, StepKind};
 
 /// Five minutes per layer order on the build machine.
 pub const TIME_LIMIT_MS: u64 = 5 * 60 * 1000;
@@ -36,7 +37,7 @@ pub fn evaluate(benchmark: Benchmark, report: &PatternReport) -> Result<usize, S
     let tried = sequenced.orders.len();
     let best = sequenced
         .best
-        .map(|b| format!("order {b}"))
+        .map(|b| format!("order {}", sequenced.orders[b].index))
         .unwrap_or_else(|| "none".into());
     Err(format!(
         "no order of {tried} passes (best: {best}); first: {}",
@@ -87,6 +88,17 @@ pub fn check(benchmark: Benchmark, plan: &Plan) -> Result<(), String> {
         return Err(format!(
             "final proof is {:?}, wanted Passed",
             plan.summary.final_proof
+        ));
+    }
+    let unlocated = plan
+        .steps
+        .iter()
+        .filter(|s| matches!(s.kind(), StepKind::Precrease { .. }) && s.locating().is_none())
+        .count();
+    if unlocated > 0 || plan.summary.unresolved_creases > 0 {
+        return Err(format!(
+            "{unlocated} precreases without a construction or label, {} fold lines unresolved",
+            plan.summary.unresolved_creases
         ));
     }
     if plan.summary.time_ms > TIME_LIMIT_MS {

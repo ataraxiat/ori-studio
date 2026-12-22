@@ -6,11 +6,13 @@
 //! in its [`FormSet`] is the position of its choice in the engine's
 //! enumeration order, which is what the report calls "order N".
 
+use oristudio_fold::anchor::SheetSegment;
 use oristudio_fold::{
     CompletionLimits, Completions, ImportRefusal, ImportTarget, ImportedPattern, StartSide, State,
 };
 use serde::{Deserialize, Serialize};
 
+use crate::equality::{Mode, same_form};
 use crate::fold_input::FoldPattern;
 
 /// The spec's harness tries this many orders per pattern.
@@ -72,6 +74,8 @@ pub struct FinishedForm {
     pub state: State,
     /// Hash of the pattern this form folds, for the plan.
     pub input_hash: String,
+    /// The pattern's `F` lines, which the form does not fold.
+    pub flat_lines: Vec<SheetSegment>,
 }
 
 /// A pattern's layer orders, enumerated up to a cap.
@@ -82,6 +86,7 @@ pub struct FormSet {
     choices: Vec<Vec<usize>>,
     more: bool,
     input_hash: String,
+    flat_lines: Vec<SheetSegment>,
 }
 
 impl FormSet {
@@ -108,6 +113,7 @@ impl FormSet {
             choices,
             more,
             input_hash: pattern.hash.clone(),
+            flat_lines: pattern.flat_lines.clone(),
         })
     }
 
@@ -155,11 +161,29 @@ impl FormSet {
             .pattern
             .state(order)
             .map_err(|refusal| Refusal::engine(RefusalStage::State, &refusal))?;
-        Ok(FinishedForm {
+        Ok(self.finished(index, choice.clone(), state))
+    }
+
+    fn finished(&self, index: usize, choice: Vec<usize>, state: State) -> FinishedForm {
+        FinishedForm {
             index,
-            choice: choice.clone(),
+            choice,
             state,
             input_hash: self.input_hash.clone(),
+            flat_lines: self.flat_lines.clone(),
+        }
+    }
+
+    /// The first of the pattern's first `cap` orders whose state is
+    /// `target`'s form, flat creases and the view ignored: how the harness
+    /// finds an order it knows by its state rather than by its index.
+    pub fn find(&self, target: &State, cap: usize) -> Option<FinishedForm> {
+        let (choices, _) = self.completions.picks(cap.max(1));
+        choices.into_iter().enumerate().find_map(|(index, choice)| {
+            let state = self.pattern.state(self.completions.order(&choice)?).ok()?;
+            same_form(&state, target, Mode::Search)
+                .is_ok()
+                .then(|| self.finished(index, choice, state))
         })
     }
 }

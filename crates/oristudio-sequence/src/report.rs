@@ -45,7 +45,11 @@ fn summary_row(pattern: &PatternReport) -> String {
         }
         PatternOutcome::Sequenced(s) => {
             let best = match s.best {
-                Some(index) => format!("{index} ({})", s.orders[index].plan.status.as_str()),
+                Some(position) => format!(
+                    "{} ({})",
+                    order_name(&s.orders[position]),
+                    s.orders[position].plan.status.as_str()
+                ),
                 None => "none (every order failed)".to_string(),
             };
             format!("| {name} | sequenced | {} | {best} |", count_text(s))
@@ -93,34 +97,109 @@ fn pattern_section(out: &mut String, pattern: &PatternReport) {
                 count_text(s),
                 s.forms_ms
             );
+            if let Some(why) = &s.authored_missing {
+                let _ = writeln!(out, "The authored order was not tried: {why}.\n");
+            }
             let _ = writeln!(
                 out,
-                "| Order | Choice | Status | Folded M/V | By moves | By bases | By collapse | Unexplained | Steps | Time ms | States | Stop reason |"
+                "| Order | Choice | Status | Folded M/V | By moves | By bases | By collapse | Unexplained | By eye or approx. | Unresolved | Steps | Time ms | States | Stop reason |"
             );
             let _ = writeln!(
                 out,
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"
             );
             for order in &s.orders {
                 let _ = writeln!(out, "{}", order_row(order));
             }
             let best = match s.best {
-                Some(index) => format!(
-                    "order {index}, by the most creases explained by proven named moves, then the fewest steps"
+                Some(position) => format!(
+                    "{}, by the most creases explained by proven named moves, then the fewest steps",
+                    order_name(&s.orders[position])
                 ),
                 None => "none, because every order failed".to_string(),
             };
             let _ = writeln!(out, "\nBest order: {best}.\n");
+            stops_section(out, &pattern.meta.name, s);
         }
     }
+}
+
+/// "order 3", or "order 5861 (authored)".
+fn order_name(order: &OrderReport) -> String {
+    if order.authored {
+        format!("order {} (authored)", order.index)
+    } else {
+        format!("order {}", order.index)
+    }
+}
+
+/// The picture of the state an order's search stopped at, relative to the
+/// run directory: `side` is `front` or `back`.
+pub fn stop_picture(pattern: &str, index: usize, side: &str) -> String {
+    format!(
+        "orders/{}/order-{index:02}.stop.{side}.svg",
+        sanitize(pattern)
+    )
+}
+
+pub fn sanitize(name: &str) -> String {
+    name.chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect()
+}
+
+/// For each order short of `move_by_move`: the rule that stopped its search
+/// and the state where it stopped (spec 8.3 rule 2), or why it failed.
+fn stops_section(out: &mut String, pattern: &str, s: &Sequenced) {
+    let short: Vec<&OrderReport> = s
+        .orders
+        .iter()
+        .filter(|o| o.plan.status != crate::plan::PlanStatus::MoveByMove)
+        .collect();
+    if short.is_empty() {
+        return;
+    }
+    let _ = writeln!(out, "| Order | Stopped by | Stopped at | Pictures |");
+    let _ = writeln!(out, "| --- | --- | --- | --- |");
+    for order in short {
+        let p = &order.plan;
+        let (by, at, pictures) = match (&p.stop, &p.failure, &p.refusal) {
+            (_, Some(failure), _) => (format!("failed: {failure}"), String::new(), String::new()),
+            (_, _, Some(refusal)) => (format!("refused: {refusal}"), String::new(), String::new()),
+            (Some(stop), None, None) => (
+                stop.rule.describe(),
+                format!(
+                    "`{}` (M {}, V {}, {} faces)",
+                    &stop.at.digest[..12.min(stop.at.digest.len())],
+                    stop.at.mountains,
+                    stop.at.valleys,
+                    stop.at.faces
+                ),
+                format!(
+                    "[front]({}), [back]({})",
+                    stop_picture(pattern, order.index, "front"),
+                    stop_picture(pattern, order.index, "back")
+                ),
+            ),
+            (None, None, None) => (String::new(), String::new(), String::new()),
+        };
+        let _ = writeln!(out, "| {} | {by} | {at} | {pictures} |", order_name(order));
+    }
+    out.push('\n');
 }
 
 fn order_row(order: &OrderReport) -> String {
     let p = &order.plan;
     let s = &p.summary;
     format!(
-        "| {} | {:?} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
-        order.index,
+        "| {} | {:?} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
+        order_name(order),
         order.choice,
         p.status.as_str(),
         s.folded_creases,
@@ -128,6 +207,8 @@ fn order_row(order: &OrderReport) -> String {
         s.by_bases,
         s.by_collapse,
         s.unexplained(),
+        p.steps.iter().filter(|step| step.label().is_some()).count(),
+        s.unresolved_creases,
         p.steps.len(),
         s.time_ms,
         s.states_searched,

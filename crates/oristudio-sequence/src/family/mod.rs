@@ -46,6 +46,14 @@ impl Family {
         Family::Reverse,
     ];
 
+    pub fn name(self) -> &'static str {
+        match self {
+            Family::Plain => "plain",
+            #[cfg(feature = "family-reverse")]
+            Family::Reverse => "reverse",
+        }
+    }
+
     /// Every proven last move of this family that ends at `child`, in a
     /// fixed order.
     pub fn candidates(self, child: &State) -> Vec<Candidate> {

@@ -242,3 +242,108 @@ pub fn transformed_state(state: &State, v: Variant) -> State {
     })
     .unwrap_or_else(|e| panic!("{v:?}: {e}"))
 }
+
+/// An operation of the kind a step of `kind` carries, for plan documents
+/// that are read and written but never replayed.
+pub fn op_for(kind: &oristudio_sequence::plan::StepKind) -> oristudio_sequence::plan_op::PlanOp {
+    use oristudio_fold::{CollapseNamed, ReverseKind, Seed, WitnessOrder};
+    use oristudio_sequence::plan::{MoveFamily, StepKind};
+    use oristudio_sequence::plan_op::{Facing, PetalLine, PlanOp, Through};
+    let facing = Facing {
+        at: [0.25, 0.25],
+        front: true,
+    };
+    let line = Through {
+        a: [0.0, 0.5],
+        b: [1.0, 0.5],
+    };
+    let fold = |direction| PlanOp::Fold {
+        line,
+        toward: [0.5, 0.75],
+        direction,
+        seed: Seed::All,
+        placement: Default::default(),
+        closure: Default::default(),
+        facing,
+    };
+    match kind {
+        StepKind::Precrease { .. } => PlanOp::Precrease {
+            line,
+            toward: [0.5, 0.75],
+            direction: Direction::Valley,
+            seed: Seed::All,
+            extent: Default::default(),
+            facing,
+        },
+        StepKind::Base { .. } => fold(Direction::Valley),
+        StepKind::GuidedCollapse => PlanOp::Collapse {
+            named: CollapseNamed::default(),
+            held_at: None,
+            order: WitnessOrder {
+                faces: Vec::new(),
+                orders: Vec::new(),
+            },
+        },
+        StepKind::TurnOver => PlanOp::TurnOver,
+        StepKind::Repeat { .. } => fold(Direction::Valley),
+        StepKind::Move { family } => match family {
+            MoveFamily::Valley => fold(Direction::Valley),
+            MoveFamily::Mountain => fold(Direction::Mountain),
+            MoveFamily::InsideReverse | MoveFamily::OutsideReverse => PlanOp::Reverse {
+                line,
+                tip: [0.5, 0.75],
+                anchor: Seed::All,
+                kind: if *family == MoveFamily::InsideReverse {
+                    ReverseKind::Inside
+                } else {
+                    ReverseKind::Outside
+                },
+                openings: Vec::new(),
+                order: None,
+                facing,
+            },
+            MoveFamily::Petal => PlanOp::Petal {
+                hinge: PetalLine::Ends {
+                    from: [0.0, 0.5],
+                    to: [1.0, 0.5],
+                },
+                petal: [0.5, 0.75],
+                direction: Direction::Valley,
+                order: None,
+                facing,
+            },
+            MoveFamily::Squash => PlanOp::Squash {
+                flap: [0.5, 0.75],
+                target: None,
+                direction: Direction::Valley,
+                hinge: None,
+                opening: None,
+                order: None,
+                facing,
+            },
+            other => panic!("no test operation for {other:?}"),
+        },
+    }
+}
+
+/// The locating a step of `kind` needs to be built: a precrease's, exact or
+/// by eye.
+pub fn locating_for(
+    kind: &oristudio_sequence::plan::StepKind,
+) -> Option<oristudio_sequence::plan::Locating> {
+    use oristudio_sequence::creasing::{How, Part};
+    use oristudio_sequence::plan::{Locating, StepKind};
+    match kind {
+        StepKind::Precrease { exact: true } => Some(Locating::Existing {
+            part: Part::Edge {
+                side: None,
+                segment: [[0.0, 0.0], [1.0, 0.0]],
+            },
+        }),
+        StepKind::Precrease { exact: false } => Some(Locating::Construction {
+            how: How::ByEye,
+            step: None,
+        }),
+        _ => None,
+    }
+}

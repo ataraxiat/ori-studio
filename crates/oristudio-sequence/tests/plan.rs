@@ -1,3 +1,4 @@
+use oristudio_fold::StartSide;
 use oristudio_sequence::digest::StateRef;
 use oristudio_sequence::plan::{
     CreaseChange, CreaseRef, FinalProof, KnownBase, MoveFamily, PLAN_VERSION, Plan, PlanStatus,
@@ -18,8 +19,8 @@ fn state(tag: &str) -> StateRef {
 
 fn step(kind: StepKind) -> Step {
     Step::new(
-        kind,
-        "State::fold",
+        kind.clone(),
+        support::op_for(&kind),
         state("a"),
         state("b"),
         vec![CreaseRef {
@@ -31,7 +32,9 @@ fn step(kind: StepKind) -> Step {
             kind: ReferenceKind::Edge,
             name: "the bottom edge".to_string(),
         }],
+        support::locating_for(&kind),
     )
+    .unwrap_or_else(|e| panic!("{e}"))
 }
 
 fn plan() -> Plan {
@@ -42,6 +45,9 @@ fn plan() -> Plan {
         input_hash: "ab".repeat(32),
         order: vec![0, 2],
         status: PlanStatus::CollapseThenMoves,
+        start: StartSide::Front,
+        creasing: None,
+        flat_lines: Vec::new(),
         steps: vec![
             step(StepKind::Precrease { exact: true }),
             step(StepKind::Precrease { exact: false }),
@@ -61,11 +67,15 @@ fn plan() -> Plan {
             by_bases: 8,
             by_collapse: 6,
             final_proof: FinalProof::Passed,
+            unresolved_creases: 0,
             time_ms: 12,
             states_searched: 340,
             stop_reason: StopReason::Complete,
         },
+        stop: None,
         refusal: None,
+        judgement_folds: Vec::new(),
+        failure: None,
     }
 }
 
@@ -110,14 +120,19 @@ fn every_step_writes_the_proof_its_kind_allows() {
 }
 
 fn wire(kind: Value, proof: &str) -> Value {
+    let built: StepKind = serde_json::from_value(kind.clone()).expect("a step kind");
     let mut step = json!({
         "proof": proof,
-        "operation": "State::fold",
+        "op": support::op_for(&built),
+        "locating": support::locating_for(&built),
         "before": state("a"),
         "after": state("b"),
         "creases": [],
         "references": [],
     });
+    if let Some(label) = support::locating_for(&built).and_then(|l| l.label()) {
+        step["label"] = json!(label);
+    }
     step.as_object_mut()
         .expect("object")
         .extend(kind.as_object().expect("object").clone());
@@ -145,25 +160,4 @@ fn a_precrease_by_eye_cannot_claim_a_replay() {
     let good = wire(json!({"kind": "precrease", "exact": false}), "judgement");
     let step: Step = serde_json::from_value(good).expect("by eye is judgement");
     assert_eq!(step.proof(), Proof::Judgement);
-}
-
-#[test]
-fn the_stub_plans_nothing_and_says_so() {
-    use oristudio_sequence::fold_input::read_fold;
-    use oristudio_sequence::forms::{DEFAULT_ORDERS, FormSet};
-    use oristudio_sequence::sequencer::{Limits, plan};
-
-    let pattern = read_fold(&support::kabuto_fixture()).expect("kabuto");
-    let set = FormSet::enumerate(&pattern, DEFAULT_ORDERS, &Default::default()).expect("forms");
-    let form = set.form(0).expect("first order");
-    let planned = plan(&form, &Limits::default(), &support::StepClock::new());
-    assert_eq!(planned.status, PlanStatus::Failed);
-    assert_eq!(planned.summary.stop_reason, StopReason::NotImplemented);
-    assert!(planned.steps.is_empty());
-    assert_eq!(planned.summary.folded_creases, 20);
-    assert_eq!(planned.summary.explained(), 0);
-    assert_eq!(planned.summary.unexplained(), 20);
-    assert_eq!(planned.order, form.choice);
-    assert_eq!(planned.input_hash, pattern.hash);
-    assert_eq!(planned.engine_version, oristudio_fold::FOLD_ENGINE_VERSION);
 }

@@ -176,6 +176,35 @@ fn creased_sheet(target: &State, limits: &CompletionLimits) -> Result<State, NoC
     .map_err(NoCollapse::Sheet)
 }
 
+/// The collapse `op` from another sheet creased along the target's creases:
+/// one with more flat creases, as a plan's precreases leave it. Its stored
+/// order is kept when it still lands the target; otherwise the order is read
+/// again on this sheet's own faces, because a witness pair of the target's
+/// coarser faces can name two pieces of the paper that do not overlap here.
+pub fn collapse_on(
+    creased: &State,
+    op: &PlanOp,
+    target: &State,
+    cap: usize,
+    limits: &CompletionLimits,
+) -> Result<PlanOp, NoCollapse> {
+    let PlanOp::Collapse { named, order, .. } = op else {
+        return Err(NoCollapse::Replay(OpRefusal::Unnamed("collapse")));
+    };
+    if lands(creased, named, order, target) {
+        return Ok(op.clone());
+    }
+    let order = first_order_of(creased, named, target, cap, limits)?;
+    let op = PlanOp::Collapse {
+        named: named.clone(),
+        held_at: None,
+        order,
+    };
+    let landed = op.apply(creased).map_err(NoCollapse::Replay)?;
+    same_form(&landed, target, Mode::Search).map_err(NoCollapse::Replayed)?;
+    Ok(op)
+}
+
 fn lands(creased: &State, named: &CollapseNamed, order: &WitnessOrder, target: &State) -> bool {
     let op = PlanOp::Collapse {
         named: named.clone(),

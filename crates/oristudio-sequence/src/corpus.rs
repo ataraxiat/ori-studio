@@ -84,6 +84,17 @@ impl Benchmark {
         }
     }
 
+    /// The order the engine produced while authoring the pattern, as its
+    /// index among the orders of the import that reads `F` as hinted flat
+    /// creases (plan decisions 16, 17 and 32). The harness finds it by its
+    /// state, never by this index in its own import.
+    pub fn authored_order(self) -> Option<usize> {
+        match self {
+            Benchmark::FrogLily => Some(5861),
+            _ => None,
+        }
+    }
+
     /// The layer orders Flat-Folder published for the pattern, where the spec
     /// pins them.
     pub fn published_orders(self) -> Option<u64> {

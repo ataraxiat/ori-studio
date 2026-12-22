@@ -120,12 +120,14 @@ fn a_collapse_never_counts_as_a_named_move() {
     assert_eq!(step.op.family(), None);
     let collapse = Step::new(
         StepKind::GuidedCollapse,
-        "oristudio_fold::collapse",
+        step.op.clone(),
         StateRef::of(&step.creased),
         StateRef::of(&step.landed),
         Vec::new(),
         Vec::new(),
-    );
+        None,
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
     let plan = Plan {
         version: oristudio_sequence::plan::PLAN_VERSION,
         tool_version: oristudio_sequence::plan::TOOL_VERSION.to_string(),
@@ -133,26 +135,54 @@ fn a_collapse_never_counts_as_a_named_move() {
         input_hash: String::new(),
         order: Vec::new(),
         status: PlanStatus::CollapseOnly,
+        start: oristudio_fold::StartSide::Front,
         steps: vec![collapse.clone()],
+        creasing: None,
+        flat_lines: Vec::new(),
         summary: Summary {
             folded_creases: 20,
             by_moves: 0,
             by_bases: 0,
             by_collapse: 20,
             final_proof: FinalProof::Passed,
+            unresolved_creases: 0,
             time_ms: 0,
             states_searched: 0,
             stop_reason: StopReason::Complete,
         },
+        stop: None,
         refusal: None,
+        judgement_folds: Vec::new(),
+        failure: None,
     };
     assert_eq!(plan.moves().count(), 0);
     let mut wire = serde_json::to_value(&collapse).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(wire["proof"], "guidance");
     wire["proof"] = "replayed".into();
     assert!(
-        serde_json::from_value::<Step>(wire).is_err(),
+        serde_json::from_value::<Step>(wire.clone()).is_err(),
         "a collapse stored as replayed does not read"
+    );
+    wire["kind"] = "move".into();
+    wire["family"] = "valley".into();
+    assert!(
+        serde_json::from_value::<Step>(wire).is_err(),
+        "a collapse stored as a named move does not read"
+    );
+    assert!(
+        Step::new(
+            StepKind::Move {
+                family: MoveFamily::Valley
+            },
+            step.op.clone(),
+            StateRef::of(&step.creased),
+            StateRef::of(&step.landed),
+            Vec::new(),
+            Vec::new(),
+            None,
+        )
+        .is_err(),
+        "a collapse cannot be built as a named move"
     );
     let _: Option<MoveFamily> = step.op.family();
 }

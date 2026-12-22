@@ -1,5 +1,6 @@
 //! The move-by-move gate (spec 8.3) as `gate::check` applies it to one plan.
 
+use oristudio_fold::StartSide;
 use oristudio_sequence::corpus::Benchmark;
 use oristudio_sequence::digest::StateRef;
 use oristudio_sequence::gate::{TIME_LIMIT_MS, check};
@@ -17,37 +18,31 @@ fn state() -> StateRef {
     }
 }
 
-fn base(base: KnownBase) -> Step {
+mod support;
+
+fn step(kind: StepKind) -> Step {
     Step::new(
-        StepKind::Base { base },
-        "base",
+        kind.clone(),
+        support::op_for(&kind),
         state(),
         state(),
         vec![],
         vec![],
+        support::locating_for(&kind),
     )
+    .unwrap_or_else(|e| panic!("{e}"))
+}
+
+fn base(base: KnownBase) -> Step {
+    step(StepKind::Base { base })
 }
 
 fn named(family: MoveFamily) -> Step {
-    Step::new(
-        StepKind::Move { family },
-        "State::fold",
-        state(),
-        state(),
-        vec![],
-        vec![],
-    )
+    step(StepKind::Move { family })
 }
 
 fn collapse() -> Step {
-    Step::new(
-        StepKind::GuidedCollapse,
-        "collapse",
-        state(),
-        state(),
-        vec![],
-        vec![],
-    )
+    step(StepKind::GuidedCollapse)
 }
 
 fn plan(status: PlanStatus, steps: Vec<Step>) -> Plan {
@@ -58,18 +53,25 @@ fn plan(status: PlanStatus, steps: Vec<Step>) -> Plan {
         input_hash: "cd".repeat(32),
         order: vec![0],
         status,
+        start: StartSide::Front,
         steps,
+        creasing: None,
+        flat_lines: Vec::new(),
         summary: Summary {
             folded_creases: 10,
             by_moves: 10,
             by_bases: 0,
             by_collapse: 0,
             final_proof: FinalProof::Passed,
+            unresolved_creases: 0,
             time_ms: 1_000,
             states_searched: 10,
             stop_reason: StopReason::Complete,
         },
+        stop: None,
         refusal: None,
+        judgement_folds: Vec::new(),
+        failure: None,
     }
 }
 

@@ -73,7 +73,7 @@ pub fn final_proof(
     flat: &[SheetSegment],
 ) -> Result<Replayed, ProofFailure> {
     let mut states = vec![blank.clone()];
-    let mut precreased = Vec::new();
+    let mut allowed = Vec::new();
     for (step, proof_step) in steps.iter().enumerate() {
         let Some(last) = states.last() else {
             break;
@@ -87,12 +87,11 @@ pub fn final_proof(
                 .map_err(|difference| ProofFailure::Landed { step, difference })?;
         }
         if matches!(proof_step.op, PlanOp::Precrease { .. }) {
-            precreased.push(next.step());
+            allowed.extend(made_by(&next, next.step()));
         }
         states.push(next);
     }
     let last = states.last().unwrap_or(blank);
-    let mut allowed = made_by(last, &precreased);
     allowed.extend_from_slice(flat);
     same_form(last, finished, Mode::Replay { allowed: &allowed }).map_err(|difference| {
         ProofFailure::Finished {
@@ -103,13 +102,15 @@ pub fn final_proof(
     Ok(Replayed { states, allowed })
 }
 
-/// The flat creases and crease marks of `state` made at one of `steps`.
-fn made_by(state: &State, steps: &[u32]) -> Vec<SheetSegment> {
+/// The flat creases and crease marks of `state` made at `step`, read when
+/// it is made: a later collapse re-imports the paper and dates every mark
+/// it carries to itself.
+fn made_by(state: &State, step: u32) -> Vec<SheetSegment> {
     let vertices = state.vertices();
     let creases = state
         .creases()
         .iter()
-        .filter(|c| matches!(c.kind, CreaseKind::Flat(_)) && steps.contains(&c.made_at))
+        .filter(|c| matches!(c.kind, CreaseKind::Flat(_)) && c.made_at == step)
         .map(|c| {
             let [a, b] = c.vertices.map(|v| vertices[v.0 as usize]);
             SheetSegment::new(a, b)
@@ -117,7 +118,7 @@ fn made_by(state: &State, steps: &[u32]) -> Vec<SheetSegment> {
     let marks = state
         .crease_marks()
         .iter()
-        .filter(|m| steps.contains(&m.made_at))
+        .filter(|m| m.made_at == step)
         .map(|m| m.segment());
     creases.chain(marks).collect()
 }

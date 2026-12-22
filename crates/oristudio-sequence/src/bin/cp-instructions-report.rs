@@ -7,6 +7,8 @@
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use oristudio_fold::{CompletionLimits, FOLD_ENGINE_VERSION};
@@ -33,6 +35,8 @@ usage: cp-instructions-report --set <benchmarks|broad|held-out|NAME... |FILE...>
   --corpus DIR     Flat-Folder's examples directory (default: $CP_INSTRUCTIONS_CORPUS)
   --no-pictures    skip the SVG pictures
   --decision-run   allow the held-out set: this run is the first decision run (spec 4, 8.3)
+  --jobs N         patterns run side by side, broad set only (default 1); each pattern is
+                   still deterministic, but its times are not comparable
 ";
 
 struct Args {
@@ -44,6 +48,7 @@ struct Args {
     corpus: Option<PathBuf>,
     pictures: bool,
     decision_run: bool,
+    workers: usize,
 }
 
 struct SystemClock(Instant);
@@ -85,28 +90,17 @@ fn run() -> Result<(), String> {
         },
         completion: CompletionLimits::default(),
     };
-    let clock = SystemClock(Instant::now());
-
-    let mut runs: Vec<PatternRun> = Vec::new();
-    for source in &resolved.sources {
-        let meta = PatternMeta {
-            name: source.name.clone(),
-            source: source.path.display().to_string(),
-            published_orders: published_orders(source),
-        };
-        let run = match std::fs::read_to_string(&source.path) {
-            Ok(text) => run_text(meta, &text, &config, &clock),
-            Err(error) => PatternRun::missing(meta, error.to_string()),
-        };
-        eprintln!("{}: {}", source.name, outcome_line(&run));
-        runs.push(run);
+    if args.workers > 1 && args.set != SetRequest::Broad {
+        return Err("--jobs is for the broad set only: benchmark and held-out runs go one at a time so the time gate means something".to_string());
     }
+    let mut runs = run_sources(&resolved.sources, &config, args.workers.max(1));
     for missing in &resolved.missing {
         let meta = PatternMeta {
             name: missing.name.clone(),
             source: String::new(),
             published_orders: Benchmark::from_name(&missing.name)
                 .and_then(Benchmark::published_orders),
+            authored_order: None,
         };
         eprintln!("{}: missing ({})", missing.name, missing.reason);
         runs.push(PatternRun::missing(meta, missing.reason.clone()));
@@ -132,6 +126,51 @@ fn run() -> Result<(), String> {
     Ok(())
 }
 
+/// Run every source, `workers` at a time, reported in the sources' order.
+fn run_sources(sources: &[PatternSource], config: &RunConfig, workers: usize) -> Vec<PatternRun> {
+    let run_one = |source: &PatternSource| {
+        let clock = SystemClock(Instant::now());
+        let meta = PatternMeta {
+            name: source.name.clone(),
+            source: source.path.display().to_string(),
+            published_orders: published_orders(source),
+            authored_order: Benchmark::from_name(&source.name).and_then(Benchmark::authored_order),
+        };
+        let run = match std::fs::read_to_string(&source.path) {
+            Ok(text) => run_text(meta, &text, config, &clock),
+            Err(error) => PatternRun::missing(meta, error.to_string()),
+        };
+        eprintln!("{}: {}", source.name, outcome_line(&run));
+        run
+    };
+    if workers <= 1 {
+        return sources.iter().map(run_one).collect();
+    }
+    let next = AtomicUsize::new(0);
+    let slots: Mutex<Vec<Option<PatternRun>>> =
+        Mutex::new((0..sources.len()).map(|_| None).collect());
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            scope.spawn(|| {
+                loop {
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(source) = sources.get(i) else { break };
+                    let run = run_one(source);
+                    if let Ok(mut slots) = slots.lock() {
+                        slots[i] = Some(run);
+                    }
+                }
+            });
+        }
+    });
+    slots
+        .into_inner()
+        .unwrap_or_default()
+        .into_iter()
+        .flatten()
+        .collect()
+}
+
 fn published_orders(source: &PatternSource) -> Option<u64> {
     let named = Benchmark::from_name(&source.name).and_then(Benchmark::published_orders);
     source
@@ -149,7 +188,8 @@ fn outcome_line(run: &PatternRun) -> String {
             "{} orders{}, best {}",
             s.count.orders,
             if s.count.exact { "" } else { " or more" },
-            s.best.map_or("none".to_string(), |b| b.to_string())
+            s.best
+                .map_or("none".to_string(), |b| s.orders[b].index.to_string())
         ),
     }
 }
@@ -171,17 +211,18 @@ fn write_all(
         let PatternOutcome::Sequenced(sequenced) = &run.report.outcome else {
             continue;
         };
-        let dir = out.join("orders").join(sanitize(&run.report.meta.name));
+        let name = &run.report.meta.name;
+        let dir = out.join("orders").join(report::sanitize(name));
         create(&dir)?;
         let orders = json!({
-            "pattern": run.report.meta.name,
+            "pattern": name,
             "input_hash": sequenced.input_hash,
             "count": sequenced.count,
             "more_orders": sequenced.more_orders,
             "orders": sequenced
                 .orders
                 .iter()
-                .map(|o| json!({ "index": o.index, "choice": o.choice }))
+                .map(|o| json!({ "index": o.index, "choice": o.choice, "authored": o.authored }))
                 .collect::<Vec<_>>(),
         });
         write(
@@ -190,6 +231,17 @@ fn write_all(
         )?;
         if !pictures {
             continue;
+        }
+        for (order, stopped) in sequenced.orders.iter().zip(&run.stops) {
+            let Some(state) = stopped else { continue };
+            write(
+                &out.join(report::stop_picture(name, order.index, "front")),
+                &paint::front_svg(state),
+            )?;
+            write(
+                &out.join(report::stop_picture(name, order.index, "back")),
+                &paint::back_svg(state),
+            )?;
         }
         for (order, form) in sequenced.orders.iter().zip(&run.forms) {
             let Some(form) = form else { continue };
@@ -214,18 +266,6 @@ fn write(path: &Path, text: &str) -> Result<(), String> {
     std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-fn sanitize(name: &str) -> String {
-    name.chars()
-        .map(|c| {
-            if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') {
-                c
-            } else {
-                '_'
-            }
-        })
-        .collect()
-}
-
 fn repo_root() -> PathBuf {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     manifest
@@ -244,6 +284,7 @@ fn parse(argv: Vec<String>) -> Result<Args, String> {
         corpus: None,
         pictures: true,
         decision_run: false,
+        workers: 1,
     };
     let mut set_given = false;
     let mut it = argv.into_iter().peekable();
@@ -269,6 +310,7 @@ fn parse(argv: Vec<String>) -> Result<Args, String> {
             "--corpus" => args.corpus = Some(PathBuf::from(take(&mut it, "--corpus")?)),
             "--no-pictures" => args.pictures = false,
             "--decision-run" => args.decision_run = true,
+            "--jobs" => args.workers = number(&take(&mut it, "--jobs")?)?,
             "-h" | "--help" => return Err(USAGE.to_string()),
             other => return Err(format!("unknown argument {other}\n\n{USAGE}")),
         }

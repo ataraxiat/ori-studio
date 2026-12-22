@@ -6,7 +6,12 @@
 //! the finished form). `U` is refused: the owner assigns an unassigned crease
 //! before sequencing (spec 7.4), and guessing its letter would invent a
 //! pattern.
+//!
+//! The `F` lines are also kept apart, as [`FoldPattern::flat_lines`]: the
+//! finished form does not fold them, but they say the design has those
+//! creases, which the final proof allows a plan to leave (plan decision 31).
 
+use oristudio_fold::anchor::SheetSegment;
 use oristudio_fold::{CreasePatternInput, ImportKind, ImportSegment, ImportSpace};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -89,6 +94,8 @@ impl Letter {
 pub struct FoldPattern {
     pub input: CreasePatternInput,
     pub counts: AssignmentCounts,
+    /// The `F` edges, by their sheet ends.
+    pub flat_lines: Vec<SheetSegment>,
     /// SHA-256 of the input's JSON: what two files that mean the same
     /// pattern share, whatever else the file carries.
     pub hash: String,
@@ -162,6 +169,7 @@ pub fn read_fold_value(document: &Value) -> Result<FoldPattern, FoldReadError> {
 
     let mut counts = AssignmentCounts::default();
     let mut segments = Vec::with_capacity(edges.len());
+    let mut flat_lines = Vec::new();
     for (edge, (ends, assignment)) in edges.iter().zip(assignments).enumerate() {
         let text = assignment
             .as_str()
@@ -184,11 +192,11 @@ pub fn read_fold_value(document: &Value) -> Result<FoldPattern, FoldReadError> {
                 .copied()
                 .ok_or_else(|| malformed("edges_vertices", format!("no vertex {index}")))
         };
-        segments.push(ImportSegment {
-            from: vertex(ends[0])?,
-            to: vertex(ends[1])?,
-            kind,
-        });
+        let (from, to) = (vertex(ends[0])?, vertex(ends[1])?);
+        if letter == Letter::Flat {
+            flat_lines.push(SheetSegment::new(from, to));
+        }
+        segments.push(ImportSegment { from, to, kind });
     }
     if counts.unassigned > 0 {
         return Err(FoldReadError::Unassigned { counts });
@@ -202,6 +210,7 @@ pub fn read_fold_value(document: &Value) -> Result<FoldPattern, FoldReadError> {
     Ok(FoldPattern {
         input,
         counts,
+        flat_lines,
         hash,
     })
 }

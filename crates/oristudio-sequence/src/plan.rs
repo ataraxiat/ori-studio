@@ -10,8 +10,13 @@
 
 use serde::{Deserialize, Serialize};
 
+use oristudio_fold::StartSide;
+use oristudio_fold::anchor::SheetSegment;
+
+use crate::creasing::{CreasingPlan, How, Part, StepId};
 use crate::digest::StateRef;
 use crate::forms::Refusal;
+use crate::plan_op::PlanOp;
 
 /// Bumped when a plan written by an older build would read differently.
 pub const PLAN_VERSION: u32 = 1;
@@ -28,11 +33,83 @@ pub struct Plan {
     /// The chosen layer order, as its choice vector.
     pub order: Vec<usize>,
     pub status: PlanStatus,
+    /// The side of the blank sheet that faces up at the start.
+    pub start: StartSide,
     pub steps: Vec<Step>,
+    /// The precreases' construction plan, which their steps' locatings and
+    /// lettered points refer to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creasing: Option<CreasingPlan>,
+    /// The pattern's own flat lines (FOLD `F`), which the final proof allows
+    /// beside the finished form's creases, as it allows the precreases'.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub flat_lines: Vec<SheetSegment>,
     pub summary: Summary,
+    /// Where the backwards search stopped short of a flat sheet or a known
+    /// base, and what stopped it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stop: Option<Stop>,
     /// Why the plan is `failed`, when the engine refused the pattern.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refusal: Option<Refusal>,
+    /// Moves still found by judgement after the crease-locating rounds.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub judgement_folds: Vec<JudgementFold>,
+    /// Why the plan is `failed`, when its final proof failed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failure: Option<String>,
+}
+
+/// A move whose fold line is still found by judgement after the
+/// crease-locating rounds (spec 6.5), by its step, and why no exact
+/// construction was found.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct JudgementFold {
+    pub step: usize,
+    pub why: String,
+}
+
+/// The state the backwards search stopped at, short of a flat sheet or a
+/// known base, and the rule that stopped it (spec 8.3 rule 2: the report
+/// names a family or rule and the state where it fails).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Stop {
+    pub at: StateRef,
+    pub rule: StopRule,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "rule", rename_all = "snake_case")]
+pub enum StopRule {
+    /// No enabled family proposes a proven last move here.
+    NoProvenMove { families: Vec<String> },
+    /// Every proven last move here leads to a state already searched.
+    AllVisited { families: Vec<String> },
+    /// A state or time limit ended the search before this state was
+    /// searched.
+    Limit,
+    /// The search went past this state, but no state past it has a guided
+    /// collapse.
+    NoCollapsePast,
+}
+
+impl StopRule {
+    pub fn describe(&self) -> String {
+        match self {
+            StopRule::NoProvenMove { families } => format!(
+                "no proven last move from the enabled families ({})",
+                families.join(", ")
+            ),
+            StopRule::AllVisited { families } => format!(
+                "every proven last move from the enabled families ({}) leads to a state already searched",
+                families.join(", ")
+            ),
+            StopRule::Limit => "the search limit was reached before this state was searched".into(),
+            StopRule::NoCollapsePast => {
+                "the search went past this state, but no state past it has a guided collapse".into()
+            }
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -146,38 +223,88 @@ impl MoveFamily {
 
 /// One step of a plan.
 ///
-/// The fields are private so that every `Step` has a proof its kind allows;
-/// use the constructors, or deserialize.
+/// The fields are private so that every `Step` has a proof its kind allows,
+/// an operation its kind can be (a collapse is never a move, a move is the
+/// family it says), and the label its locating earns; use [`Step::new`], or
+/// deserialize, which checks the same.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(try_from = "StepWire", into = "StepWire")]
 pub struct Step {
     kind: StepKind,
-    operation: String,
+    op: PlanOp,
     before: StateRef,
     after: StateRef,
     creases: Vec<CreaseRef>,
     references: Vec<Reference>,
+    locating: Option<Locating>,
+}
+
+/// How the folder finds the line a step folds along (spec 6.5).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "by", rename_all = "snake_case")]
+pub enum Locating {
+    /// The line is already on the model: a crease, a folded edge or the
+    /// paper's edge.
+    Existing { part: Part },
+    /// A construction, exact or labelled. For a precrease, `step` is its
+    /// step in the plan's creasing plan, which its parts' crease numbers
+    /// refer to.
+    Construction {
+        how: How,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        step: Option<StepId>,
+    },
+}
+
+impl Locating {
+    pub fn is_exact(&self) -> bool {
+        match self {
+            Locating::Existing { .. } => true,
+            Locating::Construction { how, .. } => how.is_exact(),
+        }
+    }
+
+    /// "Approximate: ..." or "By eye"; none when the line is found exactly.
+    pub fn label(&self) -> Option<String> {
+        match self {
+            Locating::Existing { .. } => None,
+            Locating::Construction { how, .. } => how.accuracy().label(),
+        }
+    }
+
+    /// Every sentence the locating shows, for the wording check.
+    pub fn sentences(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        match self {
+            Locating::Existing { part } => out.push(part.name()),
+            Locating::Construction { how, .. } => out.extend(how.sentence()),
+        }
+        out
+    }
 }
 
 impl Step {
-    /// `operation` is the engine entry point that replays the step, e.g.
-    /// `State::fold`.
+    /// A step, refused when its operation is not one its kind can be, or a
+    /// precrease's exactness is not what its locating shows.
     pub fn new(
         kind: StepKind,
-        operation: impl Into<String>,
+        op: PlanOp,
         before: StateRef,
         after: StateRef,
         creases: Vec<CreaseRef>,
         references: Vec<Reference>,
-    ) -> Step {
-        Step {
+        locating: Option<Locating>,
+    ) -> Result<Step, String> {
+        check_kind(&kind, &op, locating.as_ref())?;
+        Ok(Step {
             kind,
-            operation: operation.into(),
+            op,
             before,
             after,
             creases,
             references,
-        }
+            locating,
+        })
     }
 
     pub fn kind(&self) -> &StepKind {
@@ -188,8 +315,9 @@ impl Step {
         self.kind.proof()
     }
 
-    pub fn operation(&self) -> &str {
-        &self.operation
+    /// The operation that replays the step on any state of its form.
+    pub fn op(&self) -> &PlanOp {
+        &self.op
     }
 
     pub fn before(&self) -> &StateRef {
@@ -207,6 +335,44 @@ impl Step {
     pub fn references(&self) -> &[Reference] {
         &self.references
     }
+
+    pub fn locating(&self) -> Option<&Locating> {
+        self.locating.as_ref()
+    }
+
+    pub fn label(&self) -> Option<String> {
+        self.locating.as_ref().and_then(Locating::label)
+    }
+
+    /// The instruction text the step shows besides its label: its
+    /// locating's sentences and its references' names.
+    pub fn sentences(&self) -> Vec<String> {
+        let mut out: Vec<String> = self.locating.iter().flat_map(Locating::sentences).collect();
+        out.extend(self.references.iter().map(|r| r.name.clone()));
+        out
+    }
+}
+
+/// Which operations a kind of step can carry.
+fn check_kind(kind: &StepKind, op: &PlanOp, locating: Option<&Locating>) -> Result<(), String> {
+    let fits = match kind {
+        StepKind::Precrease { exact } => {
+            matches!(op, PlanOp::Precrease { .. })
+                && locating.is_some_and(|l| l.is_exact() == *exact)
+        }
+        StepKind::GuidedCollapse => matches!(op, PlanOp::Collapse { .. }),
+        StepKind::TurnOver => matches!(op, PlanOp::TurnOver),
+        StepKind::Move { family } => op.family() == Some(*family),
+        StepKind::Repeat { .. } => op.family().is_some(),
+        StepKind::Base { .. } => true,
+    };
+    if fits {
+        Ok(())
+    } else {
+        Err(format!(
+            "a {kind:?} step cannot carry this operation or locating: {op:?}, {locating:?}"
+        ))
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -214,23 +380,29 @@ struct StepWire {
     #[serde(flatten)]
     kind: StepKind,
     proof: Proof,
-    operation: String,
+    op: PlanOp,
     before: StateRef,
     after: StateRef,
     creases: Vec<CreaseRef>,
     references: Vec<Reference>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    locating: Option<Locating>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    label: Option<String>,
 }
 
 impl From<Step> for StepWire {
     fn from(step: Step) -> StepWire {
         StepWire {
             proof: step.kind.proof(),
+            label: step.label(),
             kind: step.kind,
-            operation: step.operation,
+            op: step.op,
             before: step.before,
             after: step.after,
             creases: step.creases,
             references: step.references,
+            locating: step.locating,
         }
     }
 }
@@ -246,14 +418,22 @@ impl TryFrom<StepWire> for Step {
                 wire.kind, wire.proof
             ));
         }
-        Ok(Step {
-            kind: wire.kind,
-            operation: wire.operation,
-            before: wire.before,
-            after: wire.after,
-            creases: wire.creases,
-            references: wire.references,
-        })
+        let label = wire.locating.as_ref().and_then(Locating::label);
+        if wire.label != label {
+            return Err(format!(
+                "the step is labelled {:?}, but its locating earns {label:?}",
+                wire.label
+            ));
+        }
+        Step::new(
+            wire.kind,
+            wire.op,
+            wire.before,
+            wire.after,
+            wire.creases,
+            wire.references,
+            wire.locating,
+        )
     }
 }
 
@@ -300,6 +480,10 @@ pub struct Summary {
     pub by_bases: usize,
     pub by_collapse: usize,
     pub final_proof: FinalProof,
+    /// Fold lines with neither a folding construction nor an honest label
+    /// after the crease-locating rounds (spec 6.5).
+    #[serde(default)]
+    pub unresolved_creases: usize,
     pub time_ms: u64,
     pub states_searched: u64,
     pub stop_reason: StopReason,
@@ -327,8 +511,6 @@ pub enum FinalProof {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum StopReason {
-    /// The sequencer has no search yet.
-    NotImplemented,
     /// The backwards search reached a flat sheet or a known base.
     Complete,
     /// Nothing left to propose before the state limit.
@@ -343,7 +525,6 @@ pub enum StopReason {
 impl StopReason {
     pub fn as_str(self) -> &'static str {
         match self {
-            StopReason::NotImplemented => "not_implemented",
             StopReason::Complete => "complete",
             StopReason::Exhausted => "exhausted",
             StopReason::StateLimit => "state_limit",
@@ -364,18 +545,25 @@ impl Plan {
             input_hash,
             order: Vec::new(),
             status: PlanStatus::Failed,
+            start: StartSide::Front,
             steps: Vec::new(),
+            creasing: None,
+            flat_lines: Vec::new(),
             summary: Summary {
                 folded_creases: 0,
                 by_moves: 0,
                 by_bases: 0,
                 by_collapse: 0,
                 final_proof: FinalProof::NotRun,
+                unresolved_creases: 0,
                 time_ms,
                 states_searched: 0,
                 stop_reason: StopReason::NoFinishedForm,
             },
+            stop: None,
             refusal: Some(refusal),
+            judgement_folds: Vec::new(),
+            failure: None,
         }
     }
 
