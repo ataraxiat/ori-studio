@@ -74,8 +74,11 @@ impl Benchmark {
                 number: "004",
                 fallback: None,
             },
+            // Spec 8.3 "Replacing modern": 227 (Komatsu, Rabbit) had no proven
+            // named move at its finished state in any tried order, so modern is
+            // 232, the lowest number after 227 that qualifies (plan row 39).
             Benchmark::Modern => BenchmarkSource::Corpus {
-                number: "227",
+                number: "232",
                 fallback: None,
             },
             Benchmark::FrogLily => {
@@ -101,7 +104,7 @@ impl Benchmark {
         match self {
             Benchmark::Kabuto => Some(9),
             Benchmark::Crane => Some(5),
-            Benchmark::Modern => Some(64),
+            Benchmark::Modern => Some(9216),
             Benchmark::FrogLily => None,
         }
     }

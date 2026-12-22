@@ -159,7 +159,8 @@ fn the_benchmarks_have_the_numbers_the_spec_names() {
     };
     assert_eq!(number(Benchmark::Kabuto), "002");
     assert_eq!(number(Benchmark::Crane), "004");
-    assert_eq!(number(Benchmark::Modern), "227");
+    // 227 until spec 8.3 replaced it (plan row 39).
+    assert_eq!(number(Benchmark::Modern), "232");
     assert_eq!(number(Benchmark::FrogLily), "fixture");
 }
 

@@ -101,7 +101,7 @@ fn published_order_counts_match_when_the_corpus_is_present() {
     for (benchmark, number) in [
         (Benchmark::Kabuto, "002"),
         (Benchmark::Crane, "004"),
-        (Benchmark::Modern, "227"),
+        (Benchmark::Modern, "232"),
     ] {
         let row = published
             .iter()
