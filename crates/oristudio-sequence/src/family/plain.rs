@@ -55,8 +55,13 @@ struct Undone {
 /// Every proven plain fold that ends at `child`, in a fixed order: by line
 /// (in the child's crease order), side, then flap.
 pub fn candidates(child: &State) -> Vec<Candidate> {
+    candidates_on(child, fold_lines(child))
+}
+
+/// The candidates on these of the child's fold lines.
+pub(crate) fn candidates_on(child: &State, lines: Vec<FoldLine>) -> Vec<Candidate> {
     let mut found: Vec<Candidate> = Vec::new();
-    for fold_line in fold_lines(child) {
+    for fold_line in lines {
         for side in SIDES {
             for undone in undo(child, &fold_line, side) {
                 if same_form(&undone.parent, child, Mode::Search).is_ok()

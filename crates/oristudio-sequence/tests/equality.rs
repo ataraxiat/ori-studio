@@ -196,3 +196,26 @@ fn an_added_flat_crease_counts_only_in_replay() {
     assert_eq!(same_form(&book, &creased, allowed), Ok(()));
     assert_eq!(same_form(&creased, &book, allowed), Ok(()));
 }
+
+/// The visited set looks a state's images up by key before it builds them,
+/// so the key read off a state for a variant must be the moved state's own.
+#[test]
+fn a_key_read_for_a_variant_is_the_moved_states_key() {
+    use oristudio_sequence::symmetry::{Variant, transformed};
+    let mut checked = 0;
+    for classic in classics() {
+        for state in &classic.path {
+            for v in Variant::all() {
+                let moved = transformed(state, v).unwrap_or_else(|e| panic!("{e}"));
+                assert_eq!(
+                    FormKey::of_image(state, v),
+                    FormKey::of(&moved),
+                    "{} under {v:?}",
+                    classic.name
+                );
+                checked += 1;
+            }
+        }
+    }
+    assert!(checked > 100, "{checked}");
+}

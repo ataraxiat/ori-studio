@@ -5,15 +5,11 @@ pub mod osf;
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use oristudio_fold::{
-    CreaseKind, Direction, Isometry, Letter, PlainFold, Sheet, SheetShape, Side, StartSide, State,
-    StateParts,
-};
+use oristudio_fold::{Direction, PlainFold, Sheet, SheetShape, Side, StartSide, State};
 use oristudio_geometry::Line;
 use oristudio_sequence::corpus::CORPUS_VARIABLE;
 use oristudio_sequence::corpus_fs::Corpus;
 use oristudio_sequence::sequencer::Clock;
-use oristudio_sequence::symmetry::Variant;
 
 pub fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -40,6 +36,47 @@ pub fn corpus() -> Corpus {
 pub fn kabuto_fixture() -> String {
     let path = repo_root().join("tests/fixtures/flat-folder/kabuto.fold");
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+}
+
+/// A unit square with the given creases, each `(from, to, letter)`, and its
+/// border split where they meet it.
+pub fn square_with(creases: &[([f64; 2], [f64; 2], &str)]) -> String {
+    let mut border: Vec<[f64; 2]> = vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+    for &(a, b, _) in creases {
+        for p in [a, b] {
+            if !border.contains(&p) {
+                border.push(p);
+            }
+        }
+    }
+    let around = |p: &[f64; 2]| {
+        let [x, y] = *p;
+        if y == 0.0 {
+            x
+        } else if x == 1.0 {
+            1.0 + y
+        } else if y == 1.0 {
+            3.0 - x
+        } else {
+            4.0 - y
+        }
+    };
+    border.sort_by(|p, q| around(p).total_cmp(&around(q)));
+    let index = |p: [f64; 2]| border.iter().position(|q| *q == p).unwrap_or(0);
+    let mut edges: Vec<[usize; 2]> = (0..border.len())
+        .map(|i| [i, (i + 1) % border.len()])
+        .collect();
+    let mut letters: Vec<&str> = vec!["B"; edges.len()];
+    for &(a, b, letter) in creases {
+        edges.push([index(a), index(b)]);
+        letters.push(letter);
+    }
+    serde_json::json!({
+        "vertices_coords": border,
+        "edges_vertices": edges,
+        "edges_assignment": letters,
+    })
+    .to_string()
 }
 
 /// A clock that moves 1 ms each time it is read.
@@ -181,66 +218,6 @@ pub fn plain_steps(random: u64) -> Vec<PlainStep> {
         }
     }
     steps
-}
-
-/// `state` moved by `v`, built from its parts and not by any fold: every
-/// sheet point mapped (face rings reversed by a mirror image, to stay
-/// counter-clockwise), the root's isometry composed so that every face keeps
-/// its side up under a symmetry and turns it under a swap, letters swapped
-/// with the sides, and the layer order kept. The engine validates the
-/// result as it validates any state.
-pub fn transformed_state(state: &State, v: Variant) -> State {
-    let parts = state.parts();
-    let s = v.symmetry;
-    let [l1, l2, t] = [
-        s.vector([1.0, 0.0]),
-        s.vector([0.0, 1.0]),
-        s.point([0.0, 0.0]),
-    ];
-    let sigma = Isometry([l1[0], l2[0], t[0], l1[1], l2[1], t[1]]);
-    let mut root_isometry = parts.root_isometry.after(&sigma.inverse());
-    if s.mirrored {
-        root_isometry = Isometry::MIRROR_X.after(&root_isometry);
-    }
-    if v.swapped {
-        root_isometry = Isometry::MIRROR_X.after(&root_isometry);
-    }
-    let letter = |l: Letter| match (l, v.swapped) {
-        (Letter::Mountain, true) => Letter::Valley,
-        (Letter::Valley, true) => Letter::Mountain,
-        (l, false) => l,
-    };
-    let mut faces = parts.faces.clone();
-    if s.mirrored {
-        for face in &mut faces {
-            face.ring.reverse();
-        }
-    }
-    let mut creases = parts.creases.clone();
-    for crease in &mut creases {
-        crease.kind = match crease.kind {
-            CreaseKind::Folded(l) => CreaseKind::Folded(letter(l)),
-            CreaseKind::Flat(l) => CreaseKind::Flat(letter(l)),
-            CreaseKind::Border => CreaseKind::Border,
-        };
-    }
-    let mut marks = parts.marks.clone();
-    for mark in &mut marks {
-        (mark.a, mark.b, mark.letter) = (s.point(mark.a), s.point(mark.b), letter(mark.letter));
-    }
-    State::make(StateParts {
-        sheet: parts.sheet.clone(),
-        vertices: parts.vertices.iter().map(|&p| s.point(p)).collect(),
-        creases,
-        faces,
-        root: parts.root,
-        root_isometry,
-        order: parts.order.clone(),
-        view: parts.view,
-        step: parts.step,
-        marks,
-    })
-    .unwrap_or_else(|e| panic!("{v:?}: {e}"))
 }
 
 /// An operation of the kind a step of `kind` carries, for plan documents

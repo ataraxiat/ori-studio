@@ -23,7 +23,10 @@
 //! **Prove.** The engine's reverse fold of each parent, both kinds: ℓ taken
 //! into the parent's frame through a hinge's sheet ends, the tip named by
 //! its flaps' sheet points (or every layer on its side), every opening and
-//! order the engine asks about answered by [`crate::prove`].
+//! order the engine asks about answered by [`crate::prove`]. A fold whose
+//! unmoved faces the child orders otherwise is skipped first ([`may_land`]):
+//! most undone parents have such a pair, and the engine takes far longer to
+//! refuse them.
 
 use std::collections::BTreeSet;
 
@@ -33,7 +36,7 @@ use oristudio_fold::{
 };
 use oristudio_geometry::{Line, LineIndex, TOL};
 
-use crate::equality::{Mode, same_form};
+use crate::equality::{Mode, same_form, same_layers_of};
 use crate::family::{Candidate, FoldLine, SIDES, explains, flaps, fold_lines, length};
 use crate::plan::MoveFamily;
 use crate::prove::{Forward, prove};
@@ -66,27 +69,69 @@ struct Tip {
 /// Every proven reverse fold that ends at `child`, in a fixed order: by line
 /// (in the child's crease order), side, tip, turned set, then parent.
 pub fn candidates(child: &State) -> Vec<Candidate> {
-    let faces = CreaseFaces::new(child);
+    candidates_on(child, fold_lines(child))
+}
+
+/// The candidates on these of the child's fold lines.
+pub(crate) fn candidates_on(child: &State, lines: Vec<FoldLine>) -> Vec<Candidate> {
     let mut found: Vec<Candidate> = Vec::new();
-    for fold_line in fold_lines(child) {
+    for attempt in attempts_on(child, lines) {
+        if same_form(&attempt.parent, child, Mode::Search).is_ok()
+            || found
+                .iter()
+                .any(|c| same_form(&c.parent, &attempt.parent, Mode::Search).is_ok())
+        {
+            continue;
+        }
+        if let Some(candidate) = proven(child, attempt) {
+            found.push(candidate);
+        }
+    }
+    found
+}
+
+/// A parent the undo gives, and the reverse folds that may prove it, in
+/// the order they are tried: each kind, and for each the tip's flaps, then
+/// every layer on its side.
+pub struct Attempt {
+    pub parent: State,
+    pub folds: Vec<ReverseFold>,
+}
+
+/// Every parent the undo gives for `child`, with its folds, in the order
+/// [`candidates`] tries them.
+pub fn attempts(child: &State) -> Vec<Attempt> {
+    attempts_on(child, fold_lines(child))
+}
+
+fn attempts_on(child: &State, lines: Vec<FoldLine>) -> Vec<Attempt> {
+    let faces = CreaseFaces::new(child);
+    let mut out = Vec::new();
+    for fold_line in lines {
         for side in SIDES {
             for tip in tips(child, &faces, &fold_line, side) {
                 for parent in tip.spines.iter().flat_map(|spine| undo(child, &tip, spine)) {
-                    if same_form(&parent, child, Mode::Search).is_ok()
-                        || found
-                            .iter()
-                            .any(|c| same_form(&c.parent, &parent, Mode::Search).is_ok())
-                    {
-                        continue;
-                    }
-                    if let Some(candidate) = proven(child, parent, &tip) {
-                        found.push(candidate);
-                    }
+                    let folds = folds(&parent, &tip);
+                    out.push(Attempt { parent, folds });
                 }
             }
         }
     }
-    found
+    out
+}
+
+/// False only when the engine's reverse fold `op` of `parent`, of either
+/// kind, cannot land on `child`, read without folding: the engine refuses its
+/// tip, which does not depend on the kind, or a pair of faces outside the
+/// tip is ordered otherwise in the child. Those faces do not move, and the
+/// fold splits only the tip's faces, so every landing orders them as the
+/// parent does.
+pub fn may_land(parent: &State, op: &ReverseFold, child: &State) -> bool {
+    let Ok(analysis) = parent.analyse_reverse(op) else {
+        return false;
+    };
+    let tip: BTreeSet<FaceId> = analysis.tip.into_iter().collect();
+    same_layers_of(parent, child, |f| !tip.contains(&f)).is_ok()
 }
 
 /// The tips hinged on the line from `side`: each flap the engine finds
@@ -277,37 +322,68 @@ fn undo(child: &State, tip: &Tip, spine: &[EdgeId]) -> Vec<State> {
         .unwrap_or_default()
 }
 
-/// The first reverse fold of `parent` that lands on the child.
-fn proven(child: &State, parent: State, tip: &Tip) -> Option<Candidate> {
+/// The reverse folds of `parent` that may prove the tip's move: ℓ taken
+/// into the parent's frame through the longest hinge's sheet ends.
+fn folds(parent: &State, tip: &Tip) -> Vec<ReverseFold> {
     let [a, b] = tip.sheet.map(|p| parent.resolve_point(p));
-    let line = Line::from_points(a?, b?)?;
-    let side = Side::of_point(&line, parent.resolve_point(*tip.witnesses.first()?)?)?;
+    let (Some(a), Some(b), Some(&first)) = (a, b, tip.witnesses.first()) else {
+        return Vec::new();
+    };
+    let Some(line) = Line::from_points(a, b) else {
+        return Vec::new();
+    };
+    let Some(side) = parent
+        .resolve_point(first)
+        .and_then(|p| Side::of_point(&line, p))
+    else {
+        return Vec::new();
+    };
     let anchors = [
         Seed::Flaps {
             at: tip.witnesses.clone(),
         },
         Seed::All,
     ];
-    for kind in KINDS {
-        for anchor in &anchors {
-            let op = ReverseFold {
+    KINDS
+        .iter()
+        .flat_map(|&kind| {
+            anchors.iter().map(move |anchor| ReverseFold {
                 line,
                 side,
                 anchor: anchor.clone(),
                 kind,
-            };
-            let forward = Forward::Reverse(op, ReverseChoices::default());
-            if let Ok(proven) = prove(&parent, &forward, child, CAP) {
-                return Some(Candidate {
-                    family: match kind {
-                        ReverseKind::Inside => MoveFamily::InsideReverse,
-                        ReverseKind::Outside => MoveFamily::OutsideReverse,
-                    },
-                    explains: explains(&parent, child),
-                    parent,
-                    forward: proven.forward,
-                });
+            })
+        })
+        .collect()
+}
+
+/// The first of the attempt's folds that lands on the child, skipping
+/// those [`may_land`] rules out (asked once per anchor).
+fn proven(child: &State, attempt: Attempt) -> Option<Candidate> {
+    let mut ruled: Vec<(&Seed, bool)> = Vec::new();
+    for op in &attempt.folds {
+        let landable = match ruled.iter().find(|(anchor, _)| **anchor == op.anchor) {
+            Some(&(_, landable)) => landable,
+            None => {
+                let landable = may_land(&attempt.parent, op, child);
+                ruled.push((&op.anchor, landable));
+                landable
             }
+        };
+        if !landable {
+            continue;
+        }
+        let forward = Forward::Reverse(op.clone(), ReverseChoices::default());
+        if let Ok(proven) = prove(&attempt.parent, &forward, child, CAP) {
+            return Some(Candidate {
+                family: match op.kind {
+                    ReverseKind::Inside => MoveFamily::InsideReverse,
+                    ReverseKind::Outside => MoveFamily::OutsideReverse,
+                },
+                explains: explains(&attempt.parent, child),
+                forward: proven.forward,
+                parent: attempt.parent,
+            });
         }
     }
     None

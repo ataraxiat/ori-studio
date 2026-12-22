@@ -10,7 +10,7 @@ use oristudio_fold::{
 use oristudio_sequence::equality::{Mode, same_form};
 use oristudio_sequence::plan_op::{EngineOp, Facing, OpRefusal, PlanOp};
 use oristudio_sequence::prove::Forward;
-use oristudio_sequence::symmetry::Variant;
+use oristudio_sequence::symmetry::{Variant, transformed};
 
 mod support;
 
@@ -80,7 +80,7 @@ fn a_named_step_lands_on_its_state_a_reimport_and_a_moved_copy() {
                 ..Variant::IDENTITY
             }
         };
-        let moved_start = support::transformed_state(&start, variant);
+        let moved_start = transformed(&start, variant).unwrap_or_else(|e| panic!("{e}"));
         for kind in 0..5 {
             let Some(forward) = draw(kind, &start, &mut rng) else {
                 continue;
@@ -115,7 +115,7 @@ fn a_named_step_lands_on_its_state_a_reimport_and_a_moved_copy() {
                     .unwrap_or_else(|e| panic!("{label}, {variant:?}: {e}"));
                 same_form(
                     &copy,
-                    &support::transformed_state(child, variant),
+                    &transformed(child, variant).unwrap_or_else(|e| panic!("{e}")),
                     Mode::Replay { allowed: &[] },
                 )
                 .unwrap_or_else(|d| panic!("{label}, {variant:?}: {d}"));

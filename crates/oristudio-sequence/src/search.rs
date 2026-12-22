@@ -5,9 +5,12 @@
 //! fewest folded creases, then the simplest family, then a symmetric group
 //! (the same move on mirror-image or rotated flaps, one search step), then
 //! the outermost flaps. A visited set keyed by [`FormKey`] and confirmed by
-//! [`same_form`] keeps each form once. A flat sheet ends the search; a known
-//! base is a stop that is not searched past; the state and time limits end it
-//! otherwise. Which state the plan is built from is the sequencer's choice
+//! [`same_form`] keeps each form once, and once for all its images under the
+//! symmetries of the sheet that map the finished form to itself: a state and
+//! its image have images of each other's subtrees, and the moves that undo
+//! either explain the same number of the finished form's creases. A flat
+//! sheet ends the search; a known base is a stop that is not searched past;
+//! the state and time limits end it otherwise. Which state the plan is built from is the sequencer's choice
 //! (spec 6.3).
 //!
 //! Everything is in a fixed order, and the clock only stops the search, so
@@ -18,14 +21,14 @@ use std::collections::{BTreeMap, BinaryHeap};
 
 use oristudio_fold::State;
 use oristudio_fold::anchor::SheetSegment;
-use oristudio_geometry::{Line, TOL};
+use oristudio_geometry::TOL;
 
 use crate::bases::{BaseMatch, KnownBases};
 use crate::equality::{FormKey, Mode, same_form};
-use crate::family::{Candidate, Family};
+use crate::family::{Candidate, Family, same_segments};
 use crate::plan::StopReason;
 use crate::sequencer::{Clock, Limits};
-use crate::symmetry::Symmetry;
+use crate::symmetry::{Symmetry, Variant, transformed};
 
 type Point = [f64; 2];
 
@@ -97,6 +100,7 @@ pub fn search(
         visited: BTreeMap::new(),
         frontier: BinaryHeap::new(),
         bases,
+        symmetries: symmetries_of(finished),
         states: 0,
     };
     let root = run.reach(finished.clone(), None, (0, 0, 0, 0));
@@ -122,6 +126,9 @@ struct Run<'a> {
     visited: BTreeMap<FormKey, Vec<usize>>,
     frontier: BinaryHeap<Reverse<(Priority, usize)>>,
     bases: Option<&'a KnownBases>,
+    /// The symmetries of the sheet, other than the identity, that map the
+    /// finished form to itself.
+    symmetries: Vec<Variant>,
     states: u64,
 }
 
@@ -228,7 +235,7 @@ impl Run<'_> {
                 let family = Family::ALL[*rank];
                 self.states += 1;
                 let Some(copy) = family
-                    .candidates(&last.parent)
+                    .candidates_along(&last.parent, &image)
                     .into_iter()
                     .find(|c| same_segments(&c.explains, &image))
                 else {
@@ -249,8 +256,27 @@ impl Run<'_> {
         out
     }
 
-    /// The node of `state`'s form: an existing one, or a new one queued
-    /// unless it is a stop.
+    /// The node reached with `state`'s form or one of its images under
+    /// [`Run::symmetries`].
+    fn known(&self, state: &State, key: &FormKey) -> Option<usize> {
+        let find = |s: &State, key: &FormKey| {
+            self.visited
+                .get(key)?
+                .iter()
+                .copied()
+                .find(|&id| same_form(&self.nodes[id].state, s, Mode::Search).is_ok())
+        };
+        find(state, key).or_else(|| {
+            self.symmetries.iter().find_map(|&v| {
+                let key = FormKey::of_image(state, v);
+                self.visited.contains_key(&key).then_some(())?;
+                find(&transformed(state, v).ok()?, &key)
+            })
+        })
+    }
+
+    /// The node of `state`'s form: an existing one ([`Run::known`]), or a
+    /// new one queued unless it is a stop.
     fn reach(
         &mut self,
         state: State,
@@ -258,11 +284,7 @@ impl Run<'_> {
         rest: (usize, u8, usize, usize),
     ) -> usize {
         let key = FormKey::of(&state);
-        if let Some(ids) = self.visited.get(&key)
-            && let Some(&id) = ids
-                .iter()
-                .find(|&&id| same_form(&self.nodes[id].state, &state, Mode::Search).is_ok())
-        {
+        if let Some(id) = self.known(&state, &key) {
             return id;
         }
         let counts = state.crease_counts();
@@ -330,6 +352,20 @@ fn same_letters(state: &State, segments: &[SheetSegment], s: Symmetry) -> bool {
     })
 }
 
+fn symmetries_of(finished: &State) -> Vec<Variant> {
+    Symmetry::all()
+        .filter(|&s| s != Symmetry::IDENTITY && maps_sheet(finished, s))
+        .map(|symmetry| Variant {
+            symmetry,
+            swapped: false,
+        })
+        .filter(|&v| {
+            transformed(finished, v)
+                .is_ok_and(|image| same_form(&image, finished, Mode::Search).is_ok())
+        })
+        .collect()
+}
+
 fn maps_sheet(state: &State, s: Symmetry) -> bool {
     let outline = state.sheet().outline();
     outline
@@ -342,28 +378,6 @@ fn mapped(segments: &[SheetSegment], s: Symmetry) -> Vec<SheetSegment> {
         .iter()
         .map(|seg| SheetSegment::new(s.point(seg.a), s.point(seg.b)))
         .collect()
-}
-
-/// Whether two sets of segments cover the same paper: each segment's ends
-/// and middle lie on the other set, whichever way either is split.
-fn same_segments(a: &[SheetSegment], b: &[SheetSegment]) -> bool {
-    let covered = |these: &[SheetSegment], those: &[SheetSegment]| {
-        these.iter().all(|s| {
-            [0.01, 0.5, 0.99]
-                .iter()
-                .all(|&t| those.iter().any(|o| on_segment(s.at(t), o)))
-        })
-    };
-    !a.is_empty() && covered(a, b) && covered(b, a)
-}
-
-fn on_segment(p: Point, s: &SheetSegment) -> bool {
-    let Some(line) = Line::from_points(s.a, s.b) else {
-        return false;
-    };
-    let (ta, tb) = (line.parameter(s.a), line.parameter(s.b));
-    let t = line.parameter(p);
-    line.distance_to_point(p) <= TOL && t >= ta.min(tb) - TOL && t <= ta.max(tb) + TOL
 }
 
 fn near(p: Point, q: Point) -> bool {

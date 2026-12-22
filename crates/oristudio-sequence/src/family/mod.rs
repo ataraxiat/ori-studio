@@ -49,11 +49,58 @@ impl Family {
     /// Every proven last move of this family that ends at `child`, in a
     /// fixed order.
     pub fn candidates(self, child: &State) -> Vec<Candidate> {
+        self.candidates_on(child, fold_lines(child))
+    }
+
+    /// The candidates whose fold line holds a crease with its middle on one
+    /// of `image`'s segments, in the same order. Every candidate explains a
+    /// crease on its own line, so every candidate whose `explains` is
+    /// [`same_segments`] as `image` is among them.
+    pub fn candidates_along(self, child: &State, image: &[SheetSegment]) -> Vec<Candidate> {
+        let lines = fold_lines(child)
+            .into_iter()
+            .filter(|line| {
+                line.creases.iter().any(|&id| {
+                    let Some(crease) = child.creases().iter().find(|c| c.id == id) else {
+                        return false;
+                    };
+                    let [a, b] = crease.vertices.map(|v| child.vertices()[v.0 as usize]);
+                    let middle = SheetSegment::new(a, b).at(0.5);
+                    image.iter().any(|s| on_segment(middle, s))
+                })
+            })
+            .collect();
+        self.candidates_on(child, lines)
+    }
+
+    fn candidates_on(self, child: &State, lines: Vec<FoldLine>) -> Vec<Candidate> {
         match self {
-            Family::Plain => plain::candidates(child),
-            Family::Reverse => reverse::candidates(child),
+            Family::Plain => plain::candidates_on(child, lines),
+            Family::Reverse => reverse::candidates_on(child, lines),
         }
     }
+}
+
+/// Whether two sets of segments cover the same paper: each segment's ends
+/// and middle lie on the other set, whichever way either is split.
+pub fn same_segments(a: &[SheetSegment], b: &[SheetSegment]) -> bool {
+    let covered = |these: &[SheetSegment], those: &[SheetSegment]| {
+        these.iter().all(|s| {
+            [0.01, 0.5, 0.99]
+                .iter()
+                .all(|&t| those.iter().any(|o| on_segment(s.at(t), o)))
+        })
+    };
+    !a.is_empty() && covered(a, b) && covered(b, a)
+}
+
+fn on_segment(p: Point, s: &SheetSegment) -> bool {
+    let Some(line) = Line::from_points(s.a, s.b) else {
+        return false;
+    };
+    let (ta, tb) = (line.parameter(s.a), line.parameter(s.b));
+    let t = line.parameter(p);
+    line.distance_to_point(p) <= TOL && t >= ta.min(tb) - TOL && t <= ta.max(tb) + TOL
 }
 
 pub(crate) const SIDES: [Side; 2] = [Side::Positive, Side::Negative];
