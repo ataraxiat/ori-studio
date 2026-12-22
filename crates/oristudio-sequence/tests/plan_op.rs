@@ -138,7 +138,7 @@ fn a_named_step_lands_on_its_state_a_reimport_and_a_moved_copy() {
 fn a_proven_plain_fold_named_on_its_parent_lands_the_child() {
     let mut named = 0;
     for step in support::plain_steps(6) {
-        for candidate in oristudio_sequence::family::plain::candidates(&step.child) {
+        for candidate in oristudio_sequence::family::plain::candidates(&step.child, &[]) {
             let op = PlanOp::name(
                 &candidate.parent,
                 &EngineOp::from(candidate.forward.clone()),

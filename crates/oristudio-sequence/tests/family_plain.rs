@@ -1,11 +1,15 @@
 //! Family 1, valley and mountain folds (spec 8.2 Phase 2): round trip,
 //! rejection and determinism.
 
-use oristudio_fold::{Direction, PlainFold, Seed, Side, State};
-use oristudio_geometry::Line;
+use oristudio_fold::anchor::SheetSegment;
+use oristudio_fold::{
+    Direction, ImportTarget, ImportedPattern, PlainFold, Seed, Side, StartSide, State,
+};
+use oristudio_geometry::{Line, TOL};
 use oristudio_sequence::equality::{FormKey, Mode, same_form};
 use oristudio_sequence::family::Candidate;
 use oristudio_sequence::family::plain::candidates;
+use oristudio_sequence::fold_input::read_fold;
 use oristudio_sequence::prove::{Forward, Unproven, prove};
 
 mod support;
@@ -55,7 +59,7 @@ fn every_plain_fold_is_undone_to_its_parent() {
             skipped += 1;
             continue;
         }
-        let found = candidates(&step.child);
+        let found = candidates(&step.child, &[]);
         if !has_parent(&found, &step.parent) {
             missed.push(format!("{} ({} candidates)", step.label, found.len()));
         }
@@ -91,7 +95,7 @@ fn every_frog_lily_plain_fold_is_undone_to_its_parent() {
     let books = steps.iter().filter(|s| is_book_fold(s)).count();
     let missed: Vec<String> = steps
         .iter()
-        .filter(|step| !has_parent(&candidates(&step.child), &step.parent))
+        .filter(|step| !has_parent(&candidates(&step.child, &[]), &step.parent))
         .map(|step| {
             let kind = if is_book_fold(step) {
                 "book fold"
@@ -145,7 +149,7 @@ fn an_altered_letter_is_not_accepted() {
             "{}: the fold proves the child with the other letter",
             step.label
         );
-        for candidate in candidates(&landed.state) {
+        for candidate in candidates(&landed.state, &[]) {
             assert!(
                 !(candidate.forward == original
                     && same_form(&candidate.parent, &step.parent, Mode::Search).is_ok()),
@@ -235,7 +239,7 @@ fn a_book_fold_of_another_flap_is_not_accepted() {
                 "{}: the book fold proves another flap's landing",
                 step.label
             );
-            for candidate in candidates(&landed.state) {
+            for candidate in candidates(&landed.state, &[]) {
                 assert!(
                     !(candidate.forward == original
                         && same_form(&candidate.parent, &step.parent, Mode::Search).is_ok()),
@@ -307,7 +311,7 @@ fn a_corrupted_forward_fold_fails_the_proof() {
 #[test]
 fn the_same_child_gives_the_same_candidates_in_the_same_order() {
     for step in support::plain_steps(10) {
-        let (first, second) = (candidates(&step.child), candidates(&step.child));
+        let (first, second) = (candidates(&step.child, &[]), candidates(&step.child, &[]));
         assert_eq!(first.len(), second.len(), "{}", step.label);
         for (a, b) in first.iter().zip(&second) {
             assert_eq!(a.forward, b.forward, "{}", step.label);
@@ -320,4 +324,198 @@ fn the_same_child_gives_the_same_candidates_in_the_same_order() {
             );
         }
     }
+}
+
+/// The authored frog-lily order ([`oristudio_sequence::corpus`] knows it as
+/// order 5861 of the import that reads `F` as hinted flat creases): its
+/// choice in the harness's import, which reads `F` as auxiliary lines.
+const AUTHORED_CHOICE: [usize; 2] = [71, 65];
+
+/// The authored lily, from the frog base (step 29) to the finished form,
+/// as the harness has it: its finished form read from the crease pattern,
+/// with no crease along the pattern's `F` lines, and those lines.
+struct Lily {
+    finished: State,
+    flat: Vec<SheetSegment>,
+    /// `frog-lily.osf`'s states, the blank sheet first.
+    authored: Vec<State>,
+    /// The steps after the frog base that are folds, not turn-overs.
+    folds: Vec<usize>,
+}
+
+fn lily() -> Lily {
+    let root = support::repo_root().join("tests/fixtures/cp-instructions");
+    let text = std::fs::read_to_string(root.join("frog-lily.fold")).expect("frog-lily.fold");
+    let pattern = read_fold(&text).expect("a FOLD pattern");
+    let imported = ImportedPattern::new(
+        &pattern.input,
+        ImportTarget::Empty {
+            start: StartSide::Front,
+        },
+    )
+    .expect("imports");
+    let completions = imported.complete(&Default::default()).expect("completes");
+    let order = completions
+        .order(&AUTHORED_CHOICE)
+        .expect("the authored choice");
+    let finished = imported.state(order).expect("a state");
+    let osf: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join("frog-lily.osf")).expect("osf"))
+            .expect("osf JSON");
+    let stored = support::osf::steps(&osf);
+    let (_, authored) = support::osf::plan_ops(&support::square(), stored);
+    let last = authored.len() - 1;
+    assert!(
+        same_form(&finished, &authored[last], Mode::Search).is_ok(),
+        "the authored choice is the authored form"
+    );
+    assert_eq!(
+        finished.crease_counts().flat,
+        0,
+        "no crease along the F lines"
+    );
+    let folds = (30..=last)
+        .filter(|&i| stored[i - 1]["op"]["kind"].as_str() != Some("turn"))
+        .collect();
+    Lily {
+        finished,
+        flat: pattern.flat_lines,
+        authored,
+        folds,
+    }
+}
+
+/// Undo the lily's last `folds` folds from the finished form, last first,
+/// with `flat` the lines an undo may crease: each child, its candidates,
+/// and the authored parent's index among them, until a parent is missing.
+fn walk_back(
+    lily: &Lily,
+    flat: &[SheetSegment],
+    folds: usize,
+) -> Vec<(usize, State, Vec<Candidate>, Option<usize>)> {
+    let mut child = lily.finished.clone();
+    let mut walked = Vec::new();
+    for &step in lily.folds.iter().rev().take(folds) {
+        let found = candidates(&child, flat);
+        let at = found
+            .iter()
+            .position(|c| same_form(&c.parent, &lily.authored[step - 1], Mode::Search).is_ok());
+        let next = at.map(|k| found[k].parent.clone());
+        walked.push((step, child, found, at));
+        match next {
+            Some(parent) => child = parent,
+            None => break,
+        }
+    }
+    walked
+}
+
+fn segments(state: &State) -> Vec<SheetSegment> {
+    state
+        .creases()
+        .iter()
+        .map(|c| {
+            let [a, b] = c.vertices.map(|v| state.vertices()[v.0 as usize]);
+            SheetSegment::new(a, b)
+        })
+        .collect()
+}
+
+/// Whether the union of `lines` covers all of `segment`.
+fn covered(segment: &SheetSegment, lines: &[SheetSegment]) -> bool {
+    let Some(line) = Line::from_points(segment.a, segment.b) else {
+        return false;
+    };
+    let (ta, tb) = (line.parameter(segment.a), line.parameter(segment.b));
+    let mut spans: Vec<(f64, f64)> = lines
+        .iter()
+        .filter(|l| line.distance_to_point(l.a) <= TOL && line.distance_to_point(l.b) <= TOL)
+        .map(|l| {
+            let (x, y) = (line.parameter(l.a), line.parameter(l.b));
+            (x.min(y), x.max(y))
+        })
+        .collect();
+    spans.sort_by(|x, y| x.0.total_cmp(&y.0));
+    let mut reach = ta.min(tb);
+    for (x, y) in spans {
+        if x > reach + TOL {
+            break;
+        }
+        reach = reach.max(y);
+    }
+    reach >= ta.max(tb) - TOL
+}
+
+/// Plan decisions 18 and 31: the finished form read from the crease pattern
+/// has no crease along its `F` lines, so the lily's undos that refold
+/// paper along them create creases there. With the pattern's `F` lines,
+/// every fold of the authored lily is undone to its parent, from the
+/// finished form back to the frog base.
+#[test]
+fn the_frog_lily_lily_is_undone_from_the_pattern_form_with_its_flat_lines() {
+    let lily = lily();
+    let walked = walk_back(&lily, &lily.flat, lily.folds.len());
+    let missed: Vec<String> = walked
+        .iter()
+        .filter(|(_, _, _, at)| at.is_none())
+        .map(|(step, _, found, _)| format!("step {step} ({} candidates)", found.len()))
+        .collect();
+    eprintln!(
+        "lily round trip from the pattern form: {} of {} folds undone",
+        walked.iter().filter(|w| w.3.is_some()).count(),
+        lily.folds.len()
+    );
+    assert!(missed.is_empty(), "parents not found: {missed:#?}");
+    assert_eq!(walked.len(), lily.folds.len());
+}
+
+/// An undo may crease paper only along the pattern's `F` lines, the whole
+/// crease along them: with no lines, or with each line cut to its first
+/// half, the lily's second-last fold is not undone to its parent, since
+/// the undo creases along the second half.
+#[test]
+fn an_undo_that_creases_off_the_flat_lines_is_refused() {
+    let lily = lily();
+    let walked = walk_back(&lily, &lily.flat, 2);
+    let Some((step, child, _, Some(_))) = walked.get(1) else {
+        panic!("the second-last fold is undone with the F lines");
+    };
+    let halves: Vec<SheetSegment> = lily
+        .flat
+        .iter()
+        .map(|s| SheetSegment::new(s.a, s.at(0.5)))
+        .collect();
+    for (name, flat) in [("no lines", Vec::new()), ("half lines", halves)] {
+        let found = candidates(child, &flat);
+        assert!(
+            !found
+                .iter()
+                .any(|c| same_form(&c.parent, &lily.authored[step - 1], Mode::Search).is_ok()),
+            "step {step} is undone with {name}"
+        );
+    }
+}
+
+/// Whatever an undo creases, the pattern has: every crease of every
+/// candidate parent along the lily lies along the child's creases or the
+/// pattern's `F` lines.
+#[test]
+fn an_undo_never_creates_a_crease_the_pattern_lacks() {
+    let lily = lily();
+    let mut checked = 0;
+    for (step, child, found, _) in walk_back(&lily, &lily.flat, lily.folds.len()) {
+        let mut allowed = segments(&child);
+        allowed.extend_from_slice(&lily.flat);
+        for candidate in &found {
+            for segment in segments(&candidate.parent) {
+                assert!(
+                    covered(&segment, &allowed),
+                    "step {step}: a parent creases {segment:?}, which the pattern lacks"
+                );
+            }
+            checked += 1;
+        }
+    }
+    eprintln!("lily undos checked for creases the pattern lacks: {checked}");
+    assert!(checked > 100, "{checked}");
 }

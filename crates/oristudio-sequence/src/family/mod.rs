@@ -48,15 +48,20 @@ impl Family {
 
     /// Every proven last move of this family that ends at `child`, in a
     /// fixed order.
-    pub fn candidates(self, child: &State) -> Vec<Candidate> {
-        self.candidates_on(child, fold_lines(child))
+    pub fn candidates(self, child: &State, flat: &[SheetSegment]) -> Vec<Candidate> {
+        self.candidates_on(child, fold_lines(child), flat)
     }
 
     /// The candidates whose fold line holds a crease with its middle on one
     /// of `image`'s segments, in the same order. Every candidate explains a
     /// crease on its own line, so every candidate whose `explains` is
     /// [`same_segments`] as `image` is among them.
-    pub fn candidates_along(self, child: &State, image: &[SheetSegment]) -> Vec<Candidate> {
+    pub fn candidates_along(
+        self,
+        child: &State,
+        image: &[SheetSegment],
+        flat: &[SheetSegment],
+    ) -> Vec<Candidate> {
         let lines = fold_lines(child)
             .into_iter()
             .filter(|line| {
@@ -70,12 +75,17 @@ impl Family {
                 })
             })
             .collect();
-        self.candidates_on(child, lines)
+        self.candidates_on(child, lines, flat)
     }
 
-    fn candidates_on(self, child: &State, lines: Vec<FoldLine>) -> Vec<Candidate> {
+    fn candidates_on(
+        self,
+        child: &State,
+        lines: Vec<FoldLine>,
+        flat: &[SheetSegment],
+    ) -> Vec<Candidate> {
         match self {
-            Family::Plain => plain::candidates_on(child, lines),
+            Family::Plain => plain::candidates_on(child, lines, flat),
             Family::Reverse => reverse::candidates_on(child, lines),
         }
     }

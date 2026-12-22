@@ -58,16 +58,16 @@ fn a_copy_found_along_its_image_is_the_one_the_full_list_finds() {
     let (mut compared, mut matched, mut copies) = (0, 0, 0);
     for state in symmetric_states() {
         for family in Family::ALL.iter().copied() {
-            let moves = family.candidates(&state);
+            let moves = family.candidates(&state, &[]);
             for first in &moves {
-                let after = family.candidates(&first.parent);
+                let after = family.candidates(&first.parent, &[]);
                 for s in Symmetry::all() {
                     let image = mapped(&first.explains, s);
                     for (copy, child, full) in
                         [(false, &state, &moves), (true, &first.parent, &after)]
                     {
                         let expected = first_match(full, &image);
-                        let along = family.candidates_along(child, &image);
+                        let along = family.candidates_along(child, &image, &[]);
                         let got = first_match(&along, &image);
                         compared += 1;
                         match (expected, got) {
@@ -136,7 +136,7 @@ fn a_mirror_image_of_a_reached_state_is_not_reached_again() {
     let symmetries = symmetries_of(&finished);
     assert!(!symmetries.is_empty(), "the corners are mirror images");
     let undone: Vec<State> = Family::Plain
-        .candidates(&finished)
+        .candidates(&finished, &[])
         .into_iter()
         .map(|c| c.parent)
         .collect();
@@ -154,7 +154,7 @@ fn a_mirror_image_of_a_reached_state_is_not_reached_again() {
         max_states: 200,
         time_budget: Duration::from_secs(1_000_000),
     };
-    let result = search(&finished, None, &limits, &support::StepClock::new());
+    let result = search(&finished, &[], None, &limits, &support::StepClock::new());
     let reached = |s: &State| {
         result
             .nodes

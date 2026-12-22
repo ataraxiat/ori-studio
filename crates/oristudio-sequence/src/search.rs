@@ -90,6 +90,7 @@ type Priority = (usize, usize, u8, usize, usize);
 /// state is left.
 pub fn search(
     finished: &State,
+    flat: &[SheetSegment],
     bases: Option<&KnownBases>,
     limits: &Limits,
     clock: &dyn Clock,
@@ -100,6 +101,7 @@ pub fn search(
         visited: BTreeMap::new(),
         frontier: BinaryHeap::new(),
         bases,
+        flat,
         symmetries: symmetries_of(finished),
         states: 0,
     };
@@ -126,6 +128,8 @@ struct Run<'a> {
     visited: BTreeMap<FormKey, Vec<usize>>,
     frontier: BinaryHeap<Reverse<(Priority, usize)>>,
     bases: Option<&'a KnownBases>,
+    /// The pattern's `F` lines, along which an undo may crease.
+    flat: &'a [SheetSegment],
     /// The symmetries of the sheet, other than the identity, that map the
     /// finished form to itself.
     symmetries: Vec<Variant>,
@@ -146,7 +150,12 @@ impl Run<'_> {
         let state = self.nodes[id].state.clone();
         let mut found: Vec<(usize, Candidate)> = Vec::new();
         for (rank, family) in Family::ALL.iter().enumerate() {
-            found.extend(family.candidates(&state).into_iter().map(|c| (rank, c)));
+            found.extend(
+                family
+                    .candidates(&state, self.flat)
+                    .into_iter()
+                    .map(|c| (rank, c)),
+            );
         }
         self.states += 1;
         if found.is_empty() {
@@ -235,7 +244,7 @@ impl Run<'_> {
                 let family = Family::ALL[*rank];
                 self.states += 1;
                 let Some(copy) = family
-                    .candidates_along(&last.parent, &image)
+                    .candidates_along(&last.parent, &image, self.flat)
                     .into_iter()
                     .find(|c| same_segments(&c.explains, &image))
                 else {

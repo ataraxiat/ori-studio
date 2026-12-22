@@ -297,7 +297,7 @@ fn all_steps() -> Vec<ReverseStep> {
 }
 
 fn reverse_candidates(child: &State) -> Vec<Candidate> {
-    Family::Reverse.candidates(child)
+    Family::Reverse.candidates(child, &[])
 }
 
 fn has_parent(found: &[Candidate], parent: &State) -> bool {

@@ -94,7 +94,7 @@ pub fn plan(form: &FinishedForm, limits: &Limits, clock: &dyn Clock) -> Plan {
 pub fn sequence(form: &FinishedForm, limits: &Limits, clock: &dyn Clock) -> Sequenced {
     let started = clock.now_ms();
     let bases = known_bases().as_ref().ok();
-    let searched = search(&form.state, bases, limits, clock);
+    let searched = search(&form.state, &form.flat_lines, bases, limits, clock);
     let finished = folded_creases(&form.state);
 
     let mut ranked: Vec<(usize, usize, usize)> = searched
