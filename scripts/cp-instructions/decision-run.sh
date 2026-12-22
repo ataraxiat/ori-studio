@@ -1,0 +1,32 @@
+#!/bin/sh
+# One spec 8.3 decision run from a committed state: the benchmarks and the
+# held-out set one pattern at a time, the broad run side by side, then the
+# decision facts. usage: scripts/cp-instructions/decision-run.sh <label> [jobs]
+set -eu
+label=${1:?label, e.g. round-0}
+jobs=${2:-8}
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+if ! git diff --quiet HEAD --; then
+  echo "refusing: tracked files differ from HEAD; a decision run needs a committed state" >&2
+  exit 1
+fi
+: "${CP_INSTRUCTIONS_CORPUS:?set CP_INSTRUCTIONS_CORPUS to Flat-Folder's examples directory}"
+out=artifacts/cp-instructions/decision-$label
+mkdir -p "$out"
+{
+  echo "commit $(git rev-parse HEAD)"
+  echo "corpus $CP_INSTRUCTIONS_CORPUS at $(git -C "$CP_INSTRUCTIONS_CORPUS" rev-parse HEAD)"
+  echo "started $(date '+%Y-%m-%d %H:%M:%S')"
+} > "$out/meta.txt"
+cargo build --release -p oristudio-sequence --bins
+bin=target/release/cp-instructions-report
+"$bin" --set benchmarks --out "$out/benchmarks" > "$out/benchmarks.log" 2>&1
+echo "benchmarks done $(date '+%H:%M:%S')" >> "$out/meta.txt"
+"$bin" --set held-out --decision-run --out "$out/held-out" > "$out/held-out.log" 2>&1
+echo "held-out done $(date '+%H:%M:%S')" >> "$out/meta.txt"
+"$bin" --set broad --decision-run --jobs "$jobs" --no-pictures --out "$out/broad" > "$out/broad.log" 2>&1
+echo "broad done $(date '+%H:%M:%S')" >> "$out/meta.txt"
+target/release/cp-instructions-decision "$out" > "$out/decision.md"
+echo "finished $(date '+%Y-%m-%d %H:%M:%S')" >> "$out/meta.txt"
+cat "$out/decision.md"
