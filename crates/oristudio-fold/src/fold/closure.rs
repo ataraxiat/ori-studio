@@ -36,6 +36,7 @@ use oristudio_layer_order::{FacePair, Violation};
 
 use crate::fold::layers::Layers;
 use crate::fold::line::{Axis, Classified};
+use crate::fold::section::flat_components;
 use crate::fold::{ClosurePolicy, Placement, ResolvedSeed};
 use crate::index::BoxIndex;
 use crate::numerics::TOL;
@@ -47,13 +48,13 @@ use crate::view::Direction;
 type Point = [f64; 2];
 
 /// A tuck's placement, the plain fold's (`Placement::Over` and
-/// `Placement::Under`, the face it names read alone): the stationary faces
-/// that end above the moving block. The compound tuck
-/// (`crate::compound::tuck`), which reads its target as a layer and
-/// completes, is another thing.
+/// `Placement::Under`, the face it names read with its flat layer): the
+/// stationary faces that end above the moving block. The compound tuck
+/// (`crate::compound::tuck`), which also completes, is another thing.
 #[derive(Debug, Clone)]
 pub(crate) struct Tuck {
-    /// The positions of the faces read as the target.
+    /// The positions of the faces read as the target: the named faces and
+    /// every face joined to them across flat creases.
     targets: Vec<usize>,
     /// Per face position.
     pub(crate) ends_above: Vec<bool>,
@@ -277,13 +278,11 @@ impl<'s, L: Layers> Closure<'s, L> {
         if let Some(refused) = nothing_stays(moving, &self.has_stationary, &self.side.flaps) {
             return Some(refused);
         }
-        // A target the fold splits keeps its stationary part, which is what
-        // the block lands against; one that moves entirely is no target.
+        // A target layer the fold splits keeps its stationary part, which is
+        // what the block lands against; one that moves entirely is no target.
         if let Some(t) = &self.tuck
-            && let Some(&f) = t
-                .targets
-                .iter()
-                .find(|&&f| moving[f] && !self.has_stationary[f])
+            && !t.targets.iter().any(|&f| self.has_stationary[f])
+            && let Some(&f) = t.targets.iter().find(|&&f| moving[f])
         {
             return Some(FoldRefusal::TuckTargetMoves { face: faces[f].id }.into());
         }
@@ -619,6 +618,11 @@ fn missing_pair(f: FaceId, g: FaceId) -> Refused {
 /// upward chain (with the targets themselves for "under"); rule (ii) leaves
 /// alone the faces on the side the block would otherwise sweep (upward for a
 /// valley, downward for a mountain).
+///
+/// The targets and the chains are read on flat layers, each as the one face
+/// it would be without its flat creases: a flat crease does not change where
+/// paper can go, so the tuck lands as on that paper, even where the fold runs
+/// along a flat crease or moves part of a layer.
 pub(crate) fn tuck<L: Layers>(
     layers: &L,
     targets: &[usize],
@@ -626,6 +630,17 @@ pub(crate) fn tuck<L: Layers>(
     direction: Direction,
 ) -> Tuck {
     let nf = layers.faces().len();
+    let layer = flat_components(layers);
+    let mut members: Vec<Vec<usize>> = vec![Vec::new(); nf];
+    for (f, &root) in layer.iter().enumerate() {
+        members[root].push(f);
+    }
+    let targets: Vec<usize> = targets
+        .iter()
+        .flat_map(|&t| members[layer[t]].iter().copied())
+        .collect::<std::collections::BTreeSet<usize>>()
+        .into_iter()
+        .collect();
     let mut over_of: BTreeMap<FaceId, Vec<FaceId>> = BTreeMap::new();
     let mut under_of: BTreeMap<FaceId, Vec<FaceId>> = BTreeMap::new();
     for (pair, lo_above) in layers.order().pairs() {
@@ -645,12 +660,14 @@ pub(crate) fn tuck<L: Layers>(
         let mut stack: Vec<FaceId> = targets.iter().map(|&t| layers.faces()[t].id).collect();
         while let Some(x) = stack.pop() {
             for &y in next.get(&x).map_or(&[][..], Vec::as_slice) {
-                if let Some(p) = layers.face_position(y)
-                    && !targets.contains(&p)
-                    && !seen[p]
-                {
-                    seen[p] = true;
-                    stack.push(y);
+                let Some(p) = layers.face_position(y) else {
+                    continue;
+                };
+                for &q in &members[layer[p]] {
+                    if !targets.contains(&q) && !seen[q] {
+                        seen[q] = true;
+                        stack.push(layers.faces()[q].id);
+                    }
                 }
             }
         }
@@ -658,7 +675,7 @@ pub(crate) fn tuck<L: Layers>(
     };
     let mut up = chain(&over_of);
     let mut down = chain(&under_of);
-    for &target in targets {
+    for &target in &targets {
         if under {
             up[target] = true;
         } else {
@@ -670,7 +687,7 @@ pub(crate) fn tuck<L: Layers>(
         Direction::Mountain => down,
     };
     Tuck {
-        targets: targets.to_vec(),
+        targets,
         ends_above: up,
         keep,
     }

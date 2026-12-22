@@ -232,3 +232,39 @@ pub fn mirrored(a: &State, b: &State) -> bool {
 pub fn on_front_side(state: &State, f: FaceId, g: FaceId) -> bool {
     above(state, f, g) == state.front_up(g).unwrap_or_else(|| unreachable!())
 }
+
+/// Whether `a` and `b` lay the same paper in the same order: at every point
+/// of a grid over `a`'s model extent, the same sheet points top to bottom.
+/// A point where they differ is read again nudged off a crease of one that
+/// it may lie on (a precrease adds creases the other does not have).
+pub fn same_layers(a: &State, b: &State) -> bool {
+    let stack = |s: &State, p: Point| -> Option<Vec<[i64; 2]>> {
+        let stack = s.stack_at(p)?;
+        Some(
+            stack
+                .iter()
+                .map(|&f| {
+                    let q = s.isometry(f).unwrap_or_default().inverse().apply(p);
+                    [(q[0] * 1e6).round() as i64, (q[1] * 1e6).round() as i64]
+                })
+                .collect(),
+        )
+    };
+    let (mut lo, mut hi) = ([f64::MAX; 2], [f64::MIN; 2]);
+    for f in a.faces() {
+        for p in a.face_image(f.id).unwrap_or(&[]) {
+            for k in 0..2 {
+                lo[k] = lo[k].min(p[k]);
+                hi[k] = hi[k].max(p[k]);
+            }
+        }
+    }
+    let n = 41;
+    (0..n * n).all(|k| {
+        let t = ((k / n) as f64 + 0.3713) / n as f64;
+        let u = ((k % n) as f64 + 0.5291) / n as f64;
+        let p = [lo[0] + t * (hi[0] - lo[0]), lo[1] + u * (hi[1] - lo[1])];
+        let nudged = [p[0] + 1.3e-4, p[1] + 0.7e-4];
+        stack(a, p) == stack(b, p) || stack(a, nudged) == stack(b, nudged)
+    })
+}

@@ -727,10 +727,9 @@ fn a_target_picked_by_hand_on_flat_paper_read_in_3d_lands_as_flat_papers_tuck() 
 /// the 3D read each order lands flat paper's own state, and every 3D one is
 /// realised by the thick-layer oracle.
 ///
-/// A fold asked with a tuck's placement still reads its target as one face,
-/// as the plain fold does on flat paper: against this split layer both are
-/// refused, the layer's other face ending under the block (flat paper's
-/// gate says `layer_order`, the plane's `plane_order`), which keeps the 3D
+/// A fold asked with a tuck's placement reads its target with its flat
+/// layer too, on flat paper and on the plane alike: against this split
+/// layer each lands the tucked order the search offers, which keeps the 3D
 /// path at a full turn from a flat parent the flat kernel's
 /// (`spatial_fold.rs`).
 #[test]
@@ -770,16 +769,19 @@ fn a_target_layer_a_precrease_splits_under_the_block_is_tucked_under_whole_on_a_
         .iter()
         .map(|c| format!("{:?}", c.state.parts()))
         .collect();
-    // Flat paper's plain tuck reads the target as one face.
+    // Flat paper's plain tuck reads the target with its flat layer.
     let face_tuck = flat
         .fold(
             &plain
                 .clone()
                 .with_placement(Placement::Under { at: target }),
         )
-        .err()
-        .unwrap_or_else(|| panic!("flat paper's plain tuck against the split layer landed"));
-    assert_eq!(face_tuck.refusal.code(), "layer_order");
+        .unwrap_or_else(|e| panic!("flat paper's plain tuck against the split layer: {e}"));
+    assert_eq!(
+        format!("{:?}", face_tuck.state.parts()),
+        flat_states[1],
+        "flat paper's plain tuck lands the tucked order"
+    );
 
     // The same layers read as a 3D state: two orders, flat paper's.
     let read = SpatialState::make(SpatialParts::from_state(&flat))
@@ -862,29 +864,30 @@ fn a_target_layer_a_precrease_splits_under_the_block_is_tucked_under_whole_on_a_
         assert!(lies_toward(tucked, strip, moved, toward), "{strip}");
         assert!(lies_toward(tucked, moved, base, toward), "{base}");
     }
-    // The plain tuck asked against the split layer reads the face alone, as
-    // flat paper's plain tuck does: refused alike.
-    let tuck = refused(
+    // The plain tuck asked against the split layer reads it with its flat
+    // layer, as flat paper's plain tuck does: it lands the tucked order.
+    let tuck = folded(
         FoldParent::Spatial(&parent),
         &op.clone().with_placement(Placement::Under { at: target }),
         "the tuck against the split layer",
     );
-    assert_eq!(tuck.code(), "plane_order");
+    assert_eq!(parts_of(&tuck.state), parts_of(&candidates[1].folded.state));
 }
 
 /// The strip up and every layer precreased at y = 0.65, then the stack's
 /// bottom raised to stand at 90° (a 3D parent), the base's top folded down
 /// at y = 0.8 and tucked under the base's rest, which the block meets only
-/// beside the face it is hinged to: the plain fold's closed-form tuck, its
-/// one order placed against that face, is refused there (`plane_order`)
-/// either way round, but the plane view's tuck completes and lands it, a
-/// valley and a mountain (#705 had refused it as `tuck_infeasible`). The
+/// beside the face it is hinged to, across the precrease: the plane view's
+/// tuck completes and lands it, a valley and a mountain (#705 had refused it
+/// as `tuck_infeasible`), and the plain fold's closed-form tuck, which reads
+/// the rest with its flat layer, lands the same state on the side the
+/// direction names (under for a valley, over for a mountain). The
 /// landed 3D state passed Edit's gate, the thick-layer oracle realises it,
 /// and in the table plane the block lies against every layer it meets as
 /// flat paper's tuck of the same layers lays it (the state read in 3D,
 /// flat paper's own tuck: `a_target_picked_by_hand_on_flat_paper_...`).
 #[test]
-fn beside_a_raised_flap_a_tuck_the_closed_form_refused_completes_as_on_flat_paper() {
+fn beside_a_raised_flap_a_tuck_completes_as_on_flat_paper() {
     let flat = support::precrease(
         &strip_folded_up(),
         &all(y_eq(0.65), [0.5, 0.9], Direction::Valley),
@@ -907,17 +910,19 @@ fn beside_a_raised_flap_a_tuck_the_closed_form_refused_completes_as_on_flat_pape
             block,
         );
         let op = op_in(block, line, letter, 180.0);
-        for placement in [Placement::Under { at: rest }, Placement::Over { at: rest }] {
-            let closed = refused(
-                FoldParent::Spatial(&parent),
-                &op.clone().with_placement(placement),
-                "the closed-form tuck",
-            );
-            assert_eq!(closed.code(), "plane_order", "{case}");
-        }
         let landed = against(&parent, &op, &[rest], None)
             .unwrap_or_else(|e| panic!("{case}: refused as {}: {e}", e.code()))
             .unwrap_or_else(|| panic!("{case}: lands none"));
+        let placement = match direction {
+            Direction::Valley => Placement::Under { at: rest },
+            Direction::Mountain => Placement::Over { at: rest },
+        };
+        let closed = folded(
+            FoldParent::Spatial(&parent),
+            &op.clone().with_placement(placement),
+            "the closed-form tuck",
+        );
+        assert_eq!(parts_of(&closed.state), parts_of(&landed.state), "{case}");
         let Normalised::Spatial(state) = &landed.state else {
             panic!("{case}: landed flat");
         };
