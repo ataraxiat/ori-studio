@@ -63,6 +63,46 @@
 //!   /** The face seen at a model-frame point, and the sheet point there. */
 //!   top_visible_at(state: number, at: Point): { face: number; sheet: Point } | null;
 //! }
+//!
+//! // Make instructions ([`sequence`]). `Plan` and `StopReason` are the
+//! // sequencer's plan JSON (`oristudio_sequence::plan`); a plan step is an
+//! // index into `plan.steps`.
+//! /** What this build plans with: named moves only with `move-search`. */
+//! export function sequenceCapabilities(): {
+//!   planVersion: number; toolVersion: string; engineVersion: number; moveSearch: boolean;
+//! };
+//! type Refused = { status: 'refused'; refusal: { code: string; message: string } };
+//! export class InstructionsSession {
+//!   /** Read the FOLD text, import it on the sheet it adopts, list its
+//!    *  orders. `cpJson` is the same pattern as Edit holds it (the kernel's
+//!    *  FOLD writer's text), which the Layer order dialog folds. Throws a
+//!    *  `Refused` for a pattern the sequencer or the engine refuses, and
+//!    *  `{ code, message }` for a wrong call. */
+//!   static open(foldText: string, cpJson: string,
+//!     limits: { maxStates: number; timeBudgetMs: number }): InstructionsSession;
+//!   free(): void;
+//!   forms(): { count: { orders: number; exact: boolean }; listed: number; more: boolean };
+//!   /** The listed form `listed` (from 0), front and back, as SVG text. */
+//!   formPictures(listed: number): { front: string; back: string };
+//!   /** Import CP's Layer order dialog opening, on the first listed order. */
+//!   layerOpening(): ({ status: 'ok' } & ImportLayerOpening) | Refused;
+//!   /** Pick the dialog's Apply, `[upper, lower, …]` over the faces of the
+//!    *  opening whose digest is `digest`, or a listed order; either starts
+//!    *  the search. */
+//!   pickFromDialog(digest: string, relations: Uint32Array):
+//!     { status: 'ok'; choice: number[] } | Refused;
+//!   pickListed(listed: number): { status: 'ok'; choice: number[] } | Refused;
+//!   /** Search for up to `budgetMs` more; `done` once it is over. */
+//!   search(budgetMs: number): { states: number; elapsedMs: number; done: StopReason | null };
+//!   stop(): void;
+//!   /** The plan from what the search found (a search still running is
+//!    *  stopped), and its Fold sequence, every step replayed to the state
+//!    *  the plan says, or the first step that is not. */
+//!   complete(): { plan: Plan } & (
+//!     | { foldDraft: { paper: FoldPaper;
+//!         steps: { planStep: number; op: FoldOp; choices?: FoldChoices }[] } }
+//!     | { foldDraftRefused: { step: number; reason: string } });
+//! }
 //! ```
 //!
 //! With `oristudio-fold`'s `kernel` feature (plan D1): Import CP, Start from
@@ -98,6 +138,7 @@ pub mod keys;
 pub mod order_selection;
 pub mod partial;
 pub mod resolve;
+pub mod sequence;
 pub mod spatial;
 pub mod steer;
 pub mod wire;

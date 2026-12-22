@@ -4,7 +4,8 @@
 //! component, and lists them. A form is one pick: a choice vector, one index
 //! into each component's orders, and the state it gives. The index of a form
 //! in its [`FormSet`] is the position of its choice in the engine's
-//! enumeration order, which is what the report calls "order N".
+//! enumeration order, which is what the report calls "order N". A form named
+//! by its choice past the listed ones ([`FormSet::form_of_choice`]) has none.
 
 use oristudio_fold::anchor::SheetSegment;
 use oristudio_fold::{
@@ -67,8 +68,9 @@ pub struct OrderCount {
 /// The finished state under one layer order.
 #[derive(Debug, Clone)]
 pub struct FinishedForm {
-    /// Position in the set's enumeration order.
-    pub index: usize,
+    /// Position in the set's enumeration order, when it is known: none for
+    /// an order named by its choice past the listed ones.
+    pub index: Option<usize>,
     /// One index per component of the completion: the order's identity.
     pub choice: Vec<usize>,
     pub state: State,
@@ -106,15 +108,27 @@ impl FormSet {
         let completions = imported
             .complete(limits)
             .map_err(|refusal| Refusal::engine(RefusalStage::Completion, &refusal))?;
+        Ok(FormSet::over(pattern, imported, completions, cap))
+    }
+
+    /// The forms of `pattern` as `imported` and `completions` read it,
+    /// listing its first `cap` orders: for a caller that imported it already,
+    /// so its other uses of the import and this set agree on every face.
+    pub fn over(
+        pattern: &FoldPattern,
+        imported: ImportedPattern,
+        completions: Completions,
+        cap: usize,
+    ) -> FormSet {
         let (choices, more) = completions.picks(cap.max(1));
-        Ok(FormSet {
+        FormSet {
             pattern: imported,
             completions,
             choices,
             more,
             input_hash: pattern.hash.clone(),
             flat_lines: pattern.flat_lines.clone(),
-        })
+        }
     }
 
     pub fn count(&self) -> OrderCount {
@@ -161,10 +175,26 @@ impl FormSet {
             .pattern
             .state(order)
             .map_err(|refusal| Refusal::engine(RefusalStage::State, &refusal))?;
-        Ok(self.finished(index, choice.clone(), state))
+        Ok(self.finished(Some(index), choice.clone(), state))
     }
 
-    fn finished(&self, index: usize, choice: Vec<usize>, state: State) -> FinishedForm {
+    /// The form under the order `choice` picks, one index into each
+    /// component's orders, listed or not.
+    pub fn form_of_choice(&self, choice: &[usize]) -> Result<FinishedForm, Refusal> {
+        let order = self.completions.order(choice).ok_or_else(|| Refusal {
+            stage: RefusalStage::State,
+            code: "import_internal".to_string(),
+            message: format!("the choice {choice:?} names no order of the pattern"),
+        })?;
+        let state = self
+            .pattern
+            .state(order)
+            .map_err(|refusal| Refusal::engine(RefusalStage::State, &refusal))?;
+        let index = self.choices.iter().position(|listed| listed == choice);
+        Ok(self.finished(index, choice.to_vec(), state))
+    }
+
+    fn finished(&self, index: Option<usize>, choice: Vec<usize>, state: State) -> FinishedForm {
         FinishedForm {
             index,
             choice,
@@ -183,7 +213,7 @@ impl FormSet {
             let state = self.pattern.state(self.completions.order(&choice)?).ok()?;
             same_form(&state, target, Mode::Search)
                 .is_ok()
-                .then(|| self.finished(index, choice, state))
+                .then(|| self.finished(Some(index), choice, state))
         })
     }
 }

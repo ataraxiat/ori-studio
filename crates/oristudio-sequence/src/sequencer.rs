@@ -33,7 +33,7 @@ use crate::plan::{
     TOOL_VERSION,
 };
 use crate::plan_op::OpRefusal;
-use crate::search::{Node, Searched, search};
+use crate::search::{Node, SearchResult, Searched, search};
 
 /// Spec 6.2: the default is 60 seconds and 20,000 states per layer order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -95,6 +95,17 @@ pub fn sequence(form: &FinishedForm, limits: &Limits, clock: &dyn Clock) -> Sequ
     let started = clock.now_ms();
     let bases = known_bases().as_ref().ok();
     let searched = search(&form.state, bases, limits, clock);
+    complete(form, searched, started, clock)
+}
+
+/// The part of [`sequence`] after the search, which `started_ms` began:
+/// choose where the plan starts, assemble and prove it.
+pub fn complete(
+    form: &FinishedForm,
+    searched: SearchResult,
+    started_ms: f64,
+    clock: &dyn Clock,
+) -> Sequenced {
     let finished = folded_creases(&form.state);
 
     let mut ranked: Vec<(usize, usize, usize)> = searched
@@ -146,7 +157,7 @@ pub fn sequence(form: &FinishedForm, limits: &Limits, clock: &dyn Clock) -> Sequ
         };
         let assembled = assemble(&form.state, &form.flat_lines, &start, &path);
         let complete = matches!(start, Start::Flat | Start::Base { .. });
-        let mut plan = empty(form, searched.states, elapsed(clock, started));
+        let mut plan = empty(form, searched.states, elapsed(clock, started_ms));
         plan.stop = (!complete).then(|| Stop {
             at: StateRef::of(&node.state),
             rule: stop_rule(node),
@@ -199,7 +210,7 @@ pub fn sequence(form: &FinishedForm, limits: &Limits, clock: &dyn Clock) -> Sequ
             plan,
         };
     }
-    let mut plan = empty(form, searched.states, elapsed(clock, started));
+    let mut plan = empty(form, searched.states, elapsed(clock, started_ms));
     plan.failure = Some(format!(
         "no state the search reached has a guided collapse: {}",
         collapse_refused.unwrap_or_else(|| "none tried".to_string())
@@ -247,7 +258,7 @@ fn elapsed(clock: &dyn Clock, since: f64) -> u64 {
 }
 
 /// The known bases, replayed once per process.
-fn known_bases() -> &'static Result<KnownBases, BaseError> {
+pub fn known_bases() -> &'static Result<KnownBases, BaseError> {
     static BASES: OnceLock<Result<KnownBases, BaseError>> = OnceLock::new();
     BASES.get_or_init(KnownBases::load)
 }

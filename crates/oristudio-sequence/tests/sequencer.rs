@@ -1,6 +1,8 @@
 //! The sequencer end to end (spec 6.2 to 6.7, and the never-lie tests of
 //! spec 9): what `plan` returns for a finished form, and what a plan
 //! document must fail when it is corrupted.
+// Most of these tests need the move search; its helpers go unused without it.
+#![cfg_attr(not(feature = "move-search"), allow(unused))]
 
 use std::time::Duration;
 
@@ -41,6 +43,7 @@ fn move_count(plan: &Plan) -> usize {
         .count()
 }
 
+#[cfg(feature = "move-search")]
 #[test]
 fn every_kabuto_order_is_planned_move_by_move_and_its_plan_replays() {
     let set = forms(&support::kabuto_fixture());
@@ -71,6 +74,7 @@ fn every_kabuto_order_is_planned_move_by_move_and_its_plan_replays() {
 type Corruption = Box<dyn Fn(&mut Value)>;
 
 /// Spec 9: a corrupted step must fail the proof.
+#[cfg(feature = "move-search")]
 #[test]
 fn a_corrupted_step_fails_the_final_proof() {
     let form = kabuto(0);
@@ -144,6 +148,7 @@ fn a_corrupted_step_fails_the_final_proof() {
 }
 
 /// Spec 9 and R5: a collapse never counts as a named move.
+#[cfg(feature = "move-search")]
 #[test]
 fn a_collapse_never_counts_as_a_named_move() {
     let form = kabuto(0);
@@ -180,6 +185,7 @@ fn a_collapse_never_counts_as_a_named_move() {
 }
 
 /// Spec 9: a judgement fold keeps its label through the plan's JSON.
+#[cfg(feature = "move-search")]
 #[test]
 fn a_judgement_fold_keeps_its_label_in_the_plan_json() {
     let (s, c) = 17f64.to_radians().sin_cos();
@@ -287,6 +293,7 @@ fn the_same_input_and_limits_give_the_same_plan() {
 
 /// Spec 6.2: the same move on mirror-image flaps is one search step and one
 /// instruction with a repeat, each copy proven and replayed on its own.
+#[cfg(feature = "move-search")]
 #[test]
 fn mirror_image_flaps_fold_as_a_move_and_its_repeat() {
     let text =

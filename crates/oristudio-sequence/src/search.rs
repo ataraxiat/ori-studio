@@ -87,38 +87,106 @@ pub struct SearchResult {
 type Priority = (usize, usize, u8, usize, usize);
 
 /// Search backwards from `finished` until a flat sheet, the limits, or no
-/// state is left.
+/// state is left: [`Search`] in one slice with no deadline.
 pub fn search(
     finished: &State,
     bases: Option<&KnownBases>,
     limits: &Limits,
     clock: &dyn Clock,
 ) -> SearchResult {
-    let started = clock.now_ms();
-    let mut run = Run {
-        nodes: Vec::new(),
-        visited: BTreeMap::new(),
-        frontier: BinaryHeap::new(),
-        bases,
-        symmetries: symmetries_of(finished),
-        states: 0,
-    };
-    let root = run.reach(finished.clone(), None, (0, 0, 0, 0));
-    if run.nodes[root].is_flat() {
-        return run.finish(StopReason::Complete);
+    let mut search = Search::start(finished, bases, clock);
+    search.advance(limits, clock, f64::INFINITY);
+    search.finish()
+}
+
+/// The backwards search, run in slices: each [`Search::advance`] searches
+/// until a deadline, and the states it expands, in their order, do not
+/// depend on where the slices fall.
+pub struct Search<'a> {
+    run: Run<'a>,
+    started_ms: f64,
+    /// Why the search is over, once it is.
+    over: Option<StopReason>,
+}
+
+impl<'a> Search<'a> {
+    /// Reach the finished form; a flat one is already the end.
+    pub fn start(finished: &State, bases: Option<&'a KnownBases>, clock: &dyn Clock) -> Search<'a> {
+        let started_ms = clock.now_ms();
+        let mut run = Run {
+            nodes: Vec::new(),
+            visited: BTreeMap::new(),
+            frontier: BinaryHeap::new(),
+            bases,
+            symmetries: symmetries_of(finished),
+            states: 0,
+        };
+        let root = run.reach(finished.clone(), None, (0, 0, 0, 0));
+        let over = run.nodes[root].is_flat().then_some(StopReason::Complete);
+        Search {
+            run,
+            started_ms,
+            over,
+        }
     }
-    while let Some(Reverse((_, id))) = run.frontier.pop() {
-        if run.states >= limits.max_states {
-            return run.finish(StopReason::StateLimit);
+
+    /// Search until `until_ms` on `clock`, a limit, or the end. `Some` once
+    /// the search is over, with why.
+    pub fn advance(
+        &mut self,
+        limits: &Limits,
+        clock: &dyn Clock,
+        until_ms: f64,
+    ) -> Option<StopReason> {
+        if self.over.is_none() {
+            self.over = self.run_until(limits, clock, until_ms);
         }
-        if clock.now_ms() - started >= limits.time_budget.as_secs_f64() * 1000.0 {
-            return run.finish(StopReason::TimeLimit);
-        }
-        if run.expand(id, limits) {
-            return run.finish(StopReason::Complete);
-        }
+        self.over
     }
-    run.finish(StopReason::Exhausted)
+
+    /// The owner stopped the search: it is over, unless it already was.
+    pub fn stop(&mut self) {
+        self.over.get_or_insert(StopReason::Stopped);
+    }
+
+    /// Calls to the families so far ([`SearchResult::states`]).
+    pub fn states(&self) -> u64 {
+        self.run.states
+    }
+
+    /// What the search found. One finished while it was still running was
+    /// stopped by its owner.
+    pub fn finish(self) -> SearchResult {
+        self.run.finish(self.over.unwrap_or(StopReason::Stopped))
+    }
+
+    /// The best state is taken off the frontier only to be expanded, so a
+    /// slice that ends leaves it for the next.
+    fn run_until(
+        &mut self,
+        limits: &Limits,
+        clock: &dyn Clock,
+        until_ms: f64,
+    ) -> Option<StopReason> {
+        let budget_ms = limits.time_budget.as_secs_f64() * 1000.0;
+        while let Some(&Reverse((_, id))) = self.run.frontier.peek() {
+            if self.run.states >= limits.max_states {
+                return Some(StopReason::StateLimit);
+            }
+            let now = clock.now_ms();
+            if now - self.started_ms >= budget_ms {
+                return Some(StopReason::TimeLimit);
+            }
+            if now >= until_ms {
+                return None;
+            }
+            self.run.frontier.pop();
+            if self.run.expand(id, limits) {
+                return Some(StopReason::Complete);
+            }
+        }
+        Some(StopReason::Exhausted)
+    }
 }
 
 struct Run<'a> {

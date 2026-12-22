@@ -3615,6 +3615,7 @@ dependencies = [
  "oristudio-fold",
  "oristudio-geometry",
  "oristudio-layer-order",
+ "oristudio-sequence",
  "serde",
  "serde-wasm-bindgen",
  "serde_json",

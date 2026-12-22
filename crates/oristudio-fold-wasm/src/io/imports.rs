@@ -450,6 +450,49 @@ impl Imports {
         }))
     }
 
+    /// Make instructions (`implementation-plans/make-instructions.md`,
+    /// section 3): `input`, the sequencer's own reading of a FOLD crease
+    /// pattern (`oristudio_sequence::fold_input::read_fold`), imported on the
+    /// flat sheet it adopts and completed within `limits`, held as a file's
+    /// import is. `cp_json` is the same pattern as Edit holds it, which the
+    /// Layer order dialog folds ([`Imports::layer_opening`]); the faces are
+    /// matched through this import's placement of `input`, so the dialog
+    /// opens only where Edit's reading lies on the sheet as this one does,
+    /// and refuses `faces_differ` otherwise (kabuto lies a quarter turn
+    /// apart). Its picks are
+    /// never landed: the sequencer takes the order ([`Imports::completed`],
+    /// [`Imports::decide_layer_order`]). One that folds in 3D is refused
+    /// (`import_folds_in_3d`).
+    pub fn open_read_fold(
+        &mut self,
+        input: &CreasePatternInput,
+        cp_json: String,
+        limits: &Limits,
+    ) -> Result<Outcome<Opened>, IoCallError> {
+        let opened =
+            import(input, Parent::Empty(StartSide::Front, None)).and_then(|(pattern, placed)| {
+                let completions = pattern.complete(&limits.completion())?;
+                Ok((pattern, placed, completions))
+            });
+        Ok(match opened {
+            Ok((pattern, placed, completions)) => {
+                let source = Source::File {
+                    cp_json,
+                    origin: CpOrigin::ProjectCp,
+                };
+                Outcome::Ok(self.hold_opened(placed, source, pattern, completions, limits))
+            }
+            Err(refusal) => Outcome::Refused(refusal.into()),
+        })
+    }
+
+    /// A held import's pattern and its completed orders, as its picks read
+    /// them.
+    pub fn completed(&self, import: u32) -> Result<(&ImportedPattern, &Completions), IoCallError> {
+        let held = self.flat(import)?;
+        Ok((&held.pattern, &held.completions))
+    }
+
     /// Collapse (`implementation-plans/fold-collapse-existing-creases.md`,
     /// `implementation-plans/fold-collapse-new-creases.md`): the held state's
     /// own crease pattern with `named`'s creases changed and its new lines
@@ -909,51 +952,39 @@ impl Imports {
         moved: Option<HeldMove>,
     ) -> Result<Outcome<Landed>, IoCallError> {
         let held = self.flat(import)?;
-        let link = held.layer.as_ref().ok_or_else(|| {
-            IoCallError::invalid(format!(
-                "import {import} is not open in the Layer order dialog: open it first"
-            ))
-        })?;
-        if link.digest != digest {
-            return Err(IoCallError::invalid(format!(
-                "the relations are over faces {digest}, not the {} this import opened on",
-                link.digest
-            )));
-        }
-        if !relations.len().is_multiple_of(2) {
-            return Err(IoCallError::invalid(
-                "relations must be [upper, lower] pairs",
-            ));
-        }
-        let pairs: Vec<[usize; 2]> = relations
-            .chunks_exact(2)
-            .map(|pair| [pair[0] as usize, pair[1] as usize])
-            .collect();
-        let mapped = link.faces.to_imported(&pairs).ok_or_else(|| {
-            IoCallError::invalid("a relation names a face the dialog's fold does not have")
-        })?;
-        let (pattern, view) = match moved {
-            None => (Cow::Borrowed(&held.pattern), held.view),
-            Some(moved) => match rehold(held, link, moved)? {
-                Ok(Reheld { pattern, view }) => (Cow::Owned(pattern), view),
-                Err(refusal) => return Ok(Outcome::Refused(refusal.into())),
-            },
+        let decided = match decided_layer_order(held, import, digest, relations, moved)? {
+            Ok(decided) => decided,
+            Err(refusal) => return Ok(Outcome::Refused(refusal.into())),
         };
-        // The relations are read from the face the opening's fold starts
-        // from, whichever face the pattern holds: its seeds say so.
-        let jump = pattern
-            .oriedita_face_seeds(link.faces.start(), &mapped)
-            // Within what the import was opened with (or its last search), as its own picks are.
-            .and_then(|seeds| pattern.decided_by(&seeds, &held.limits.completion()))
-            .map_err(IoRefusal::from)
-            .and_then(|state| jump::order_json(&state));
-        match jump {
+        match jump::order_json(&decided.state) {
             Ok(order_json) => {
-                let (op, stored) = held.source.op(&pattern, order_json, view, held.placed.up());
+                let (op, stored) =
+                    held.source
+                        .op(&decided.pattern, order_json, decided.view, held.placed.up());
                 land_held_op(bridge, held.placed.clone(), op, stored)
             }
             Err(refusal) => Ok(Outcome::Refused(refusal.into())),
         }
+    }
+
+    /// The state the Layer order dialog's Apply chose, as
+    /// [`Imports::pick_layer_order`] decides it, landing nothing: for a
+    /// caller that takes the order itself (Make instructions). The same
+    /// refusals, and the same mistakes.
+    pub fn decide_layer_order(
+        &self,
+        import: u32,
+        digest: &str,
+        relations: &[u32],
+        moved: Option<HeldMove>,
+    ) -> Result<Outcome<State>, IoCallError> {
+        let held = self.flat(import)?;
+        Ok(
+            match decided_layer_order(held, import, digest, relations, moved)? {
+                Ok(decided) => Outcome::Ok(decided.state),
+                Err(refusal) => Outcome::Refused(refusal.into()),
+            },
+        )
     }
 
     /// Open a checking session on a held import (the Layer order dialog):
@@ -1427,6 +1458,70 @@ fn rehold(
         moved.side.map(ViewSide::from),
     );
     Ok(Ok(Reheld { pattern, view }))
+}
+
+/// The order a held import's Layer order dialog chose, decided on the
+/// pattern its step lands, and how that step's view is turned
+/// ([`Imports::pick_layer_order`]).
+struct DecidedOrder<'a> {
+    pattern: Cow<'a, ImportedPattern>,
+    view: Viewed,
+    state: State,
+}
+
+/// `relations` over the faces of the opening whose digest is `digest`, as
+/// the seeds of `held`'s pattern, or of the pattern made again holding the
+/// face `moved` names, decided within the limits the import was opened
+/// with ([`Imports::pick_layer_order`]).
+fn decided_layer_order<'a>(
+    held: &'a Held,
+    import: u32,
+    digest: &str,
+    relations: &[u32],
+    moved: Option<HeldMove>,
+) -> Result<Result<DecidedOrder<'a>, IoRefusal>, IoCallError> {
+    let link = held.layer.as_ref().ok_or_else(|| {
+        IoCallError::invalid(format!(
+            "import {import} is not open in the Layer order dialog: open it first"
+        ))
+    })?;
+    if link.digest != digest {
+        return Err(IoCallError::invalid(format!(
+            "the relations are over faces {digest}, not the {} this import opened on",
+            link.digest
+        )));
+    }
+    if !relations.len().is_multiple_of(2) {
+        return Err(IoCallError::invalid(
+            "relations must be [upper, lower] pairs",
+        ));
+    }
+    let pairs: Vec<[usize; 2]> = relations
+        .chunks_exact(2)
+        .map(|pair| [pair[0] as usize, pair[1] as usize])
+        .collect();
+    let mapped = link.faces.to_imported(&pairs).ok_or_else(|| {
+        IoCallError::invalid("a relation names a face the dialog's fold does not have")
+    })?;
+    let (pattern, view) = match moved {
+        None => (Cow::Borrowed(&held.pattern), held.view),
+        Some(moved) => match rehold(held, link, moved)? {
+            Ok(Reheld { pattern, view }) => (Cow::Owned(pattern), view),
+            Err(refusal) => return Ok(Err(refusal)),
+        },
+    };
+    // The relations are read from the face the opening's fold starts
+    // from, whichever face the pattern holds: its seeds say so.
+    let state = pattern
+        .oriedita_face_seeds(link.faces.start(), &mapped)
+        // Within what the import was opened with (or its last search), as its own picks are.
+        .and_then(|seeds| pattern.decided_by(&seeds, &held.limits.completion()))
+        .map_err(IoRefusal::from);
+    Ok(state.map(|state| DecidedOrder {
+        pattern,
+        view,
+        state,
+    }))
 }
 
 /// A turn as a step stores it (`CpJump::turn_deg`): the shorter way round,

@@ -37,7 +37,11 @@ pub enum Family {
 }
 
 impl Family {
+    #[cfg(feature = "move-search")]
     pub const ALL: &'static [Family] = &[Family::Plain, Family::Reverse];
+    /// None: the build plans by a known base or a guided collapse (spec 8.4).
+    #[cfg(not(feature = "move-search"))]
+    pub const ALL: &'static [Family] = &[];
 
     pub fn name(self) -> &'static str {
         match self {
