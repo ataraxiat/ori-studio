@@ -1,0 +1,1947 @@
+{
+  "format": "oristudio.project",
+  "schemaVersion": 8,
+  "minimumReaderSchemaVersion": 11,
+  "createdBy": {
+    "app": "Ori Studio",
+    "version": "0.10.0",
+    "savedAt": "2026-12-23T00:00:00.000Z"
+  },
+  "modifiedBy": {
+    "app": "Ori Studio",
+    "version": "0.10.0",
+    "savedAt": "2026-12-23T00:00:00.000Z"
+  },
+  "artifacts": {},
+  "extensions": {},
+  "workspace": {
+    "id": "workspace",
+    "title": "Frog base to the flat lily",
+    "activeDocumentId": "crease-pattern",
+    "designs": [],
+    "creasePattern": null,
+    "unknownDesigns": [],
+    "foldSequences": [
+      {
+        "formatVersion": 2,
+        "id": "fold-frog-lily",
+        "title": "Frog base to the flat lily",
+        "paper": {
+          "shape": {
+            "kind": "square"
+          },
+          "startSide": "front"
+        },
+        "style": {
+          "preset": "diagram",
+          "style": {
+            "version": 1,
+            "paper": {
+              "front": "#ffffff",
+              "back": "#b3b3b3"
+            },
+            "edges": {
+              "width": 0.5,
+              "color": "#231f20",
+              "dash": null,
+              "cap": "butt"
+            },
+            "mountainFolds": {
+              "width": 0.25,
+              "color": "#231f20",
+              "dash": null,
+              "cap": "butt"
+            },
+            "valleyFolds": {
+              "width": 0.25,
+              "color": "#231f20",
+              "dash": null,
+              "cap": "butt"
+            },
+            "mountainDiagramCreases": {
+              "width": 0.75,
+              "color": "#231f20",
+              "dash": [
+                8,
+                2,
+                1,
+                2
+              ],
+              "cap": "butt"
+            },
+            "valleyDiagramCreases": {
+              "width": 0.75,
+              "color": "#231f20",
+              "dash": [
+                4,
+                2
+              ],
+              "cap": "butt"
+            },
+            "foldsAsEdges": false,
+            "auxCreases": {
+              "visible": true,
+              "pen": {
+                "width": 0.25,
+                "color": "#231f20",
+                "dash": null,
+                "cap": "butt"
+              }
+            },
+            "arrows": {
+              "width": 0.75,
+              "color": "#231f20",
+              "dash": null,
+              "cap": "round"
+            },
+            "erode": 0.005,
+            "light": {
+              "enabled": true,
+              "azimuth": 322.19347,
+              "elevation": 42.80915
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": "fstep-frog-lily-1",
+            "parent": null,
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "axiom",
+                "axiom": 2,
+                "inputs": [
+                  {
+                    "kind": "point",
+                    "at": [
+                      1,
+                      1
+                    ]
+                  },
+                  {
+                    "kind": "point",
+                    "at": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              },
+              "seed": {
+                "scope": "all"
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.7071067811865475,
+                  0.7071067811865475
+                ],
+                "d": 0.7071067811865475
+              }
+            },
+            "expect": "fs1:e0afaec7d6c7cfa6",
+            "note": "Valley fold the square in half along its diagonal."
+          },
+          {
+            "id": "fstep-frog-lily-2",
+            "parent": "fstep-frog-lily-1",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "axiom",
+                "axiom": 2,
+                "inputs": [
+                  {
+                    "kind": "point",
+                    "at": [
+                      1,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "point",
+                    "at": [
+                      0,
+                      1
+                    ]
+                  }
+                ]
+              },
+              "seed": {
+                "scope": "all"
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.7071067811865475,
+                  -0.7071067811865475
+                ],
+                "d": 0
+              }
+            },
+            "expect": "fs1:fafa43c84fe12609",
+            "note": "Valley fold the triangle in half: four layers."
+          },
+          {
+            "id": "fstep-frog-lily-3",
+            "parent": "fstep-frog-lily-2",
+            "op": {
+              "kind": "squash",
+              "flap": [
+                0.49999999999999967,
+                0.09999995599087405
+              ],
+              "direction": "valley"
+            },
+            "expect": "fs1:08cce08a1cde7b1d",
+            "note": "Squash the top flap into a square."
+          },
+          {
+            "id": "fstep-frog-lily-4",
+            "parent": "fstep-frog-lily-3",
+            "op": {
+              "kind": "turn",
+              "axis": "vertical"
+            },
+            "expect": "fs1:f3988ac3e7345fae",
+            "note": "Turn over."
+          },
+          {
+            "id": "fstep-frog-lily-5",
+            "parent": "fstep-frog-lily-4",
+            "op": {
+              "kind": "squash",
+              "flap": [
+                0.09629426024596952,
+                0.7078284734910991
+              ],
+              "direction": "valley"
+            },
+            "expect": "fs1:6764a7961af48aad",
+            "note": "Squash the other flap: the preliminary base, the open corners together at one end."
+          },
+          {
+            "id": "fstep-frog-lily-6",
+            "parent": "fstep-frog-lily-5",
+            "op": {
+              "kind": "squash",
+              "flap": [
+                0.35,
+                0.8
+              ],
+              "direction": "valley"
+            },
+            "expect": "fs1:0022d825c933a60a",
+            "note": "Squash one flap of the preliminary base: lift it upright, open it, and press it flat with its folded edge on the centre line."
+          },
+          {
+            "id": "fstep-frog-lily-7",
+            "parent": "fstep-frog-lily-6",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.431,
+                    0.833
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:b69128c04547a0c7",
+            "note": "Book fold: turn the left half of the squashed flap over to the right, along the centre line. The next flap shows."
+          },
+          {
+            "id": "fstep-frog-lily-8",
+            "parent": "fstep-frog-lily-7",
+            "op": {
+              "kind": "squash",
+              "flap": [
+                0.1667,
+                0.6
+              ],
+              "direction": "valley"
+            },
+            "expect": "fs1:2db91d94969376f3",
+            "note": "Squash that flap the same way."
+          },
+          {
+            "id": "fstep-frog-lily-9",
+            "parent": "fstep-frog-lily-8",
+            "op": {
+              "kind": "turn",
+              "axis": "vertical"
+            },
+            "expect": "fs1:9660a51711bdddca",
+            "note": "Turn over."
+          },
+          {
+            "id": "fstep-frog-lily-10",
+            "parent": "fstep-frog-lily-9",
+            "op": {
+              "kind": "squash",
+              "flap": [
+                0.8333,
+                0.4
+              ],
+              "direction": "valley"
+            },
+            "expect": "fs1:d2aa8d24002d789d",
+            "note": "Squash the flap on top the same way."
+          },
+          {
+            "id": "fstep-frog-lily-11",
+            "parent": "fstep-frog-lily-10",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.8333,
+                    0.431
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:6375889d39cc70e8",
+            "note": "Book fold: turn the right half of the squashed flap over to the left."
+          },
+          {
+            "id": "fstep-frog-lily-12",
+            "parent": "fstep-frog-lily-11",
+            "op": {
+              "kind": "squash",
+              "flap": [
+                0.569,
+                0.1667
+              ],
+              "direction": "valley"
+            },
+            "expect": "fs1:72498c37d0fd5f66",
+            "note": "Squash the last flap. All four flaps are squashed."
+          },
+          {
+            "id": "fstep-frog-lily-13",
+            "parent": "fstep-frog-lily-12",
+            "op": {
+              "kind": "precrease",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      0.2928932188134524,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              },
+              "direction": "valley",
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.25,
+                    0.02
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.3826834323650898,
+                  -0.9238795325112867
+                ],
+                "d": 0.0
+              }
+            },
+            "expect": "fs1:4e4ebebe708d672b",
+            "note": "Precrease: fold one lower edge of the front flap to the centre line, through that flap only, and unfold."
+          },
+          {
+            "id": "fstep-frog-lily-14",
+            "parent": "fstep-frog-lily-13",
+            "op": {
+              "kind": "precrease",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      1,
+                      0
+                    ],
+                    "b": [
+                      0.7071067811865476,
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              },
+              "direction": "valley",
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.75,
+                    0.02
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.9238795325112867,
+                  -0.3826834323650898
+                ],
+                "d": 0.0
+              }
+            },
+            "expect": "fs1:d7ab9ccb165181e4",
+            "note": "Precrease the other lower edge of the front flap the same way."
+          },
+          {
+            "id": "fstep-frog-lily-15",
+            "parent": "fstep-frog-lily-14",
+            "op": {
+              "kind": "petal",
+              "ends": [
+                [
+                  0.35355339059327373,
+                  0.14644660940672624
+                ],
+                [
+                  0.6464466094067263,
+                  0.14644660940672624
+                ]
+              ],
+              "petal": [
+                0.47,
+                0.07
+              ],
+              "direction": "valley"
+            },
+            "expect": "fs1:c61e4836285fd09b",
+            "note": "Petal fold the front flap: lift its lower edge up along the line between the precreases' upper ends, its sides folding in along the precreases."
+          },
+          {
+            "id": "fstep-frog-lily-16",
+            "parent": "fstep-frog-lily-15",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.7298,
+                    0.0631
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:cb07656fc1959cd0",
+            "note": "Book fold: turn one layer over from left to right."
+          },
+          {
+            "id": "fstep-frog-lily-17",
+            "parent": "fstep-frog-lily-16",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.7845,
+                    0.3131
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:b4084d1d75b8096e",
+            "note": "Book fold: turn one more layer over from left to right. A squashed flap lies centred on top."
+          },
+          {
+            "id": "fstep-frog-lily-18",
+            "parent": "fstep-frog-lily-17",
+            "op": {
+              "kind": "precrease",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      1,
+                      0
+                    ],
+                    "b": [
+                      1,
+                      0.2928932188134524
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              },
+              "direction": "valley",
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.98,
+                    0.25
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.3826834323650898,
+                  -0.9238795325112867
+                ],
+                "d": 0.0
+              }
+            },
+            "expect": "fs1:a02e6b00a8f6aeff",
+            "note": "Precrease one lower edge of the front flap to the centre line, as before."
+          },
+          {
+            "id": "fstep-frog-lily-19",
+            "parent": "fstep-frog-lily-18",
+            "op": {
+              "kind": "precrease",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      1,
+                      1
+                    ],
+                    "b": [
+                      1,
+                      0.7071067811865476
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      1,
+                      1
+                    ]
+                  }
+                ]
+              },
+              "direction": "valley",
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.98,
+                    0.75
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.9238795325112867,
+                  -0.3826834323650898
+                ],
+                "d": 0.0
+              }
+            },
+            "expect": "fs1:77dc5b6f25eac4c6",
+            "note": "Precrease the other lower edge the same way."
+          },
+          {
+            "id": "fstep-frog-lily-20",
+            "parent": "fstep-frog-lily-19",
+            "op": {
+              "kind": "petal",
+              "ends": [
+                [
+                  0.8535533905932737,
+                  0.35355339059327373
+                ],
+                [
+                  0.8535533905932737,
+                  0.6464466094067263
+                ]
+              ],
+              "petal": [
+                0.93,
+                0.47
+              ],
+              "direction": "valley"
+            },
+            "expect": "fs1:076a353b5a1fc940",
+            "note": "Petal fold the front flap."
+          },
+          {
+            "id": "fstep-frog-lily-21",
+            "parent": "fstep-frog-lily-20",
+            "op": {
+              "kind": "turn",
+              "axis": "vertical"
+            },
+            "expect": "fs1:16d298e8766a19fd",
+            "note": "Turn over."
+          },
+          {
+            "id": "fstep-frog-lily-22",
+            "parent": "fstep-frog-lily-21",
+            "op": {
+              "kind": "precrease",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0,
+                      1
+                    ],
+                    "b": [
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0,
+                      1
+                    ]
+                  }
+                ]
+              },
+              "direction": "valley",
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.02,
+                    0.75
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.9238795325112867,
+                  -0.3826834323650898
+                ],
+                "d": 0.0
+              }
+            },
+            "expect": "fs1:558f201fe8281cbc",
+            "note": "Precrease one lower edge of the front flap to the centre line."
+          },
+          {
+            "id": "fstep-frog-lily-23",
+            "parent": "fstep-frog-lily-22",
+            "op": {
+              "kind": "precrease",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0,
+                      0
+                    ],
+                    "b": [
+                      0,
+                      0.2928932188134524
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              },
+              "direction": "valley",
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.02,
+                    0.25
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.3826834323650898,
+                  -0.9238795325112867
+                ],
+                "d": 0.0
+              }
+            },
+            "expect": "fs1:8ee546b83136fd7b",
+            "note": "Precrease the other lower edge the same way."
+          },
+          {
+            "id": "fstep-frog-lily-24",
+            "parent": "fstep-frog-lily-23",
+            "op": {
+              "kind": "petal",
+              "ends": [
+                [
+                  0.14644660940672624,
+                  0.6464466094067263
+                ],
+                [
+                  0.14644660940672624,
+                  0.35355339059327373
+                ]
+              ],
+              "petal": [
+                0.07,
+                0.53
+              ],
+              "direction": "valley"
+            },
+            "expect": "fs1:5ace4081e070be70",
+            "note": "Petal fold the front flap."
+          },
+          {
+            "id": "fstep-frog-lily-25",
+            "parent": "fstep-frog-lily-24",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.0631,
+                    0.7298
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:1edfddac2258bcf3",
+            "note": "Book fold: turn one layer over from left to right."
+          },
+          {
+            "id": "fstep-frog-lily-26",
+            "parent": "fstep-frog-lily-25",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.2,
+                    0.85
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:5d1303f8f62fb97f",
+            "note": "Book fold: turn one more layer over from left to right. The last squashed flap lies centred on top."
+          },
+          {
+            "id": "fstep-frog-lily-27",
+            "parent": "fstep-frog-lily-26",
+            "op": {
+              "kind": "precrease",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      1,
+                      1
+                    ],
+                    "b": [
+                      0.7071067811865476,
+                      1
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      1,
+                      1
+                    ]
+                  }
+                ]
+              },
+              "direction": "valley",
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.75,
+                    0.98
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.9238795325112867,
+                  -0.3826834323650898
+                ],
+                "d": 0.0
+              }
+            },
+            "expect": "fs1:1151ac979678b63e",
+            "note": "Precrease one lower edge of the front flap to the centre line."
+          },
+          {
+            "id": "fstep-frog-lily-28",
+            "parent": "fstep-frog-lily-27",
+            "op": {
+              "kind": "precrease",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0,
+                      1
+                    ],
+                    "b": [
+                      0.2928932188134524,
+                      1
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0,
+                      1
+                    ]
+                  }
+                ]
+              },
+              "direction": "valley",
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.25,
+                    0.98
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.3826834323650898,
+                  -0.9238795325112867
+                ],
+                "d": 0.0
+              }
+            },
+            "expect": "fs1:0c23352a870299bf",
+            "note": "Precrease the other lower edge the same way."
+          },
+          {
+            "id": "fstep-frog-lily-29",
+            "parent": "fstep-frog-lily-28",
+            "op": {
+              "kind": "petal",
+              "ends": [
+                [
+                  0.6464466094067263,
+                  0.8535533905932737
+                ],
+                [
+                  0.35355339059327373,
+                  0.8535533905932737
+                ]
+              ],
+              "petal": [
+                0.53,
+                0.93
+              ],
+              "direction": "valley"
+            },
+            "expect": "fs1:7e2291e2f247203d",
+            "note": "Petal fold the front flap. This is the frog base: the closed point at one end, the four corners together at the other."
+          },
+          {
+            "id": "fstep-frog-lily-30",
+            "parent": "fstep-frog-lily-29",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.2155,
+                    0.9512
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:b3a5231dae80b4a0",
+            "note": "Lily. Hold the closed point at the bottom. Book fold one layer over so that a plain face shows, with no petal fold on it."
+          },
+          {
+            "id": "fstep-frog-lily-31",
+            "parent": "fstep-frog-lily-30",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0.35355339059327373,
+                      0.8535533905932737
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0,
+                      1
+                    ]
+                  }
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.3592,
+                    0.7649
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.5555702330196327,
+                  -0.8314696123025248
+                ],
+                "d": -0.13794968964144622
+              }
+            },
+            "expect": "fs1:420e22c796d2c5e2",
+            "note": "Fold one lower edge of the top layer to the centre line."
+          },
+          {
+            "id": "fstep-frog-lily-32",
+            "parent": "fstep-frog-lily-31",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0.14644660940672624,
+                      0.6464466094067263
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0,
+                      1
+                    ]
+                  }
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.2351,
+                    0.6408
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.8314696123025255,
+                  -0.5555702330196318
+                ],
+                "d": 0.13794968964144683
+              }
+            },
+            "expect": "fs1:48233f257c2601de",
+            "note": "Fold the other lower edge of the top layer to the centre line."
+          },
+          {
+            "id": "fstep-frog-lily-33",
+            "parent": "fstep-frog-lily-32",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.2927,
+                    0.8982
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:d59029faa76d72e9",
+            "note": "Book fold: turn one layer over."
+          },
+          {
+            "id": "fstep-frog-lily-34",
+            "parent": "fstep-frog-lily-33",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.8,
+                    0.85
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:1e41a9d10185bc66",
+            "note": "Book fold: turn one more layer over. The next plain face shows."
+          },
+          {
+            "id": "fstep-frog-lily-35",
+            "parent": "fstep-frog-lily-34",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0.6464466094067263,
+                      0.8535533905932737
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      1,
+                      1
+                    ]
+                  }
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.6408,
+                    0.7649
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.831469612302545,
+                  -0.5555702330196025
+                ],
+                "d": 0.13794968964147125
+              }
+            },
+            "expect": "fs1:83c9625db074ecda",
+            "note": "Fold one lower edge of the top layer to the centre line."
+          },
+          {
+            "id": "fstep-frog-lily-36",
+            "parent": "fstep-frog-lily-35",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0.8535533905932737,
+                      0.6464466094067263
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      1,
+                      1
+                    ]
+                  }
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.7649,
+                    0.6408
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.5555702330196032,
+                  -0.8314696123025446
+                ],
+                "d": -0.13794968964147086
+              }
+            },
+            "expect": "fs1:7cd7d16d4e338a7e",
+            "note": "Fold the other lower edge of the top layer to the centre line."
+          },
+          {
+            "id": "fstep-frog-lily-37",
+            "parent": "fstep-frog-lily-36",
+            "op": {
+              "kind": "turn",
+              "axis": "vertical"
+            },
+            "expect": "fs1:b378c0f9729776e6",
+            "note": "Turn over."
+          },
+          {
+            "id": "fstep-frog-lily-38",
+            "parent": "fstep-frog-lily-37",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.85,
+                    0.2
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:18eee4e1a8cae272",
+            "note": "Book fold: turn one layer over. The next plain face shows."
+          },
+          {
+            "id": "fstep-frog-lily-39",
+            "parent": "fstep-frog-lily-38",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0.6464466094067263,
+                      0.14644660940672624
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.6408,
+                    0.2351
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.8314696123025455,
+                  -0.5555702330196021
+                ],
+                "d": 0.1379496896414718
+              }
+            },
+            "expect": "fs1:e527f25306365554",
+            "note": "Fold one lower edge of the top layer to the centre line."
+          },
+          {
+            "id": "fstep-frog-lily-40",
+            "parent": "fstep-frog-lily-39",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0.8535533905932737,
+                      0.35355339059327373
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.7649,
+                    0.3592
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.5555702330196027,
+                  -0.8314696123025449
+                ],
+                "d": -0.13794968964147108
+              }
+            },
+            "expect": "fs1:f5dd4c580fe69657",
+            "note": "Fold the other lower edge of the top layer to the centre line."
+          },
+          {
+            "id": "fstep-frog-lily-41",
+            "parent": "fstep-frog-lily-40",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.6408,
+                    0.2351
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:bada854ca5ed2751",
+            "note": "Book fold: turn one layer over."
+          },
+          {
+            "id": "fstep-frog-lily-42",
+            "parent": "fstep-frog-lily-41",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.2,
+                    0.15
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:1d91ae3613cc0945",
+            "note": "Book fold: turn one more layer over. The last plain face shows."
+          },
+          {
+            "id": "fstep-frog-lily-43",
+            "parent": "fstep-frog-lily-42",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0.35355339059327373,
+                      0.14644660940672624
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.3592,
+                    0.2351
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.5555702330196025,
+                  -0.8314696123025451
+                ],
+                "d": -0.13794968964147086
+              }
+            },
+            "expect": "fs1:4c8f2370a124fe67",
+            "note": "Fold one lower edge of the top layer to the centre line."
+          },
+          {
+            "id": "fstep-frog-lily-44",
+            "parent": "fstep-frog-lily-43",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "axiom",
+                "axiom": 3,
+                "inputs": [
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0.14644660940672624,
+                      0.35355339059327373
+                    ]
+                  },
+                  {
+                    "kind": "edge",
+                    "a": [
+                      0.5,
+                      0.5
+                    ],
+                    "b": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.2351,
+                    0.3592
+                  ]
+                ]
+              }
+            },
+            "choices": {
+              "root": {
+                "n": [
+                  0.8314696123025419,
+                  -0.5555702330196072
+                ],
+                "d": 0.13794968964146787
+              }
+            },
+            "expect": "fs1:b333bd38c113c417",
+            "note": "Fold the other lower edge of the top layer to the centre line. All four faces are narrowed."
+          },
+          {
+            "id": "fstep-frog-lily-45",
+            "parent": "fstep-frog-lily-44",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.2294019499269025,
+                    0.09502139889455691
+                  ],
+                  [
+                    0.0950213988945578,
+                    0.2294019499269036
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.1,
+                    0.07
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:b7d21e029976d7a3",
+            "note": "Fold the top petal down, along the line where the narrowed edges end."
+          },
+          {
+            "id": "fstep-frog-lily-46",
+            "parent": "fstep-frog-lily-45",
+            "op": {
+              "kind": "turn",
+              "axis": "vertical"
+            },
+            "expect": "fs1:bdf7ecf82ff314e9",
+            "note": "Turn over."
+          },
+          {
+            "id": "fstep-frog-lily-47",
+            "parent": "fstep-frog-lily-46",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.7705980500730976,
+                    0.904978601105443
+                  ],
+                  [
+                    0.904978601105443,
+                    0.7705980500730976
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.9,
+                    0.93
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:46d6f38a0e9096f5",
+            "note": "Fold the top petal down the same way."
+          },
+          {
+            "id": "fstep-frog-lily-48",
+            "parent": "fstep-frog-lily-47",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.8,
+                    0.85
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:4f688d2f34894a78",
+            "note": "Book fold: turn one layer over."
+          },
+          {
+            "id": "fstep-frog-lily-49",
+            "parent": "fstep-frog-lily-48",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.2,
+                    0.85
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:cd8f41bf2db460e6",
+            "note": "Book fold: turn one more layer over. A face with its petal still up shows."
+          },
+          {
+            "id": "fstep-frog-lily-50",
+            "parent": "fstep-frog-lily-49",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.2294019499269025,
+                    0.904978601105443
+                  ],
+                  [
+                    0.09502139889455691,
+                    0.7705980500730976
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.1,
+                    0.93
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:c3005f41bc437afc",
+            "note": "Fold the top petal down."
+          },
+          {
+            "id": "fstep-frog-lily-51",
+            "parent": "fstep-frog-lily-50",
+            "op": {
+              "kind": "turn",
+              "axis": "vertical"
+            },
+            "expect": "fs1:fab998e300f6669e",
+            "note": "Turn over."
+          },
+          {
+            "id": "fstep-frog-lily-52",
+            "parent": "fstep-frog-lily-51",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.2,
+                    0.15
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:955ddc74915c5241",
+            "note": "Book fold: turn one layer over."
+          },
+          {
+            "id": "fstep-frog-lily-53",
+            "parent": "fstep-frog-lily-52",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.5,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.8,
+                    0.15
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:2d0ea7725438d701",
+            "note": "Book fold: turn one more layer over. The last face with its petal up shows."
+          },
+          {
+            "id": "fstep-frog-lily-54",
+            "parent": "fstep-frog-lily-53",
+            "op": {
+              "kind": "valley",
+              "line": {
+                "via": "free",
+                "through": [
+                  [
+                    0.7705980500730976,
+                    0.09502139889455691
+                  ],
+                  [
+                    0.904978601105443,
+                    0.2294019499269025
+                  ]
+                ]
+              },
+              "seed": {
+                "scope": "flaps",
+                "at": [
+                  [
+                    0.9,
+                    0.07
+                  ]
+                ]
+              }
+            },
+            "expect": "fs1:326271e034218747",
+            "note": "Fold the last petal down. This is the lily, flat, before the petals are curled."
+          }
+        ]
+      }
+    ],
+    "viewState": {
+      "fold": {
+        "v": 1,
+        "sequenceId": "fold-frog-lily",
+        "cursor": "fstep-frog-lily-54"
+      }
+    }
+  }
+}

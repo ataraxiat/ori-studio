@@ -26,7 +26,7 @@ The orchestrating agent makes every decision without the owner. Each decision is
 ## Checklist
 
 - [x] Phase 0: baseline build and tests, corpus, kabuto through References to a diagram PDF
-- [ ] Phase 1: crate, plan format, corpus loader, command-line report, layer orders, failing benchmark tests
+- [x] Phase 1: crate, plan format, corpus loader, command-line report, layer orders, failing benchmark tests
 - [ ] Phase 2: move families with round-trip and rejection tests
 - [ ] Phase 3: search, known bases, guided collapse, crease locating, final proof
 - [ ] Phase 3 decision (spec 8.3)
@@ -54,3 +54,6 @@ The orchestrating agent makes every decision without the owner. Each decision is
 | 13 | The committed kabuto fixture is the mirror image of the corpus file (M 11 and V 9 against M 9 and V 11); both give 9 orders and 20 folded creases. Benchmark runs use the corpus file; the fixture is only the fallback the spec names | 4 | Phase 1 report | Noted |
 | 14 | Tighten the crane gate: petal folds may sit inside a matched bird base, but the reverse folds must be named moves | 8.3 | The harness first accepted a bird base with no reverse folds | `crates/oristudio-sequence/src/gate.rs` |
 | 15 | The broad set leaves out the six held-out files unless the run is a decision run; the held-out set needs `--decision-run` | 4, 8.3 | A broad run would otherwise show held-out results early | Guard tested by running the real binary |
+| 16 | Author `frog-lily` as a 54-step Fold sequence (`tests/fixtures/cp-instructions/frog-lily.osf`): preliminary base by diagonal folds and two squashes, four squashes, four petal folds (each after two edge-to-centre precreases), the lily's eight edge-to-centre narrowing folds, and four petals down. Its crease pattern (`frog-lily.fold`, M 46, V 86, F 36 edges) has 7056 valid layer orders on re-import; the authored order is index 5861. `crates/oristudio-fold-wasm/tests/cp_instructions_frog_lily.rs` replays the sequence, checks every step's fingerprint, and checks that the crease pattern folds back to the authored state | 4 | Test passes (2 of 2); a changed step makes it fail (checked by the delegate twice and restored) | Fixture committed. Weaker evidence, because the same engine authors and checks it |
+| 17 | For `frog-lily`, the harness tries the first 16 orders and also the authored order, which it finds by comparing forms once Phase 2's equality exists | 6.1 ("also report the order that the engine produced while authoring it") | The authored order is index 5861 of 7056, far past the first 16 | To build in Phase 2 or 3, before the decision run |
+| 18 | The finished form is the state its M and V creases fold to. `F` creases are not targets: the final proof compares folded creases, letters and layer order, and allows flat creases that the plan itself records (precreases, helper creases, pinches) | 6.6, 6.1 | `F` means flat in the finished model; the crane has 20 such edges, `frog-lily` 36 | Applies to every benchmark |
