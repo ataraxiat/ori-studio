@@ -3,9 +3,9 @@
  * does (`implementation-plans/make-instructions.md`, section 1).
  *
  * `oristudio-sequence` decides by its `move-search` feature whether a plan
- * may name moves, and keeps it in its default features until the spec 8.3
- * decision. `oristudio-fold-wasm` depends on it with `default-features =
- * false`, so the browser build has the feature only when
+ * may name moves. The spec 8.3 decision chose guided-collapse-only mode, so
+ * the feature is off by default. `oristudio-fold-wasm` depends on it with
+ * `default-features = false`, so the browser build has the feature only when
  * `build:oristudio-fold-wasm` passes it. The app reads the mode from the build
  * (`sequenceCapabilities().moveSearch`), so a flag that drifts from the
  * default ships the other mode without a word.

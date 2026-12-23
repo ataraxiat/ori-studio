@@ -56,11 +56,19 @@ pub struct Report {
     pub version: u32,
     pub tool_version: String,
     pub engine_version: u32,
+    /// Whether the build searched for named moves (`move-search`). Reports
+    /// from before the feature always did.
+    #[serde(default = "searched_moves")]
+    pub move_search: bool,
     pub set: String,
     pub orders_requested: usize,
     pub max_states: u64,
     pub time_limit_ms: u64,
     pub patterns: Vec<PatternReport>,
+}
+
+fn searched_moves() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

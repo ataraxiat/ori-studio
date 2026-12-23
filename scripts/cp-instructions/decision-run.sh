@@ -2,7 +2,8 @@
 # One spec 8.3 decision run from a committed state: the benchmarks and the
 # held-out set one pattern at a time, the broad run side by side, then the
 # decision facts. usage: scripts/cp-instructions/decision-run.sh <label> [jobs]
-# CP_INSTRUCTIONS_BROAD=skip leaves out the broad run.
+# CP_INSTRUCTIONS_BROAD=skip leaves out the broad run; CP_INSTRUCTIONS_MOVE_SEARCH=off
+# builds without the named-move search.
 set -eu
 label=${1:?label, e.g. round-0}
 jobs=${2:-8}
@@ -20,7 +21,14 @@ mkdir -p "$out"
   echo "corpus $CP_INSTRUCTIONS_CORPUS at $(git -C "$CP_INSTRUCTIONS_CORPUS" rev-parse HEAD)"
   echo "started $(date '+%Y-%m-%d %H:%M:%S')"
 } > "$out/meta.txt"
-cargo build --release -p oristudio-sequence --bins
+# A decision run measures the named-move search; CP_INSTRUCTIONS_MOVE_SEARCH=off
+# builds without it, to check the guided-collapse gate (spec 8.4).
+if [ "${CP_INSTRUCTIONS_MOVE_SEARCH:-on}" = off ]; then
+  echo "move-search off" >> "$out/meta.txt"
+  cargo build --release -p oristudio-sequence --bins
+else
+  cargo build --release -p oristudio-sequence --bins --features move-search
+fi
 bin=target/release/cp-instructions-report
 "$bin" --set benchmarks --out "$out/benchmarks" > "$out/benchmarks.log" 2>&1
 echo "benchmarks done $(date '+%H:%M:%S')" >> "$out/meta.txt"

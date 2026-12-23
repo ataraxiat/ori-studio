@@ -1,9 +1,10 @@
-//! The move-by-move gate (spec 8.3) as `gate::check` applies it to one plan.
+//! The move-by-move gate (spec 8.3) and the guided-collapse gate (spec 8.4)
+//! as `gate::check` and `gate::check_guided` apply them to one plan.
 
 use oristudio_fold::StartSide;
 use oristudio_sequence::corpus::Benchmark;
 use oristudio_sequence::digest::StateRef;
-use oristudio_sequence::gate::{TIME_LIMIT_MS, check};
+use oristudio_sequence::gate::{TIME_LIMIT_MS, check, check_guided};
 use oristudio_sequence::plan::{
     FinalProof, KnownBase, MoveFamily, PLAN_VERSION, Plan, PlanStatus, Step, StepKind, StopReason,
     Summary,
@@ -185,4 +186,27 @@ fn a_plan_fails_without_a_passed_final_proof_or_over_time() {
     assert!(check(Benchmark::Kabuto, &slow).is_err());
     slow.summary.time_ms = TIME_LIMIT_MS;
     assert_eq!(check(Benchmark::Kabuto, &slow), Ok(()));
+}
+
+#[test]
+fn the_guided_gate_passes_a_collapse_only_plan_and_a_known_base() {
+    let collapsed = plan(PlanStatus::CollapseOnly, vec![collapse()]);
+    assert_eq!(check_guided(&collapsed), Ok(()));
+    let based = plan(PlanStatus::MoveByMove, vec![base(KnownBase::Preliminary)]);
+    assert_eq!(check_guided(&based), Ok(()));
+}
+
+#[test]
+fn the_guided_gate_refuses_moves_after_a_collapse_and_a_failed_proof() {
+    let moved = plan(
+        PlanStatus::CollapseThenMoves,
+        vec![collapse(), named(MoveFamily::Valley)],
+    );
+    assert!(check_guided(&moved).is_err());
+    let mut unproven = plan(PlanStatus::CollapseOnly, vec![collapse()]);
+    unproven.summary.final_proof = FinalProof::Failed;
+    assert!(check_guided(&unproven).is_err());
+    let mut slow = plan(PlanStatus::CollapseOnly, vec![collapse()]);
+    slow.summary.time_ms = TIME_LIMIT_MS + 1;
+    assert!(check_guided(&slow).is_err());
 }

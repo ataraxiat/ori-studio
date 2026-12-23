@@ -29,10 +29,12 @@ workspace = true
 
 [features]
 # The backwards search's move families (spec 8.4). Without it `Family::ALL` is
-# empty, and a plan is a known base or a guided collapse. In the default until
-# the spec 8.3 decision; `oristudio-fold-wasm` forwards a feature of the same
-# name, and `scripts/fold-wasm-move-search.test.mjs` keeps its npm build flag in step.
-default = ["move-search"]
+# empty, and a plan is a known base or a guided collapse. Off by default: the
+# spec 8.3 decision chose guided-collapse-only mode (plan row 44), and its tests
+# run with `--features move-search`. `oristudio-fold-wasm` forwards a feature
+# of the same name, and `scripts/fold-wasm-move-search.test.mjs` keeps its npm
+# build flag in step.
+default = []
 move-search = []
 
 [dependencies]

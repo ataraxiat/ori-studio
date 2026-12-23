@@ -1,9 +1,10 @@
-//! The move-by-move gate (spec 8.3) for one benchmark, as code.
+//! The move-by-move gate (spec 8.3) and the guided-collapse gate (spec 8.4)
+//! for one benchmark, as code.
 //!
 //! A pattern passes if any tried order passes. A plan passes only if its
-//! status is the one the benchmark needs, the final proof ran and passed,
-//! every precrease has a folding construction or an honest label and every
-//! fold line is located, and it finished within five minutes.
+//! status is the one the gate needs, the final proof ran and passed, every
+//! precrease has a folding construction or an honest label and every fold
+//! line is located, and it finished within five minutes.
 
 use crate::corpus::Benchmark;
 use crate::harness::{PatternOutcome, PatternReport};
@@ -14,6 +15,19 @@ pub const TIME_LIMIT_MS: u64 = 5 * 60 * 1000;
 
 /// The index of a passing order, or why the best one did not pass.
 pub fn evaluate(benchmark: Benchmark, report: &PatternReport) -> Result<usize, String> {
+    evaluate_with(report, |plan| check(benchmark, plan))
+}
+
+/// [`evaluate`] for the guided-collapse gate, which is the same for every
+/// benchmark.
+pub fn evaluate_guided(report: &PatternReport) -> Result<usize, String> {
+    evaluate_with(report, check_guided)
+}
+
+fn evaluate_with(
+    report: &PatternReport,
+    check: impl Fn(&Plan) -> Result<(), String>,
+) -> Result<usize, String> {
     let sequenced = match &report.outcome {
         PatternOutcome::Sequenced(sequenced) => sequenced,
         PatternOutcome::Missing { reason } => return Err(format!("not run: {reason}")),
@@ -24,7 +38,7 @@ pub fn evaluate(benchmark: Benchmark, report: &PatternReport) -> Result<usize, S
     let mut verdicts = sequenced
         .orders
         .iter()
-        .map(|order| (order.index, check(benchmark, &order.plan)));
+        .map(|order| (order.index, check(&order.plan)));
     let mut first_failure: Option<String> = None;
     for (index, verdict) in verdicts.by_ref() {
         match verdict {
@@ -84,6 +98,20 @@ pub fn check(benchmark: Benchmark, plan: &Plan) -> Result<(), String> {
         },
     };
     wanted?;
+    honest(plan)
+}
+
+/// Spec 8.4: the plan is one guided collapse after the precreases
+/// (`collapse_only`), or a known base's stored sequence (`move_by_move`).
+pub fn check_guided(plan: &Plan) -> Result<(), String> {
+    match plan.status {
+        PlanStatus::CollapseOnly | PlanStatus::MoveByMove => honest(plan),
+        other => Err(status_error(other, "collapse_only or move_by_move", plan)),
+    }
+}
+
+/// What every passing plan needs, whatever its status.
+fn honest(plan: &Plan) -> Result<(), String> {
     if plan.summary.final_proof != FinalProof::Passed {
         return Err(format!(
             "final proof is {:?}, wanted Passed",

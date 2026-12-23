@@ -1,7 +1,9 @@
 //! `cp-instructions-decision`: read the reports of one decision run and print
 //! the facts spec 8.3 decides on: each benchmark's move-by-move gate, the
 //! slowest order, and the mean share of folded creases that proven named
-//! moves explain, for the benchmarks, the held-out set and the broad run.
+//! moves explain, for the benchmarks, the held-out set and the broad run. A
+//! run built without `move-search` is checked against the guided-collapse
+//! gate of spec 8.4 instead.
 //!
 //! usage: cp-instructions-decision <run dir>
 //! The run directory holds `benchmarks/report.json`, `held-out/report.json`
@@ -91,7 +93,16 @@ fn run(dir: &Path) -> Result<String, String> {
         "Limits: {} states and {} ms per order, up to {} orders.\n",
         benchmarks.max_states, benchmarks.time_limit_ms, benchmarks.orders_requested
     );
-    let _ = writeln!(out, "## Benchmarks (move-by-move gate)\n");
+    let guided = !benchmarks.move_search;
+    let _ = writeln!(
+        out,
+        "## Benchmarks ({})\n",
+        if guided {
+            "guided-collapse gate, spec 8.4; built without move-search"
+        } else {
+            "move-by-move gate"
+        }
+    );
     let _ = writeln!(
         out,
         "| Benchmark | Gate | Best status | Named-move share | Slowest order ms | Why not |"
@@ -115,7 +126,11 @@ fn run(dir: &Path) -> Result<String, String> {
             bench_shares.push(0.0);
             continue;
         };
-        let verdict = gate::evaluate(benchmark, pattern);
+        let verdict = if guided {
+            gate::evaluate_guided(pattern)
+        } else {
+            gate::evaluate(benchmark, pattern)
+        };
         all_pass &= verdict.is_ok();
         let plan = best(pattern);
         let s = share(plan);
@@ -157,10 +172,19 @@ fn run(dir: &Path) -> Result<String, String> {
     }
     let held_mean = mean(&held_shares);
 
-    let _ = writeln!(out, "\n## Spec 8.3 facts\n");
     let _ = writeln!(
         out,
-        "- Every benchmark passes the move-by-move gate: {all_pass}."
+        "\n## Spec {} facts\n",
+        if guided { "8.4" } else { "8.3" }
+    );
+    let _ = writeln!(
+        out,
+        "- Every benchmark passes the {} gate: {all_pass}.",
+        if guided {
+            "guided-collapse"
+        } else {
+            "move-by-move"
+        }
     );
     let _ = writeln!(
         out,

@@ -1,8 +1,10 @@
-//! The move-by-move gate (spec 8.3), one test per benchmark.
+//! The benchmark gates, one test per benchmark: the move-by-move gate
+//! (spec 8.3) with `--features move-search`, and the guided-collapse gate
+//! (spec 8.4) of the mode the app ships without it.
 //!
-//! They are ignored so a plain `cargo test` stays green while nothing is
-//! implemented; `-- --ignored` runs them and they fail until the sequencer
-//! earns each pass.
+//! They are ignored because each runs the sequencer on a benchmark for up to
+//! a minute per order; `-- --ignored` runs them. With the move search the
+//! crane fails (plan row 44).
 
 use oristudio_sequence::corpus::{Benchmark, SetRequest};
 use oristudio_sequence::gate;
@@ -43,29 +45,33 @@ fn run(benchmark: Benchmark) -> PatternRun {
 
 fn gate_verdict(benchmark: Benchmark) -> Result<&'static str, String> {
     let run = run(benchmark);
-    gate::evaluate(benchmark, &run.report).map(|_| "pass")
+    if oristudio_sequence::plan::MOVE_SEARCH {
+        gate::evaluate(benchmark, &run.report).map(|_| "pass")
+    } else {
+        gate::evaluate_guided(&run.report).map(|_| "pass")
+    }
 }
 
 #[test]
 #[ignore = "benchmark gate: run with --ignored"]
-fn kabuto_is_move_by_move() {
+fn kabuto_passes_its_gate() {
     assert_eq!(gate_verdict(Benchmark::Kabuto), Ok("pass"));
 }
 
 #[test]
 #[ignore = "benchmark gate: run with --ignored"]
-fn crane_is_move_by_move() {
+fn crane_passes_its_gate() {
     assert_eq!(gate_verdict(Benchmark::Crane), Ok("pass"));
 }
 
 #[test]
 #[ignore = "benchmark gate: run with --ignored"]
-fn frog_lily_is_move_by_move() {
+fn frog_lily_passes_its_gate() {
     assert_eq!(gate_verdict(Benchmark::FrogLily), Ok("pass"));
 }
 
 #[test]
 #[ignore = "benchmark gate: run with --ignored"]
-fn modern_is_move_by_move_or_collapse_then_two_moves() {
+fn modern_passes_its_gate() {
     assert_eq!(gate_verdict(Benchmark::Modern), Ok("pass"));
 }

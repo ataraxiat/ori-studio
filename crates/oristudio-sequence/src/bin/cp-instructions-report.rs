@@ -115,6 +115,7 @@ fn run() -> Result<(), String> {
         version: REPORT_VERSION,
         tool_version: TOOL_VERSION.to_string(),
         engine_version: FOLD_ENGINE_VERSION,
+        move_search: oristudio_sequence::plan::MOVE_SEARCH,
         set: args.set.label(),
         orders_requested: args.orders,
         max_states: args.max_states,
