@@ -1,5 +1,7 @@
 use oristudio_fold::StartSide;
+use oristudio_fold::anchor::SheetSegment;
 use oristudio_sequence::digest::StateRef;
+use oristudio_sequence::guided::{Area, SUGGESTED_ORDER, WorkingOrder};
 use oristudio_sequence::plan::{
     CreaseChange, CreaseRef, FinalProof, KnownBase, MoveFamily, PLAN_VERSION, Plan, PlanStatus,
     Proof, Reference, ReferenceKind, Step, StepKind, StopReason, Summary,
@@ -54,7 +56,7 @@ fn plan() -> Plan {
             step(StepKind::Base {
                 base: KnownBase::Preliminary,
             }),
-            step(StepKind::GuidedCollapse),
+            step(StepKind::GuidedCollapse { order: None }),
             step(StepKind::Move {
                 family: MoveFamily::Petal,
             }),
@@ -160,4 +162,84 @@ fn a_precrease_by_eye_cannot_claim_a_replay() {
     let good = wire(json!({"kind": "precrease", "exact": false}), "judgement");
     let step: Step = serde_json::from_value(good).expect("by eye is judgement");
     assert_eq!(step.proof(), Proof::Judgement);
+}
+
+fn order() -> WorkingOrder {
+    let area = |vertex, mirror, reach| Area {
+        vertex,
+        mirror,
+        reach,
+        creases: vec![SheetSegment::new(vertex, [0.5, 0.5])],
+    };
+    WorkingOrder {
+        note: SUGGESTED_ORDER.to_string(),
+        areas: vec![
+            area([0.5, 0.5], None, Some(0)),
+            area([0.25, 0.25], Some(2), Some(1)),
+            area([0.75, 0.75], Some(1), Some(1)),
+        ],
+    }
+}
+
+fn collapse_with(order: WorkingOrder) -> Result<Step, String> {
+    let kind = StepKind::GuidedCollapse { order: Some(order) };
+    Step::new(
+        kind.clone(),
+        support::op_for(&kind),
+        state("a"),
+        state("b"),
+        Vec::new(),
+        Vec::new(),
+        None,
+    )
+}
+
+#[test]
+fn a_collapse_step_written_without_an_order_still_reads() {
+    let old = wire(json!({"kind": "guided_collapse"}), "guidance");
+    assert!(old.get("order").is_none());
+    let step: Step = serde_json::from_value(old).expect("an older plan's collapse");
+    assert_eq!(step.kind(), &StepKind::GuidedCollapse { order: None });
+}
+
+#[test]
+fn a_collapse_step_keeps_its_working_order_through_json() {
+    let step = collapse_with(order()).expect("a well-formed order");
+    let value = serde_json::to_value(&step).expect("serialize");
+    assert_eq!(value["kind"], "guided_collapse");
+    assert_eq!(value["order"]["note"], SUGGESTED_ORDER);
+    assert_eq!(value["order"]["areas"][1]["mirror"], 2);
+    assert!(value["order"]["areas"][0]["mirror"].is_null());
+    let back: Step = serde_json::from_value(value).expect("deserialize");
+    assert_eq!(back, step);
+}
+
+#[test]
+fn a_working_order_that_contradicts_itself_is_refused() {
+    let mut other_note = order();
+    other_note.note = "Do it in any order.".to_string();
+    let mut out_of_range = order();
+    out_of_range.areas[1].mirror = Some(7);
+    let mut one_way = order();
+    one_way.areas[2].mirror = None;
+    let mut own_mirror = order();
+    own_mirror.areas[0].mirror = Some(0);
+    let mut apart = order();
+    apart.areas.insert(1, apart.areas[0].clone());
+    for (name, bad) in [
+        ("another sentence", other_note),
+        ("a mirror that is no area", out_of_range),
+        ("a mirror that is not mutual", one_way),
+        ("an area its own mirror", own_mirror),
+        ("a pair not side by side", apart),
+    ] {
+        assert!(collapse_with(bad.clone()).is_err(), "{name} was built");
+        let mut value =
+            serde_json::to_value(collapse_with(order()).expect("well-formed")).expect("serialize");
+        value["order"] = serde_json::to_value(&bad).expect("serialize");
+        assert!(
+            serde_json::from_value::<Step>(value).is_err(),
+            "{name} was read"
+        );
+    }
 }

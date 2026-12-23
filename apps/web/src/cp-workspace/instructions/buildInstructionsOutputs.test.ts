@@ -12,7 +12,7 @@ import {
 import { recordOf, type InstructionsRecord } from './instructionsRecord';
 import type { FoldDraft } from './planTypes';
 import { readPlan } from './readPlan';
-import { labelledKabutoPlanJson } from './fixtures/planFixtures';
+import { kabutoGuidedPlanJson, labelledKabutoPlanJson } from './fixtures/planFixtures';
 import i18n from '../../i18n';
 
 const t = i18n.t.bind(i18n);
@@ -56,9 +56,10 @@ function recordWith(creasing = true): { record: InstructionsRecord; moveIndex: n
 
 function fakeDeps(log: string[] = []) {
   let owned: string[] = [];
-  const captured: { requests: number[]; sequenceId: string }[] = [];
+  const captured: { requests: number[]; sides: string[]; sequenceId: string }[] = [];
   const pulledEntries: SentDiagramEntry[][] = [];
   const pulledCards: number[] = [];
+  const cardSentences: string[] = [];
   let shown: string | null = null;
   const deps: OutputDeps = {
     t,
@@ -76,11 +77,16 @@ function fakeDeps(log: string[] = []) {
     pullCards: async (cards) => {
       log.push('cards');
       pulledCards.push(cards.length);
+      cardSentences.push(...cards.map((card) => card.sentence));
       return 'pulled';
     },
     captureFoldSteps: async (sequenceId, requests) => {
       log.push('capture');
-      captured.push({ sequenceId, requests: requests.map((r) => r.planStep) });
+      captured.push({
+        sequenceId,
+        requests: requests.map((r) => r.planStep),
+        sides: requests.map((r) => `${r.moment}:${r.side}`),
+      });
       return requests.map((r): CapturedFoldStep => ({
         planStep: r.planStep,
         entry: { text: `Fold words ${r.planStep}` } as unknown as SentDiagramEntry,
@@ -97,6 +103,7 @@ function fakeDeps(log: string[] = []) {
     captured,
     pulledEntries,
     pulledCards,
+    cardSentences,
     setShown: (id: string | null) => (shown = id),
   };
 }
@@ -198,10 +205,8 @@ describe('buildDiagram', () => {
     const { deps, captured } = fakeDeps(log);
     await buildDiagram(record, deps);
     expect(log).toEqual(['append', 'capture', 'fold']);
-    expect(captured[0]!.requests).toEqual([
-      ...record.plan.steps.map((_, i) => i),
-      record.plan.steps.length - 1,
-    ]);
+    const last = record.plan.steps.length - 1;
+    expect(captured[0]!.requests).toEqual([...record.plan.steps.map((_, i) => i), last, last]);
   });
 
   it('writes each Fold step’s text through draftText, keeping the plan’s label', async () => {
@@ -210,9 +215,10 @@ describe('buildDiagram', () => {
     await buildDiagram(record, deps);
     const texts = pulledEntries[0]!.map((entry) => ('kind' in entry ? null : entry.text));
     expect(texts).toContain(`Fold words ${moveIndex} (By eye)`);
-    expect(texts.at(-1)).toBe('The finished model.');
-    const plain = texts.slice(0, -1).filter((text) => text !== null && !text.includes('By eye'));
-    expect(plain.length).toBe(texts.length - 2);
+    expect(texts.at(-2)).toBe('The finished model.');
+    expect(texts.at(-1)).toBe('The finished model, seen from the back.');
+    const plain = texts.slice(0, -2).filter((text) => text !== null && !text.includes('By eye'));
+    expect(plain.length).toBe(texts.length - 3);
     for (const text of plain) expect(text).toMatch(/^Fold words \d+$/);
   });
 
@@ -273,5 +279,64 @@ describe('buildDiagram', () => {
     const result = await buildDiagram(record, { ...deps, captureFoldSteps: async () => null });
     expect(result).toEqual({ status: 'refused', reason: 'capture-failed' });
     expect(log).not.toContain('fold');
+  });
+});
+
+describe('buildDiagram of a guided collapse', () => {
+  function guidedRecord(): InstructionsRecord {
+    const plan = readPlan(kabutoGuidedPlanJson());
+    const draft: FoldDraft = {
+      paper: { shape: { kind: 'square' }, startSide: 'front' },
+      steps: plan.steps.map((_, planStep) => ({ planStep, op: VALLEY })),
+    };
+    return recordOf({ plan, foldDraft: draft }, 'rev', BUILD);
+  }
+
+  it('follows the collapse with the card that numbers its areas, then the finished model front and back', async () => {
+    const record = guidedRecord();
+    const collapse = record.plan.steps.length - 1;
+    const log: string[] = [];
+    const { deps, captured, pulledEntries, cardSentences } = fakeDeps(log);
+    const result = await buildDiagram(record, deps);
+    expect(result).toMatchObject({ status: 'built' });
+    expect(log).toEqual(['append', 'cards', 'capture', 'fold', 'cards', 'fold']);
+    expect(captured[0]!.requests).toEqual([collapse, collapse, collapse]);
+    expect(captured[0]!.sides).toEqual(['before:front', 'after:front', 'after:back']);
+    const texts = pulledEntries.map((run) => run.map((e) => ('kind' in e ? null : e.text)));
+    expect(texts[0]).toHaveLength(1);
+    expect(texts[0]![0]).toMatch(/^Fold words \d+ Before collapsing, sharpen every crease/);
+    expect(texts[1]).toEqual(['The finished model.', 'The finished model, seen from the back.']);
+    const order = cardSentences.at(-1)!;
+    expect(order).toMatch(
+      /^Suggested order\. The areas fold together, so expect to move between them\./
+    );
+    expect(order).toContain('Start with area 1');
+    expect(order).toContain('Areas 2 and 3 are mirror images');
+  });
+
+  it('says nothing of an order a plan from an older build does not have', async () => {
+    const json = kabutoGuidedPlanJson();
+    delete json.steps.find((s: Record<string, unknown>) => s.kind === 'guided_collapse').order;
+    const plan = readPlan(json);
+    const draft: FoldDraft = {
+      paper: { shape: { kind: 'square' }, startSide: 'front' },
+      steps: plan.steps.map((_, planStep) => ({ planStep, op: VALLEY })),
+    };
+    const log: string[] = [];
+    const { deps } = fakeDeps(log);
+    await buildDiagram(recordOf({ plan, foldDraft: draft }, 'rev', BUILD), deps);
+    expect(log).toEqual(['append', 'cards', 'capture', 'fold']);
+  });
+
+  it('adds nothing more when the order card is refused', async () => {
+    const log: string[] = [];
+    const { deps } = fakeDeps(log);
+    let pulls = 0;
+    const result = await buildDiagram(guidedRecord(), {
+      ...deps,
+      pullCards: async () => (++pulls === 1 ? 'pulled' : 'refused'),
+    });
+    expect(result).toEqual({ status: 'refused', reason: 'cards-refused' });
+    expect(log).toEqual(['append', 'capture', 'fold']);
   });
 });

@@ -346,6 +346,35 @@ describe('a pull whose layers cannot all be spread', () => {
   });
 });
 
+describe('a pull from the paper’s back', () => {
+  const TARGET = { kind: 'step', step: 'fstep-2', moment: 'after' } as const;
+
+  beforeEach(() => {
+    capture.calls = [];
+    capture.answer = (request) =>
+      Promise.resolve({
+        status: 'captured',
+        source: foldStepSource({ sequence: 'fold-a', step: request.step, render: request.render }),
+        captured: { kind: 'picture', picture: scenePicture(`scene-${request.step}`) },
+        marks: [],
+      });
+  });
+
+  it('draws the step from the back, and the front when it is not asked for', async () => {
+    const back = await pullFoldTargets(session, 'fold-a', [TARGET], { t, side: 'back' });
+    const front = await pullFoldTargets(session, 'fold-a', [TARGET], { t });
+    expect(capture.calls.map((request) => request.render)).toMatchObject([
+      { mode: 'folded-flat', side: 'back' },
+      { mode: 'folded-flat', side: 'front' },
+    ]);
+    const [kept] = back.sent;
+    expect(kept && 'source' in kept ? kept.source : null).toMatchObject({
+      render: { side: 'back' },
+    });
+    expect(front.sent).toHaveLength(1);
+  });
+});
+
 describe('a step whose spread picture is too detailed to keep as a drawing', () => {
   const SPREAD = { ...FOLD_PULL_RENDER, spread: DEFAULT_LAYER_SPREAD };
   const TARGET = { kind: 'step', step: 'fstep-1', moment: 'before' } as const;

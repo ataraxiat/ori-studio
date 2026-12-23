@@ -166,7 +166,7 @@ fn a_collapse_never_counts_as_a_named_move() {
     let collapses: Vec<_> = plan
         .steps
         .iter()
-        .filter(|s| matches!(s.kind(), StepKind::GuidedCollapse))
+        .filter(|s| matches!(s.kind(), StepKind::GuidedCollapse { .. }))
         .collect();
     assert_eq!(collapses.len(), 1);
     assert_eq!(collapses[0].proof(), Proof::Guidance);
@@ -182,6 +182,38 @@ fn a_collapse_never_counts_as_a_named_move() {
         found.summary.by_moves > plan.summary.by_moves,
         "moves the search proves count, the collapse's creases do not"
     );
+}
+
+/// Spec 6.4: the collapse step carries the working order, in either build.
+#[test]
+fn the_collapse_step_carries_its_working_order() {
+    let form = kabuto(0);
+    let none = Limits {
+        max_states: 0,
+        ..LIMITS
+    };
+    let plan = planned(&form, &none);
+    assert_eq!(plan.status, PlanStatus::CollapseOnly);
+    let collapse = plan
+        .steps
+        .iter()
+        .find(|s| matches!(s.kind(), StepKind::GuidedCollapse { .. }))
+        .unwrap_or_else(|| panic!("no collapse step"));
+    let StepKind::GuidedCollapse { order: Some(order) } = collapse.kind() else {
+        panic!("the collapse step has no working order");
+    };
+    assert_eq!(order.note, oristudio_sequence::guided::SUGGESTED_ORDER);
+    assert_eq!(order.areas[0].vertex, [0.5, 0.5]);
+    let listed: usize = order.areas.iter().map(|a| a.creases.len()).sum();
+    assert_eq!(
+        listed, plan.summary.by_collapse,
+        "every collapse crease once"
+    );
+    assert!(order.areas.iter().any(|a| a.mirror.is_some()));
+    let text = serde_json::to_string(&plan).unwrap_or_else(|e| panic!("{e}"));
+    let read: Plan = serde_json::from_str(&text).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(read, plan);
+    reprove(&read, &form).unwrap_or_else(|e| panic!("{e}"));
 }
 
 /// Spec 9: a judgement fold keeps its label through the plan's JSON.

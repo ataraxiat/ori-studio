@@ -660,6 +660,16 @@
     "collapse": {
       "mountains_one": "the mountain fold",
       "mountains_other": "the {{count}} mountain folds",
+      "order": {
+        "mirrorMany": "These areas are mirror images of each other, so work each pair together: {{pairs}}.",
+        "mirrorOne": "Areas {{first}} and {{second}} are mirror images of each other, so work them as a pair.",
+        "note": "Suggested order. The areas fold together, so expect to move between them.",
+        "numbered": "The picture numbers the areas from 1 to {{last}}.",
+        "outwards": "Then work outwards along the creases, in the order of the numbers.",
+        "pair": "{{first}} and {{second}}",
+        "start": "Start with area 1.",
+        "startInside": "Start with area 1, the point inside the paper where the most creases meet."
+      },
       "sharpenBoth": "Before collapsing, sharpen every crease: first {{first}}, then {{second}}.",
       "sharpenOne": "Before collapsing, sharpen every crease: {{group}}.",
       "together": "Then collapse the paper along them into the finished form.",
@@ -667,6 +677,7 @@
       "valleys_other": "the {{count}} valley folds"
     },
     "finished": "The finished model.",
+    "finishedBack": "The finished model, seen from the back.",
     "foldTitle": "Folding instructions",
     "forms": {
       "back": "Back of finished form {{number}}",
@@ -751,6 +762,7 @@
       "base": "Fold the {{base}}",
       "byEye": "Fold by eye along the line this step’s picture in the Diagram shows.",
       "collapse": "Collapse the creased paper",
+      "order": "Work through the collapse in this order",
       "pinch": "Make a pinch",
       "precrease": "Make a crease",
       "repeat_one": "Repeat the move ({{count}} copies)",

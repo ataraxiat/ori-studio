@@ -6,7 +6,9 @@
  * so the dialog and the Diagram show it once: one step per creasing step,
  * then each plan step that is not a precrease (a base's folds, the collapse,
  * the moves). A turn-over is not numbered, as the Diagram draws it as a turn
- * between steps.
+ * between steps. A guided collapse with a working order is followed by one more
+ * step, the picture that numbers its areas, because the Diagram keeps one
+ * picture to a step.
  *
  * A sentence names a crease by the creasing step that made it
  * (`Part::Crease.made_by`). {@link creaseNumbering} turns that into the number
@@ -30,6 +32,12 @@ export type InstructionStep =
       readonly kind: 'plan';
       /** Null for a turn-over. */
       readonly number: number | null;
+      readonly planStep: number;
+    }
+  | {
+      /** The working order of the guided collapse at `planStep`, which comes just before it. */
+      readonly kind: 'order';
+      readonly number: number;
       readonly planStep: number;
     };
 
@@ -56,8 +64,12 @@ export function instructionSteps(plan: Pick<Plan, 'steps' | 'creasing'>): Instru
   }));
   let number = creasing.length;
   for (const planStep of rest) {
-    const turn = plan.steps[planStep]!.kind.kind === 'turn_over';
+    const { kind } = plan.steps[planStep]!;
+    const turn = kind.kind === 'turn_over';
     steps.push({ kind: 'plan', number: turn ? null : ++number, planStep });
+    if (kind.kind === 'guided_collapse' && kind.order && kind.order.areas.length > 0) {
+      steps.push({ kind: 'order', number: ++number, planStep });
+    }
   }
   return steps;
 }
@@ -89,7 +101,9 @@ export function planStepNumber(
   planStep: number
 ): number | null {
   const step = instructionSteps(plan).find((s) =>
-    s.kind === 'crease' ? s.planSteps.includes(planStep) : s.planStep === planStep
+    s.kind === 'crease'
+      ? s.planSteps.includes(planStep)
+      : s.kind === 'plan' && s.planStep === planStep
   );
   return step?.number ?? null;
 }

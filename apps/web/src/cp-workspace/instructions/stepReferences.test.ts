@@ -110,8 +110,10 @@ async function diagramEntries(plan: Plan): Promise<Entry[]> {
     steps: plan.steps.map((_, planStep) => ({ planStep, op: VALLEY })),
   };
   const record = recordOf({ plan, foldDraft }, 'rev', BUILD);
-  const cards: ReferencesDiagramCard[] = [];
-  const captured: { planStep: number; entry: SentDiagramEntry }[] = [];
+  type Pulled =
+    | { readonly kind: 'card'; readonly card: ReferencesDiagramCard }
+    | { readonly kind: 'entry'; readonly entry: SentDiagramEntry };
+  const pulled: Pulled[] = [];
   let shown: string | null = null;
   let owned: string[] = [];
   const deps: OutputDeps = {
@@ -126,8 +128,8 @@ async function diagramEntries(plan: Plan): Promise<Entry[]> {
     },
     shownFoldSequenceId: () => shown,
     foldStepIds: () => owned,
-    pullCards: async (pulled) => {
-      cards.push(...pulled);
+    pullCards: async (more) => {
+      pulled.push(...more.map((card): Pulled => ({ kind: 'card', card })));
       return 'pulled';
     },
     captureFoldSteps: async (_sequence, requests) =>
@@ -136,7 +138,7 @@ async function diagramEntries(plan: Plan): Promise<Entry[]> {
         entry: { text: 'Fold words.' } as unknown as SentDiagramEntry,
       })),
     pullFoldEntries: async (entries) => {
-      entries.forEach((entry) => captured.push({ planStep: -1, entry }));
+      pulled.push(...entries.map((entry): Pulled => ({ kind: 'entry', entry })));
       return 'pulled';
     },
   };
@@ -145,26 +147,27 @@ async function diagramEntries(plan: Plan): Promise<Entry[]> {
   let number = OWNER_STEPS;
   const creasing = plan.creasing?.steps ?? [];
   let fold = 0;
-  const entries: Entry[] = cards.map((card): Entry => {
-    if (card.kind === 'turn-over') return { number: null, text: '', maker: null, names: [] };
-    const maker = creasing[fold++]!;
-    return {
-      number: ++number,
-      text: card.sentence,
-      maker,
-      names: namedCreases(plan, [maker.how, maker.description], maker),
-    };
-  });
+  let entry = 0;
   const requests = instructionSteps(plan).filter((s) => s.kind === 'plan');
-  captured.forEach(({ entry }, i) => {
-    if ('kind' in entry) {
-      entries.push({ number: null, text: '', maker: null, names: [] });
-      return;
+  const entries = pulled.map((item): Entry => {
+    if (item.kind === 'card') {
+      if (item.card.kind === 'turn-over') return { number: null, text: '', maker: null, names: [] };
+      if (item.card.card === null) {
+        return { number: ++number, text: item.card.sentence, maker: null, names: [] };
+      }
+      const maker = creasing[fold++]!;
+      return {
+        number: ++number,
+        text: item.card.sentence,
+        maker,
+        names: namedCreases(plan, [maker.how, maker.description], maker),
+      };
     }
-    const step = requests[i];
+    if ('kind' in item.entry) return { number: null, text: '', maker: null, names: [] };
+    const step = requests[entry++];
     const names =
       step?.kind === 'plan' ? namedCreases(plan, plan.steps[step.planStep]!.locating, null) : [];
-    entries.push({ number: ++number, text: entry.text, maker: null, names });
+    return { number: ++number, text: item.entry.text, maker: null, names };
   });
   return entries;
 }
@@ -188,6 +191,17 @@ describe('every "step N" names the step of its own output that made the crease',
     expect(Math.min(...entries.flatMap((e) => (e.number === null ? [] : [e.number])))).toBe(
       OWNER_STEPS + 1
     );
+  });
+});
+
+describe('the dialog and the Diagram number their steps alike', () => {
+  it.each(Object.entries(fixtures))('%s', async (_name, json) => {
+    const plan = readPlan(json);
+    const dialog = dialogEntries(plan).flatMap((e) => (e.number === null ? [] : [e.number]));
+    const diagram = (await diagramEntries(plan)).flatMap((e) =>
+      e.number === null ? [] : [e.number - OWNER_STEPS]
+    );
+    expect(diagram.slice(0, dialog.length)).toEqual(dialog);
   });
 });
 

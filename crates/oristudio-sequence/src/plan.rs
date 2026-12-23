@@ -16,6 +16,7 @@ use oristudio_fold::anchor::SheetSegment;
 use crate::creasing::{CreasingPlan, How, Part, StepId};
 use crate::digest::StateRef;
 use crate::forms::Refusal;
+use crate::guided::WorkingOrder;
 use crate::plan_op::PlanOp;
 
 /// Bumped when a plan written by an older build would read differently.
@@ -160,8 +161,12 @@ pub enum StepKind {
         base: KnownBase,
     },
     /// The one simultaneous collapse from the creased sheet to a state:
-    /// guidance, never a named move.
-    GuidedCollapse,
+    /// guidance, never a named move. Its working order is a heuristic, and
+    /// absent from a plan an older build wrote.
+    GuidedCollapse {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        order: Option<WorkingOrder>,
+    },
     Move {
         family: MoveFamily,
     },
@@ -179,7 +184,7 @@ impl StepKind {
     pub fn proof(&self) -> Proof {
         match self {
             StepKind::Precrease { exact: false } => Proof::Judgement,
-            StepKind::GuidedCollapse => Proof::Guidance,
+            StepKind::GuidedCollapse { .. } => Proof::Guidance,
             StepKind::Precrease { .. }
             | StepKind::Base { .. }
             | StepKind::Move { .. }
@@ -363,7 +368,12 @@ fn check_kind(kind: &StepKind, op: &PlanOp, locating: Option<&Locating>) -> Resu
             matches!(op, PlanOp::Precrease { .. })
                 && locating.is_some_and(|l| l.is_exact() == *exact)
         }
-        StepKind::GuidedCollapse => matches!(op, PlanOp::Collapse { .. }),
+        StepKind::GuidedCollapse { order } => {
+            if let Some(order) = order {
+                order.check()?;
+            }
+            matches!(op, PlanOp::Collapse { .. })
+        }
         StepKind::TurnOver => matches!(op, PlanOp::TurnOver),
         StepKind::Move { family } => op.family() == Some(*family),
         StepKind::Repeat { .. } => op.family().is_some(),

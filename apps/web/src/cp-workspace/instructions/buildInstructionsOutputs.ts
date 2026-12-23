@@ -7,7 +7,9 @@
  * - **Cards** are the creasing plan's, through the existing References pull.
  * - **The Fold sequence** is the Fold draft, installed whole or not at all.
  * - **The Diagram** is the cards first and then the Fold steps, in plan order,
- *   through the existing pulls, and last the finished model. The Fold steps
+ *   through the existing pulls, and last the finished model, front and back.
+ *   A guided collapse is followed by the card that numbers its areas in the
+ *   order to work them (`collapseOrderCard`). The Fold steps
  *   skip the precreases when the cards already show them. Each step's text
  *   comes from `planStepText`, the one writer of a labelled step's words, so a
  *   label reaches the page. The steps go after the owner's own, so a sentence
@@ -21,12 +23,13 @@ import type { TFunction } from 'i18next';
 import type { DiagramFoldMoment, SentDiagramEntry } from '../../diagram/document/diagramDocument';
 import type { HeldFoldSequence } from '../../fold/document/foldSequenceFile';
 import type { ReferencesDiagramCard } from '../references/referencesDiagramCards';
+import { collapseOrderCard } from './collapseOrderCard';
 import { creasingCards } from './creasingCards';
 import { draftText, planStepText } from './draftText';
 import { foldSequenceOfDraft } from './foldSequenceOfDraft';
 import { creaseNumbering, planStepNumber } from './instructionSteps';
 import type { BuiltOutput, InstructionsRecord } from './instructionsRecord';
-import { collapseWords, finishedWords } from './instructionsWords';
+import { collapseWords, finishedBackWords, finishedWords } from './instructionsWords';
 import type { CreaseNumbering } from './stepWording';
 
 /** One Fold step to capture for the Diagram, at a moment, and the plan step it carries out. */
@@ -35,6 +38,8 @@ export interface FoldStepRequest {
   readonly planStep: number;
   /** `after` is the state the step leaves: the finished model, after the last. */
   readonly moment: DiagramFoldMoment;
+  /** The side of the paper the picture shows. */
+  readonly side: 'front' | 'back';
 }
 
 export interface CapturedFoldStep {
@@ -146,7 +151,7 @@ function shownSequenceOf(record: InstructionsRecord, deps: OutputDeps): string |
 /**
  * The Fold steps the diagram takes from the draft: all of them, or those the
  * cards do not already show, then the state the last leaves, the finished
- * model.
+ * model, from the front and from the back.
  */
 function foldRequests(
   record: InstructionsRecord,
@@ -154,33 +159,58 @@ function foldRequests(
   cardsShown: boolean
 ): FoldStepRequest[] {
   if ('refused' in record.foldDraft) return [];
-  const steps = record.foldDraft.steps.flatMap((draft, i): FoldStepRequest[] => {
+  const drafts = record.foldDraft.steps;
+  const steps = drafts.flatMap((draft, i): FoldStepRequest[] => {
     const planStep = record.plan.steps[draft.planStep]!;
     if (cardsShown && planStep.kind.kind === 'precrease') return [];
-    return [{ foldStepId: stepIds[i]!, planStep: draft.planStep, moment: 'before' }];
+    return [{ foldStepId: stepIds[i]!, planStep: draft.planStep, moment: 'before', side: 'front' }];
   });
-  const last = record.foldDraft.steps.length - 1;
+  const last = drafts.length - 1;
   if (last < 0 || stepIds[last] === undefined) return steps;
-  const finished: FoldStepRequest = {
-    foldStepId: stepIds[last],
-    planStep: record.foldDraft.steps[last]!.planStep,
+  const finished = (side: FoldStepRequest['side']): FoldStepRequest => ({
+    foldStepId: stepIds[last]!,
+    planStep: drafts[last]!.planStep,
     moment: 'after',
-  };
-  return [...steps, finished];
+    side,
+  });
+  return [...steps, finished('front'), finished('back')];
 }
 
 /** A captured Fold step's text: Fold's words for it, the collapse's own words, and the plan's label. */
 function foldEntryText(
   record: InstructionsRecord,
-  request: Pick<FoldStepRequest, 'planStep' | 'moment'>,
+  request: Pick<FoldStepRequest, 'planStep' | 'moment' | 'side'>,
   said: string,
   numberOf: CreaseNumbering,
   t: TFunction
 ): string {
-  if (request.moment === 'after') return draftText({ sentence: finishedWords(t), label: null });
+  if (request.moment === 'after') {
+    const sentence = request.side === 'back' ? finishedBackWords(t) : finishedWords(t);
+    return draftText({ sentence, label: null });
+  }
   const step = record.plan.steps[request.planStep]!;
   const collapse = step.kind.kind === 'guided_collapse' ? collapseWords(t, step.op) : null;
   return planStepText(step, numberOf, collapse ? `${said} ${collapse}` : said);
+}
+
+/**
+ * The card that numbers a guided collapse's areas, and the place in
+ * `requests` of the Fold step it follows; none when the plan has no collapse
+ * with a working order in the requests.
+ */
+function orderCardAfter(
+  record: InstructionsRecord,
+  requests: readonly FoldStepRequest[],
+  t: TFunction
+): { readonly card: ReferencesDiagramCard; readonly after: number } | null {
+  const kindOf = (request: FoldStepRequest) => record.plan.steps[request.planStep]!.kind;
+  const after = requests.findIndex(
+    (request) => request.moment === 'before' && kindOf(request).kind === 'guided_collapse'
+  );
+  const kind = after < 0 ? null : kindOf(requests[after]!);
+  if (kind?.kind !== 'guided_collapse' || kind.order === null) return null;
+  const card = collapseOrderCard(t, record.plan.creasing, kind.order);
+  return card ? { card, after } : null;
 }
 
 export async function buildDiagram(
@@ -212,8 +242,16 @@ export async function buildDiagram(
         ? entry
         : { ...entry, text: foldEntryText(record, requests[i]!, entry.text, numberOf, deps.t) }
     );
-    if ((await deps.pullFoldEntries(entries)) === 'refused') {
-      return { status: 'refused', reason: 'diagram-refused' };
+    const order = orderCardAfter(record, requests, deps.t);
+    const split = order ? order.after + 1 : 0;
+    const runs = order ? [entries.slice(0, split), entries.slice(split)] : [entries];
+    for (const [i, run] of runs.entries()) {
+      if (i === 1 && order && (await deps.pullCards([order.card])) === 'refused') {
+        return { status: 'refused', reason: 'cards-refused' };
+      }
+      if (run.length > 0 && (await deps.pullFoldEntries(run)) === 'refused') {
+        return { status: 'refused', reason: 'diagram-refused' };
+      }
     }
   }
   return {

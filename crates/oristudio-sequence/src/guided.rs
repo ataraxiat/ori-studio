@@ -34,23 +34,51 @@ pub struct Sharpen {
     pub valleys: Vec<SheetSegment>,
 }
 
-/// One area of the working order: a vertex where creases meet, with its
-/// mirror and rotated images when the pattern has them, and the creases
-/// first reached there.
+/// One area of the working order: a vertex where creases meet, and the
+/// creases first reached there.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Area {
-    pub vertices: Vec<Point>,
+    pub vertex: Point,
+    /// The area that is this one's mirror image, in a reflection of the sheet
+    /// that keeps every crease and its letter. The pair is side by side in
+    /// the order, and each names the other.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mirror: Option<usize>,
     /// How many creases away from the start, along creases; none for creases
     /// no path of creases joins to the start, which come last.
     pub reach: Option<usize>,
     pub creases: Vec<SheetSegment>,
 }
 
+/// The suggested working order (spec 6.4): the areas to work in, the first
+/// the start.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct WorkingOrder {
     pub note: String,
-    pub start: Point,
     pub areas: Vec<Area>,
+}
+
+impl WorkingOrder {
+    /// Whether the order says what spec 6.4 requires and its mirror pairs
+    /// hold together: each names another area, which names it, beside it.
+    pub fn check(&self) -> Result<(), String> {
+        if self.note != SUGGESTED_ORDER {
+            return Err(format!("the working order says {:?}", self.note));
+        }
+        for (i, area) in self.areas.iter().enumerate() {
+            let Some(j) = area.mirror else { continue };
+            let partner = self
+                .areas
+                .get(j)
+                .ok_or_else(|| format!("area {i} is mirrored by area {j}, which is not there"))?;
+            if partner.mirror != Some(i) || i.abs_diff(j) != 1 {
+                return Err(format!(
+                    "areas {i} and {j} are not a mirror pair side by side"
+                ));
+            }
+        }
+        Ok(())
+    }
 }
 
 /// The step's content, and the states it is proven between.
@@ -244,7 +272,7 @@ fn segments(runs: &[Run], letter: Letter) -> Vec<SheetSegment> {
 
 /// Spec 6.4's heuristic: start at the interior vertex with the most creases,
 /// the nearest the centre among equals; then outwards along creases, each
-/// vertex with its images under the pattern's own symmetries.
+/// vertex followed by its mirror image when the pattern has one.
 fn working_order(creased: &State) -> WorkingOrder {
     let vertices = creased.vertices();
     let edges: Vec<[usize; 2]> = creased
@@ -277,7 +305,6 @@ fn working_order(creased: &State) -> WorkingOrder {
     let Some(start) = start else {
         return WorkingOrder {
             note: SUGGESTED_ORDER.to_string(),
-            start: centre,
             areas: Vec::new(),
         };
     };
@@ -295,7 +322,10 @@ fn working_order(creased: &State) -> WorkingOrder {
         }
     }
 
-    let symmetries = pattern_symmetries(creased);
+    let reflections: Vec<Symmetry> = pattern_symmetries(creased)
+        .into_iter()
+        .filter(|s| s.mirrored)
+        .collect();
     let vertex_at = |p: Point| {
         creased_vertices
             .iter()
@@ -311,41 +341,77 @@ fn working_order(creased: &State) -> WorkingOrder {
             .then(vertices[a][0].total_cmp(&vertices[b][0]))
             .then(vertices[a][1].total_cmp(&vertices[b][1]))
     });
-    let mut placed = vec![false; vertices.len()];
-    let mut listed = vec![false; edges.len()];
-    let mut areas = Vec::new();
+    let mut taken = Taken {
+        placed: vec![false; vertices.len()],
+        listed: vec![false; edges.len()],
+    };
+    let mut areas: Vec<Area> = Vec::new();
     for v in ranked {
-        if placed[v] {
+        if taken.placed[v] {
             continue;
         }
-        let mut group = vec![v];
-        for s in &symmetries {
-            if let Some(w) = vertex_at(s.point(vertices[v])).filter(|w| !group.contains(w)) {
-                group.push(w);
+        let Some(first) = taken.area(v, vertices, &edges, reach[v]) else {
+            continue;
+        };
+        let at = areas.len();
+        let images: Vec<usize> = reflections
+            .iter()
+            .filter_map(|s| vertex_at(s.point(vertices[v])))
+            .filter(|&w| w != v)
+            .collect();
+        let second = images.into_iter().find_map(|w| {
+            if taken.placed[w] {
+                return None;
             }
-        }
-        let mut creases = Vec::new();
-        for &g in &group {
-            placed[g] = true;
-            for (i, e) in edges.iter().enumerate() {
-                if e.contains(&g) && !listed[i] {
-                    listed[i] = true;
-                    creases.push(SheetSegment::new(vertices[e[0]], vertices[e[1]]));
-                }
-            }
-        }
-        if !creases.is_empty() {
+            taken.area(w, vertices, &edges, reach[w])
+        });
+        areas.push(Area {
+            mirror: second.as_ref().map(|_| at + 1),
+            ..first
+        });
+        if let Some(second) = second {
             areas.push(Area {
-                vertices: group.iter().map(|&g| vertices[g]).collect(),
-                reach: group.iter().filter_map(|&g| reach[g]).min(),
-                creases,
+                mirror: Some(at),
+                ..second
             });
         }
     }
     WorkingOrder {
         note: SUGGESTED_ORDER.to_string(),
-        start: vertices[start],
         areas,
+    }
+}
+
+/// Which vertices have an area, and which creases an area lists.
+struct Taken {
+    placed: Vec<bool>,
+    listed: Vec<bool>,
+}
+
+impl Taken {
+    /// The area at vertex `v`, with the creases there no earlier area listed;
+    /// none when an earlier area listed them all.
+    fn area(
+        &mut self,
+        v: usize,
+        vertices: &[Point],
+        edges: &[[usize; 2]],
+        reach: Option<usize>,
+    ) -> Option<Area> {
+        self.placed[v] = true;
+        let mut creases = Vec::new();
+        for (i, e) in edges.iter().enumerate() {
+            if e.contains(&v) && !self.listed[i] {
+                self.listed[i] = true;
+                creases.push(SheetSegment::new(vertices[e[0]], vertices[e[1]]));
+            }
+        }
+        (!creases.is_empty()).then(|| Area {
+            vertex: vertices[v],
+            mirror: None,
+            reach,
+            creases,
+        })
     }
 }
 

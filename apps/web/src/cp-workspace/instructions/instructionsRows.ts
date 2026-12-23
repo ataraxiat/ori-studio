@@ -14,7 +14,7 @@
  */
 import type { TFunction } from 'i18next';
 import { creasingSentence } from './draftText';
-import { collapseWords } from './instructionsWords';
+import { collapseWords, orderWords } from './instructionsWords';
 import { creaseNumbering, instructionSteps } from './instructionSteps';
 import type {
   CreasingPlan,
@@ -186,6 +186,17 @@ export function instructionsRows(
       );
     }
     const planStep = plan.steps[step.planStep]!;
+    if (step.kind === 'order') {
+      const order = planStep.kind.kind === 'guided_collapse' ? planStep.kind.order : null;
+      return {
+        number: step.number,
+        title: t('dialogs:instructions.step.order', 'Work through the collapse in this order'),
+        sentence: order ? orderWords(t, order, plan.creasing?.sheet ?? null) : '',
+        label: null,
+        proof: planStep.proof,
+        proofWords: proofWords(t, planStep.proof),
+      };
+    }
     return {
       number: step.number,
       title: stepTitle(t, planStep),

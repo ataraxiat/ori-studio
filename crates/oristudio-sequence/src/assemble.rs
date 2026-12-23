@@ -31,7 +31,7 @@ use crate::creasing::{
 use crate::digest::StateRef;
 use crate::family::Candidate;
 use crate::final_proof::{ProofFailure, ProofStep, Replayed, final_proof};
-use crate::guided::collapse_on;
+use crate::guided::{WorkingOrder, collapse_on};
 use crate::plan::{
     CreaseChange, CreaseRef, JudgementFold, KnownBase, Locating, Reference, ReferenceKind, Step,
     StepKind,
@@ -61,6 +61,7 @@ pub enum Start<'a> {
     Collapse {
         op: &'a PlanOp,
         creases: &'a [SheetSegment],
+        order: &'a WorkingOrder,
         lands: &'a State,
     },
 }
@@ -294,7 +295,12 @@ fn attempt(
                 exact: locating.as_ref().is_some_and(Locating::is_exact),
             },
             OpRole::Base(base) => StepKind::Base { base: *base },
-            OpRole::Collapse => StepKind::GuidedCollapse,
+            OpRole::Collapse => StepKind::GuidedCollapse {
+                order: match start {
+                    Start::Collapse { order, .. } => Some((*order).clone()),
+                    _ => None,
+                },
+            },
             OpRole::TurnOver => StepKind::TurnOver,
             OpRole::Move => match op.family() {
                 Some(family) => StepKind::Move { family },

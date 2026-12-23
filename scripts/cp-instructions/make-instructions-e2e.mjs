@@ -200,6 +200,7 @@ function planOfRecord() {
       stopReason: plan.summary.stop_reason,
       steps: plan.steps.length,
       shownSteps: shown.instructionSteps(plan).length,
+      hasOrder: plan.steps.some((step) => step.kind.kind === 'guided_collapse' && step.kind.order),
       kinds: [...new Set(plan.steps.map((step) => step.kind.kind))],
       creasingSteps: plan.creasing?.steps.length ?? 0,
       stepLabels,
@@ -408,6 +409,19 @@ async function leg() {
     inPdf: occurrences(read.text, label),
   }));
   check(read.text.trim().length > 0, 'the PDF has text');
+  if (summary.plan.hasOrder) {
+    check(
+      occurrences(
+        read.text,
+        'Suggested order. The areas fold together, so expect to move between them.'
+      ) === 1,
+      'the PDF says the working order is only a suggestion, once'
+    );
+    check(
+      occurrences(read.text, 'The finished model, seen from the back.') === 1,
+      'the PDF ends with the finished model seen from the back'
+    );
+  }
   for (const { label, inPlan, inPdf } of summary.labels)
     check(inPdf >= inPlan, `“${label}”: ${inPlan} in the plan, ${inPdf} in the PDF`);
 }

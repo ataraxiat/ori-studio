@@ -430,7 +430,7 @@ export function sentFoldStep(result: FoldStepCaptureResult): SentFoldStep | null
  * whose spread picture is too detailed, is added unspread, its spread kept,
  * and counted ({@link captureFoldTarget}). A 3D state is drawn in 3D, in
  * `style`'s light; one the Diagram cannot picture is left out and named
- * (`placed`).
+ * (`placed`). `side` draws every step from the paper's back instead of its front.
  */
 export async function pullFoldTargets(
   session: FoldSession,
@@ -440,7 +440,8 @@ export async function pullFoldTargets(
     t,
     newId = randomDiagramId,
     style,
-  }: { t: TFunction; newId?: DiagramIdFactory; style?: DiagramStyle }
+    side = 'front',
+  }: { t: TFunction; newId?: DiagramIdFactory; style?: DiagramStyle; side?: 'front' | 'back' }
 ): Promise<FoldPulled> {
   const sent: SentDiagramEntry[] = [];
   let failed = 0;
@@ -454,7 +455,10 @@ export async function pullFoldTargets(
         sent.push(target.turn);
         continue;
       }
-      const render = foldPullRender(session.store.getState().sequence, sequence, target);
+      const render = {
+        ...foldPullRender(session.store.getState().sequence, sequence, target),
+        side,
+      };
       const result = await captureFoldTarget(session, sequence, target, render, {
         t,
         newId,

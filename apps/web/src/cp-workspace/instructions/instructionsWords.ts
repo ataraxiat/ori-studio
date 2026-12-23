@@ -12,7 +12,7 @@ import type { OutputRefusal } from './buildInstructionsOutputs';
 import type { RunRefusal, VerbRefusal } from './instructionsDialogStore';
 import type { BuiltOutputKind } from './instructionsRecord';
 import type { InstructionsStage } from './runInstructions';
-import type { Plan, PlanOp, PlanStatus, StopReason } from './planTypes';
+import type { Plan, PlanOp, PlanStatus, StopReason, WorkingOrder } from './planTypes';
 
 export function statusTitle(t: TFunction, status: PlanStatus): string {
   switch (status) {
@@ -206,9 +206,86 @@ export function collapseWords(t: TFunction, op: PlanOp): string | null {
   )}`;
 }
 
-/** The last picture of a Diagram the instructions build: the finished model. */
+/** The mirror pairs of a working order, as the numbers its picture gives the areas: each pair once, the lower number first. */
+export function mirrorPairs(order: WorkingOrder): [number, number][] {
+  return order.areas.flatMap((area, i): [number, number][] =>
+    area.mirror !== null && area.mirror > i ? [[i + 1, area.mirror + 1]] : []
+  );
+}
+
+/**
+ * What the working-order step says (spec 6.4): the sentence that calls the
+ * order a suggestion, which area comes first, the order outwards, and which
+ * areas are mirror images and so are worked as pairs. Areas are named by the
+ * numbers their picture gives them, never by where they lie. `sheet` is the
+ * paper's size, which tells whether the first area is inside the paper.
+ */
+export function orderWords(
+  t: TFunction,
+  order: WorkingOrder,
+  sheet: { readonly width: number; readonly height: number } | null
+): string {
+  const first = order.areas[0];
+  if (!first) return '';
+  const [x, y] = first.vertex;
+  const inside = sheet !== null && x > 0 && y > 0 && x < sheet.width && y < sheet.height;
+  const sentences = [
+    t(
+      'dialogs:instructions.collapse.order.note',
+      'Suggested order. The areas fold together, so expect to move between them.'
+    ),
+    order.areas.length > 1
+      ? t(
+          'dialogs:instructions.collapse.order.numbered',
+          'The picture numbers the areas from 1 to {{last}}.',
+          { last: order.areas.length }
+        )
+      : null,
+    inside
+      ? t(
+          'dialogs:instructions.collapse.order.startInside',
+          'Start with area 1, the point inside the paper where the most creases meet.'
+        )
+      : t('dialogs:instructions.collapse.order.start', 'Start with area 1.'),
+    order.areas.length > 1
+      ? t(
+          'dialogs:instructions.collapse.order.outwards',
+          'Then work outwards along the creases, in the order of the numbers.'
+        )
+      : null,
+  ];
+  const pairs = mirrorPairs(order);
+  if (pairs.length === 1) {
+    sentences.push(
+      t(
+        'dialogs:instructions.collapse.order.mirrorOne',
+        'Areas {{first}} and {{second}} are mirror images of each other, so work them as a pair.',
+        { first: pairs[0]![0], second: pairs[0]![1] }
+      )
+    );
+  } else if (pairs.length > 1) {
+    const named = pairs.map(([first, second]) =>
+      t('dialogs:instructions.collapse.order.pair', '{{first}} and {{second}}', { first, second })
+    );
+    sentences.push(
+      t(
+        'dialogs:instructions.collapse.order.mirrorMany',
+        'These areas are mirror images of each other, so work each pair together: {{pairs}}.',
+        { pairs: named.join(', ') }
+      )
+    );
+  }
+  return sentences.filter((sentence): sentence is string => sentence !== null).join(' ');
+}
+
+/** The first picture of the finished model a Diagram the instructions build ends with. */
 export function finishedWords(t: TFunction): string {
   return t('dialogs:instructions.finished', 'The finished model.');
+}
+
+/** The picture after it: the same model seen from the back. */
+export function finishedBackWords(t: TFunction): string {
+  return t('dialogs:instructions.finishedBack', 'The finished model, seen from the back.');
 }
 
 export function stageWords(t: TFunction, stage: InstructionsStage): string {

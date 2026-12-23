@@ -639,12 +639,23 @@
     },
     "collapse": {
       "mountains_other": "산접기 {{count}}개",
+      "order": {
+        "mirrorMany": "이 부분들은 서로 거울상이므로 각 쌍을 함께 작업하세요: {{pairs}}.",
+        "mirrorOne": "부분 {{first}}과(와) 부분 {{second}}은(는) 서로 거울상이므로 한 쌍으로 작업하세요.",
+        "note": "권장 순서입니다. 각 부분은 함께 접히므로 부분 사이를 오가게 됩니다.",
+        "numbered": "그림에는 부분이 1부터 {{last}}까지 번호로 표시되어 있습니다.",
+        "outwards": "그다음 주름을 따라 바깥쪽으로, 번호 순서대로 진행하세요.",
+        "pair": "{{first}}과(와) {{second}}",
+        "start": "부분 1부터 시작하세요.",
+        "startInside": "부분 1부터 시작하세요. 종이 안쪽에서 주름이 가장 많이 만나는 점입니다."
+      },
       "sharpenBoth": "접어 모으기 전에 모든 주름을 다시 선명하게 접으세요. 먼저 {{first}}, 다음에 {{second}}.",
       "sharpenOne": "접어 모으기 전에 모든 주름을 다시 선명하게 접으세요: {{group}}.",
       "together": "그런 다음 그 주름을 따라 종이를 접어 완성된 모양으로 만드세요.",
       "valleys_other": "골접기 {{count}}개"
     },
     "finished": "완성된 모델.",
+    "finishedBack": "완성된 모델을 뒷면에서 본 모습.",
     "foldTitle": "접기 설명서",
     "forms": {
       "back": "완성 형태 {{number}}의 뒷면",
@@ -727,6 +738,7 @@
       "base": "{{base}} 접기",
       "byEye": "다이어그램에서 이 단계의 그림이 보여 주는 선을 따라 눈대중으로 접으세요.",
       "collapse": "접힘선이 생긴 종이 붕괴시키기",
+      "order": "이 순서대로 접어 모으기",
       "pinch": "짧게 자국 내기",
       "precrease": "접힘선 만들기",
       "repeat_other": "동작 반복 ({{count}}개)",

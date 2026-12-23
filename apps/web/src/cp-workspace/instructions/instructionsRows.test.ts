@@ -52,10 +52,29 @@ describe('instructionsRows', () => {
 
   it('says which creases to sharpen before the guided collapse', () => {
     const rows = instructionsRows(t, readPlan(kabutoGuidedPlanJson()));
-    expect(rows.at(-1)!.title).toBe('Collapse the creased paper');
-    expect(rows.at(-1)!.sentence).toBe(
+    expect(rows.at(-2)!.title).toBe('Collapse the creased paper');
+    expect(rows.at(-2)!.sentence).toBe(
       'Before collapsing, sharpen every crease: first the 8 mountain folds, then the 9 valley folds. Then collapse the paper along them into the finished form.'
     );
+  });
+
+  it('gives the working order its own row after the collapse, numbered as the Diagram numbers it', () => {
+    const plan = readPlan(kabutoGuidedPlanJson());
+    const rows = instructionsRows(t, plan);
+    const [collapse, order] = rows.slice(-2);
+    expect(order!.number).toBe(collapse!.number! + 1);
+    expect(order!.title).toBe('Work through the collapse in this order');
+    expect(order!.sentence).toMatch(
+      /^Suggested order\. The areas fold together, so expect to move between them\. /
+    );
+    expect(order!.sentence).toContain('Start with area 1');
+    expect(order!.proofWords).toMatch(/^Guidance/);
+    expect(order!.label).toBeNull();
+  });
+
+  it('gives a plan an older build wrote no row for an order it does not have', () => {
+    const rows = instructionsRows(t, readPlan(cranePlanJson()));
+    expect(rows.some((r) => r.title === 'Work through the collapse in this order')).toBe(false);
   });
 
   it('says how much of each step the engine proved', () => {
