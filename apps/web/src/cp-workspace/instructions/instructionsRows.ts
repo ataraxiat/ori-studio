@@ -1,7 +1,10 @@
 /**
- * The plan as the dialog's rows: one per step, each with a title for what kind
- * of step it is, the sentence the plan can say for it, its accuracy label, and
- * how much of it the engine proved.
+ * The plan as the dialog's rows: one per step the Diagram shows
+ * (`instructionSteps`), numbered as the Diagram numbers them, each with a
+ * title for what kind of step it is, the sentence the plan can say for it, its
+ * accuracy label, and how much of it the engine proved. A crease made in
+ * several stretches is one row, and its sentences name earlier creases by
+ * these rows' numbers.
  *
  * **No fold-direction word is made here.** A valley or mountain move is titled
  * "Fold": which way a crease goes is the Fold workspace's to say, from the fold
@@ -10,12 +13,23 @@
  * Pure: a `t` and a plan in, plain rows out.
  */
 import type { TFunction } from 'i18next';
-import type { KnownBase, MoveFamily, Plan, Proof, Step } from './planTypes';
-import { howSentence, partName } from './stepWording';
+import { creasingSentence } from './draftText';
+import { collapseWords } from './instructionsWords';
+import { creaseNumbering, instructionSteps } from './instructionSteps';
+import type {
+  CreasingPlan,
+  CreasingStep,
+  KnownBase,
+  MoveFamily,
+  Plan,
+  Proof,
+  Step,
+} from './planTypes';
+import { howLabel, howSentence, partName, type CreaseNumbering } from './stepWording';
 
 export interface InstructionsRow {
-  /** The step's number, from 1. */
-  readonly number: number;
+  /** The step's number, from 1; null for a turn-over, which the Diagram does not number. */
+  readonly number: number | null;
   readonly title: string;
   /** The sentences the plan says for the step; empty when it has none (a fold by eye, a collapse). */
   readonly sentence: string;
@@ -108,23 +122,77 @@ export function proofWords(t: TFunction, proof: Proof): string {
   }
 }
 
-/** What the plan says of where a step works: a construction, or the line already on the paper. */
-function rowSentence(t: TFunction, step: Step): string {
+/** What the plan says of where a step works: a construction, the line already on the paper, or the collapse's creases. */
+function rowSentence(t: TFunction, step: Step, numberOf: CreaseNumbering): string {
+  if (step.kind.kind === 'guided_collapse') return collapseWords(t, step.op) ?? '';
   const found = step.locating;
   if (!found) return '';
   if (found.by === 'existing') {
-    return t('dialogs:instructions.step.along', 'Along {{part}}.', { part: partName(found.part) });
+    return t('dialogs:instructions.step.along', 'Along {{part}}.', {
+      part: partName(found.part, numberOf),
+    });
   }
-  return howSentence(found.how) ?? '';
+  return howSentence(found.how, numberOf) ?? '';
 }
 
-export function instructionsRows(t: TFunction, plan: Pick<Plan, 'steps'>): InstructionsRow[] {
-  return plan.steps.map((step, i) => ({
-    number: i + 1,
-    title: stepTitle(t, step),
-    sentence: rowSentence(t, step),
-    label: step.label,
-    proof: step.proof,
-    proofWords: proofWords(t, step.proof),
-  }));
+function creaseRow(
+  t: TFunction,
+  plan: Pick<Plan, 'steps'>,
+  creasing: CreasingPlan,
+  step: CreasingStep,
+  number: number,
+  planSteps: readonly number[],
+  numberOf: CreaseNumbering
+): InstructionsRow {
+  const proof: Proof =
+    planSteps.length > 0
+      ? plan.steps[planSteps[0]!]!.proof
+      : howLabel(step.how) === null
+        ? 'replayed'
+        : 'judgement';
+  return {
+    number,
+    title:
+      step.made.kind === 'pinches'
+        ? t('dialogs:instructions.step.pinch', 'Make a pinch')
+        : t('dialogs:instructions.step.precrease', 'Make a crease'),
+    sentence:
+      creasingSentence(creasing, step, numberOf) ??
+      t(
+        'dialogs:instructions.step.byEye',
+        'Fold by eye along the line this step’s picture in the Diagram shows.'
+      ),
+    label: howLabel(step.how),
+    proof,
+    proofWords: proofWords(t, proof),
+  };
+}
+
+export function instructionsRows(
+  t: TFunction,
+  plan: Pick<Plan, 'steps' | 'creasing'>
+): InstructionsRow[] {
+  const numberOf = creaseNumbering(plan.creasing?.steps ?? []);
+  return instructionSteps(plan).map((step) => {
+    if (step.kind === 'crease') {
+      return creaseRow(
+        t,
+        plan,
+        plan.creasing!,
+        step.creasing,
+        step.number,
+        step.planSteps,
+        numberOf
+      );
+    }
+    const planStep = plan.steps[step.planStep]!;
+    return {
+      number: step.number,
+      title: stepTitle(t, planStep),
+      sentence: rowSentence(t, planStep, numberOf),
+      label: planStep.label,
+      proof: planStep.proof,
+      proofWords: proofWords(t, planStep.proof),
+    };
+  });
 }

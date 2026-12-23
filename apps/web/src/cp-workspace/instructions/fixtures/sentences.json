@@ -1,0 +1,1928 @@
+{
+  "crane": {
+    "creasing": [
+      {
+        "description": "It meets the bottom edge, one half of the way along it from the bottom-right corner.",
+        "id": 1,
+        "instruction": "Fold the bottom-left corner onto the bottom-right corner. Call the point where it meets the bottom edge point C.",
+        "label": null
+      },
+      {
+        "description": "It meets the left edge, one half of the way along it from the top-left corner.",
+        "id": 2,
+        "instruction": "Fold the bottom-left corner onto the top-left corner. Call the point where it meets the left edge point D.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 3,
+        "instruction": "Fold the bottom-right corner onto the top-left corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 4,
+        "instruction": "Fold the bottom edge onto the crease from step 3, so the crease runs from the bottom-left corner to the right edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 5,
+        "instruction": "Fold the left edge onto the crease from step 3, so the crease runs from the bottom-left corner to the top edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 6,
+        "instruction": "Fold the top edge onto the crease from step 3, so the crease runs from the left edge to the top-right corner. Call the point where it meets the crease from step 5 point B.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 7,
+        "instruction": "Fold the right edge onto the crease from step 3, so the crease runs from the bottom edge to the top-right corner. Call the point where it meets the crease from step 4 point A.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 8,
+        "instruction": "Fold the bottom-left corner onto point A. Call the point where it meets the crease from step 6 point E.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 9,
+        "instruction": "Fold the bottom-left corner onto point B. Call the point where it meets the crease from step 7 point F.",
+        "label": null
+      },
+      {
+        "description": "It meets the bottom edge, one half of the way along it from the bottom-left corner.",
+        "id": 10,
+        "instruction": "Fold through point C, with the crease from step 4 folded onto itself.",
+        "label": null
+      },
+      {
+        "description": "It meets the left edge, one half of the way along it from the top-left corner.",
+        "id": 11,
+        "instruction": "Fold through point D, with the crease from step 5 folded onto itself.",
+        "label": null
+      },
+      {
+        "description": "It meets the top edge, one half of the way along it from the top-left corner.",
+        "id": 12,
+        "instruction": "Fold the top-right corner onto point E.",
+        "label": null
+      },
+      {
+        "description": "It meets the right edge, one half of the way along it from the top-right corner.",
+        "id": 13,
+        "instruction": "Fold the top-right corner onto point F.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 14,
+        "instruction": "Fold the top-right corner onto point B.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 15,
+        "instruction": "Fold the top-right corner onto point A.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 16,
+        "instruction": "Fold the bottom edge onto the crease from step 4, so the crease runs from the bottom-left corner to the right edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 17,
+        "instruction": "Fold the left edge onto the crease from step 5, so the crease runs from the bottom-left corner to the top edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 18,
+        "instruction": "Fold the top edge onto the crease from step 6, so the crease runs from the left edge to the top-right corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 19,
+        "instruction": "Fold the right edge onto the crease from step 7, so the crease runs from the bottom edge to the top-right corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 20,
+        "instruction": "Fold the crease from step 3 onto the crease from step 6, so the crease runs from the left edge to the top-right corner. Call the point where it meets the crease from step 13 point I. Call the point where it meets the crease from step 12 point L.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 21,
+        "instruction": "Fold the crease from step 3 onto the crease from step 7, so the crease runs from the bottom edge to the top-right corner. Call the point where it meets the crease from step 12 point J.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 22,
+        "instruction": "Fold the crease from step 3 onto the crease from step 4, so the crease runs from the bottom-left corner to the right edge. Call the point where it meets the crease from step 11 point G.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 23,
+        "instruction": "Fold the crease from step 3 onto the crease from step 5, so the crease runs from the bottom-left corner to the top edge. Call the point where it meets the crease from step 10 point H. Call the point where it meets the crease from step 11 point K.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 24,
+        "instruction": "Fold the bottom-right corner onto point B.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 25,
+        "instruction": "Fold the top-left corner onto point A.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 26,
+        "instruction": "Fold through point G, with the bottom edge folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 27,
+        "instruction": "Fold through point H, with the left edge folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 28,
+        "instruction": "Fold through point I, with the bottom edge folded onto itself. Call the point where it meets the crease from step 11 point N.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 29,
+        "instruction": "Fold through point J, with the left edge folded onto itself. Call the point where it meets the crease from step 10 point M.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 30,
+        "instruction": "Fold the right edge onto the crease from step 9, so the crease runs from the bottom-right corner to the top edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 31,
+        "instruction": "Fold the top edge onto the crease from step 8, so the crease runs from the right edge to the top-left corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 32,
+        "instruction": "Fold through point A, with the crease from step 20 folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 33,
+        "instruction": "Fold through point B, with the crease from step 21 folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 34,
+        "instruction": "Fold through point B, with the crease from step 22 folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 35,
+        "instruction": "Fold through point A, with the crease from step 23 folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 36,
+        "instruction": "Fold the left edge onto the crease from step 15, so the crease runs from the bottom edge to the top-left corner. Call the point where it meets the crease from step 17 point R.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 37,
+        "instruction": "Fold the bottom edge onto the crease from step 14, so the crease runs from the bottom-right corner to the left edge. Call the point where it meets the crease from step 16 point P.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 38,
+        "instruction": "Fold through point K, with the crease from step 3 folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 39,
+        "instruction": "Fold through point L, with the crease from step 3 folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 40,
+        "instruction": "Fold point M onto the crease from step 5, with the crease from step 10 folded onto itself. Call the point where it meets the crease from step 21 point O. Call the point where it meets the crease from step 7 point S.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 41,
+        "instruction": "Fold point N onto the crease from step 4, with the crease from step 11 folded onto itself. Call the point where it meets the crease from step 20 point Q. Call the point where it meets the crease from step 6 point T.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 42,
+        "instruction": "Fold point P onto the right edge, with the crease passing through point O, so the crease runs from the bottom edge to the top edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 43,
+        "instruction": "Fold point R onto the top edge, with the crease passing through point Q, so the crease runs from the left edge to the right edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 44,
+        "instruction": "Fold through point S, with the crease from step 6 folded onto itself. Call the point where it meets the crease from step 20 point U.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 45,
+        "instruction": "Fold through point T, with the crease from step 7 folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 46,
+        "instruction": "Fold through point U, with the crease from step 3 folded onto itself.",
+        "label": null
+      }
+    ],
+    "steps": [
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the bottom-right corner.",
+          "the bottom-left corner",
+          "the bottom-right corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the top-left corner.",
+          "the bottom-left corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-right corner onto the top-left corner.",
+          "the bottom-right corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-right corner onto the top-left corner.",
+          "the bottom-right corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-right corner onto the top-left corner.",
+          "the bottom-right corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-right corner onto the top-left corner.",
+          "the bottom-right corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom edge onto the crease from step 3.",
+          "the bottom edge",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the left edge onto the crease from step 3.",
+          "the left edge",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top edge onto the crease from step 3.",
+          "the top edge",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the right edge onto the crease from step 3.",
+          "the right edge",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto point A.",
+          "the bottom-left corner",
+          "point A"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto point B.",
+          "the bottom-left corner",
+          "point B"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point C, with the crease from step 4 folded onto itself.",
+          "point C",
+          "the crease from step 4"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point C, with the crease from step 4 folded onto itself.",
+          "point C",
+          "the crease from step 4"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point D, with the crease from step 5 folded onto itself.",
+          "point D",
+          "the crease from step 5"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point D, with the crease from step 5 folded onto itself.",
+          "point D",
+          "the crease from step 5"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top-right corner onto point E.",
+          "the top-right corner",
+          "point E"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top-right corner onto point E.",
+          "the top-right corner",
+          "point E"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top-right corner onto point F.",
+          "the top-right corner",
+          "point F"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top-right corner onto point F.",
+          "the top-right corner",
+          "point F"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top-right corner onto point B.",
+          "the top-right corner",
+          "point B"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top-right corner onto point A.",
+          "the top-right corner",
+          "point A"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom edge onto the crease from step 4.",
+          "the bottom edge",
+          "the crease from step 4"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the left edge onto the crease from step 5.",
+          "the left edge",
+          "the crease from step 5"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top edge onto the crease from step 6.",
+          "the top edge",
+          "the crease from step 6"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the right edge onto the crease from step 7.",
+          "the right edge",
+          "the crease from step 7"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the crease from step 3 onto the crease from step 6.",
+          "the crease from step 3",
+          "the crease from step 6"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the crease from step 3 onto the crease from step 7.",
+          "the crease from step 3",
+          "the crease from step 7"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the crease from step 3 onto the crease from step 4.",
+          "the crease from step 3",
+          "the crease from step 4"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the crease from step 3 onto the crease from step 5.",
+          "the crease from step 3",
+          "the crease from step 5"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-right corner onto point B.",
+          "the bottom-right corner",
+          "point B"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top-left corner onto point A.",
+          "the top-left corner",
+          "point A"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point G, with the bottom edge folded onto itself.",
+          "point G",
+          "the bottom edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point H, with the left edge folded onto itself.",
+          "point H",
+          "the left edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point I, with the bottom edge folded onto itself.",
+          "point I",
+          "the bottom edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point J, with the left edge folded onto itself.",
+          "point J",
+          "the left edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the right edge onto the crease from step 9.",
+          "the right edge",
+          "the crease from step 9"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top edge onto the crease from step 8.",
+          "the top edge",
+          "the crease from step 8"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point A, with the crease from step 20 folded onto itself.",
+          "point A",
+          "the crease from step 20"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point B, with the crease from step 21 folded onto itself.",
+          "point B",
+          "the crease from step 21"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point B, with the crease from step 22 folded onto itself.",
+          "point B",
+          "the crease from step 22"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point A, with the crease from step 23 folded onto itself.",
+          "point A",
+          "the crease from step 23"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the left edge onto the crease from step 15.",
+          "the left edge",
+          "the crease from step 15"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom edge onto the crease from step 14.",
+          "the bottom edge",
+          "the crease from step 14"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point K, with the crease from step 3 folded onto itself.",
+          "point K",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point K, with the crease from step 3 folded onto itself.",
+          "point K",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point L, with the crease from step 3 folded onto itself.",
+          "point L",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point L, with the crease from step 3 folded onto itself.",
+          "point L",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point M onto the crease from step 5, with the crease from step 10 folded onto itself.",
+          "point M",
+          "the crease from step 5",
+          "the crease from step 10"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point N onto the crease from step 4, with the crease from step 11 folded onto itself.",
+          "point N",
+          "the crease from step 4",
+          "the crease from step 11"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point P onto the right edge, with the crease passing through point O.",
+          "point O",
+          "point P",
+          "the right edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point R onto the top edge, with the crease passing through point Q.",
+          "point Q",
+          "point R",
+          "the top edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point S, with the crease from step 6 folded onto itself.",
+          "point S",
+          "the crease from step 6"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point T, with the crease from step 7 folded onto itself.",
+          "point T",
+          "the crease from step 7"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point U, with the crease from step 3 folded onto itself.",
+          "point U",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point U, with the crease from step 3 folded onto itself.",
+          "point U",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": []
+      }
+    ]
+  },
+  "frog-lily": {
+    "creasing": [
+      {
+        "description": "It meets the bottom edge, one half of the way along it from the bottom-right corner.",
+        "id": 1,
+        "instruction": "Fold the bottom-left corner onto the bottom-right corner.",
+        "label": null
+      },
+      {
+        "description": "It meets the left edge, one half of the way along it from the bottom-left corner.",
+        "id": 2,
+        "instruction": "Fold the bottom-left corner onto the top-left corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 3,
+        "instruction": "Fold the bottom-right corner onto the top-left corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 4,
+        "instruction": "Fold the crease from step 3 onto the crease from step 2, so the crease runs from the bottom edge to the top edge. Call the point where it meets the bottom edge point A. Call the point where it meets the top edge point B.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 5,
+        "instruction": "Fold the crease from step 3 onto the crease from step 1, so the crease runs from the right edge to the left edge. Call the point where it meets the left edge point C. Call the point where it meets the right edge point D.",
+        "label": null
+      },
+      {
+        "description": "It meets the top edge, one half of the way along it from the top-left corner.",
+        "id": 6,
+        "instruction": "Fold the right edge onto the crease from step 2, so the crease runs from the right edge to the top edge.",
+        "label": null
+      },
+      {
+        "description": "It meets the top edge, one half of the way along it from the top-left corner.",
+        "id": 7,
+        "instruction": "Fold the left edge onto the crease from step 2, so the crease runs from the left edge to the top edge.",
+        "label": null
+      },
+      {
+        "description": "It meets the bottom edge, one half of the way along it from the bottom-right corner.",
+        "id": 8,
+        "instruction": "Fold the left edge onto the crease from step 2, so the crease runs from the bottom edge to the left edge.",
+        "label": null
+      },
+      {
+        "description": "It meets the bottom edge, one half of the way along it from the bottom-right corner.",
+        "id": 9,
+        "instruction": "Fold the right edge onto the crease from step 2, so the crease runs from the bottom edge to the right edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 10,
+        "instruction": "Fold the top edge onto the crease from step 3, so the crease runs from the left edge to the top-right corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 11,
+        "instruction": "Fold the right edge onto the crease from step 3, so the crease runs from the bottom edge to the top-right corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 12,
+        "instruction": "Fold point A onto point B. Call the point where it meets the right edge point H. Call the point where it meets the left edge point J.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 13,
+        "instruction": "Fold point C onto point D. Call the point where it meets the crease from step 3 point G. Call the point where it meets the top edge point I. Call the point where it meets the bottom edge point K.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 14,
+        "instruction": "Fold the bottom edge onto the crease from step 3, so the crease runs from the bottom-left corner to the right edge. Call the point where it meets the crease from step 11 point F.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 15,
+        "instruction": "Fold the left edge onto the crease from step 3, so the crease runs from the bottom-left corner to the top edge. Call the point where it meets the crease from step 10 point E.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 16,
+        "instruction": "Fold point E onto point C.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 17,
+        "instruction": "Fold point D onto point F.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 18,
+        "instruction": "Fold point B onto point E.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 19,
+        "instruction": "Fold point G onto point H.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 20,
+        "instruction": "Fold point G onto point I.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 21,
+        "instruction": "Fold point G onto point J.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 22,
+        "instruction": "Fold point G onto point K.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 23,
+        "instruction": "Fold point A onto point F.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 24,
+        "instruction": "Fold the crease from step 3 onto the crease from step 12, creasing only a short pinch where it meets the crease from step 20. Call that point L. Call the point where it meets the crease from step 22 point M. Call the point where it meets the crease from step 15 point N. Call the point where it meets the crease from step 11 point O.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 25,
+        "instruction": "Fold through point L, with the bottom edge folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 26,
+        "instruction": "Fold through point M, with the bottom edge folded onto itself. Call the point where it meets the crease from step 10 point Q.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 27,
+        "instruction": "Fold through point N, with the left edge folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 28,
+        "instruction": "Fold through point O, with the left edge folded onto itself. Call the point where it meets the crease from step 15 point P.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 29,
+        "instruction": "Fold through point P, with the crease from step 3 folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 30,
+        "instruction": "Fold through point Q, with the crease from step 3 folded onto itself.",
+        "label": null
+      }
+    ],
+    "steps": [
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the bottom-right corner.",
+          "the bottom-left corner",
+          "the bottom-right corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the bottom-right corner.",
+          "the bottom-left corner",
+          "the bottom-right corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the bottom-right corner.",
+          "the bottom-left corner",
+          "the bottom-right corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the top-left corner.",
+          "the bottom-left corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the top-left corner.",
+          "the bottom-left corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the top-left corner.",
+          "the bottom-left corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-right corner onto the top-left corner.",
+          "the bottom-right corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-right corner onto the top-left corner.",
+          "the bottom-right corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-right corner onto the top-left corner.",
+          "the bottom-right corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the crease from step 3 onto the crease from step 2.",
+          "the crease from step 3",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the crease from step 3 onto the crease from step 1.",
+          "the crease from step 3",
+          "the crease from step 1"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the right edge onto the crease from step 2.",
+          "the right edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the right edge onto the crease from step 2.",
+          "the right edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the left edge onto the crease from step 2.",
+          "the left edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the left edge onto the crease from step 2.",
+          "the left edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the left edge onto the crease from step 2.",
+          "the left edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the left edge onto the crease from step 2.",
+          "the left edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the right edge onto the crease from step 2.",
+          "the right edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the right edge onto the crease from step 2.",
+          "the right edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top edge onto the crease from step 3.",
+          "the top edge",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the right edge onto the crease from step 3.",
+          "the right edge",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point A onto point B.",
+          "point A",
+          "point B"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point C onto point D.",
+          "point C",
+          "point D"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom edge onto the crease from step 3.",
+          "the bottom edge",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the left edge onto the crease from step 3.",
+          "the left edge",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point E onto point C.",
+          "point E",
+          "point C"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point D onto point F.",
+          "point D",
+          "point F"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point B onto point E.",
+          "point B",
+          "point E"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point G onto point H.",
+          "point G",
+          "point H"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point G onto point I.",
+          "point G",
+          "point I"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point G onto point J.",
+          "point G",
+          "point J"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point G onto point K.",
+          "point G",
+          "point K"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point A onto point F.",
+          "point A",
+          "point F"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the crease from step 3 onto the crease from step 12.",
+          "the crease from step 3",
+          "the crease from step 12"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the crease from step 3 onto the crease from step 12.",
+          "the crease from step 3",
+          "the crease from step 12"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the crease from step 3 onto the crease from step 12.",
+          "the crease from step 3",
+          "the crease from step 12"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the crease from step 3 onto the crease from step 12.",
+          "the crease from step 3",
+          "the crease from step 12"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point L, with the bottom edge folded onto itself.",
+          "point L",
+          "the bottom edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point M, with the bottom edge folded onto itself.",
+          "point M",
+          "the bottom edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point N, with the left edge folded onto itself.",
+          "point N",
+          "the left edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point O, with the left edge folded onto itself.",
+          "point O",
+          "the left edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point P, with the crease from step 3 folded onto itself.",
+          "point P",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point Q, with the crease from step 3 folded onto itself.",
+          "point Q",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": []
+      },
+      {
+        "label": null,
+        "sentences": []
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      }
+    ]
+  },
+  "kabuto": {
+    "creasing": [
+      {
+        "description": null,
+        "id": 1,
+        "instruction": "Fold the bottom-left corner onto the bottom-right corner.",
+        "label": null
+      },
+      {
+        "description": "It meets the top edge, one half of the way along it from the top-right corner.",
+        "id": 2,
+        "instruction": "Fold the top edge onto the crease from step 1, so the crease runs from the left edge to the top edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 3,
+        "instruction": "Fold the bottom-left corner onto the top-right corner, creasing only a short pinch where it meets the crease from step 2. Call that point A. Call the point where it meets the crease from step 1 point D.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 4,
+        "instruction": "Fold the top edge onto the crease from step 2, so the crease runs from the bottom edge to the top edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 5,
+        "instruction": "Fold point A onto the right edge, with the bottom edge folded onto itself. Call the point where it meets the crease from step 4 point B.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 6,
+        "instruction": "Fold through point B, with the crease from step 4 folded onto itself. Call the point where it meets the right edge point C. Call the point where it meets the crease from step 3 point F.",
+        "label": null
+      },
+      {
+        "description": "It meets the bottom edge, three eighths of the way along it from the bottom-right corner.",
+        "id": 7,
+        "instruction": "Fold the bottom edge onto the crease from step 5, so the crease runs from the bottom edge to the right edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 8,
+        "instruction": "Fold point C onto the top edge and point D onto the crease from step 4 together, so the crease runs from the bottom edge to the top edge. Call the point where it meets the crease from step 3 point E. Call the point where it meets the crease from step 1 point G.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 9,
+        "instruction": "Fold through point E, with the crease from step 4 folded onto itself.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 10,
+        "instruction": "Fold point G onto the left edge, with the crease passing through point F, so the crease runs from the bottom edge to the top edge.",
+        "label": null
+      }
+    ],
+    "steps": [
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the bottom-right corner.",
+          "the bottom-left corner",
+          "the bottom-right corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top edge onto the crease from step 1.",
+          "the top edge",
+          "the crease from step 1"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the top-right corner.",
+          "the bottom-left corner",
+          "the top-right corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the top-right corner.",
+          "the bottom-left corner",
+          "the top-right corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the top-right corner.",
+          "the bottom-left corner",
+          "the top-right corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the top-right corner.",
+          "the bottom-left corner",
+          "the top-right corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top edge onto the crease from step 2.",
+          "the top edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point A onto the right edge, with the bottom edge folded onto itself.",
+          "point A",
+          "the right edge",
+          "the bottom edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point B, with the crease from step 4 folded onto itself.",
+          "point B",
+          "the crease from step 4"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom edge onto the crease from step 5.",
+          "the bottom edge",
+          "the crease from step 5"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point C onto the top edge and point D onto the crease from step 4 together.",
+          "point C",
+          "the top edge",
+          "point D",
+          "the crease from step 4"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold through point E, with the crease from step 4 folded onto itself.",
+          "point E",
+          "the crease from step 4"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point G onto the left edge, with the crease passing through point F.",
+          "point F",
+          "point G",
+          "the left edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": []
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point H onto point I.",
+          "point H",
+          "point I"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the edge",
+          "the edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "the crease",
+          "the crease"
+        ]
+      }
+    ]
+  },
+  "kabuto-guided": {
+    "creasing": [
+      {
+        "description": "It meets the bottom edge, one half of the way along it from the bottom-left corner.",
+        "id": 1,
+        "instruction": "Fold the bottom-left corner onto the bottom-right corner.",
+        "label": null
+      },
+      {
+        "description": "It meets the left edge, one half of the way along it from the bottom-left corner.",
+        "id": 2,
+        "instruction": "Fold the bottom-left corner onto the top-left corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 3,
+        "instruction": "Fold the bottom-right corner onto the top-left corner.",
+        "label": null
+      },
+      {
+        "description": "It meets the bottom edge, one half of the way along it from the bottom-left corner.",
+        "id": 4,
+        "instruction": "Fold the left edge onto the crease from step 2, so the crease runs from the bottom edge to the left edge. Call the point where it meets the crease from step 3 point B.",
+        "label": null
+      },
+      {
+        "description": "It meets the bottom edge, one half of the way along it from the bottom-left corner.",
+        "id": 5,
+        "instruction": "Fold the right edge onto the crease from step 2, so the crease runs from the bottom edge to the right edge.",
+        "label": null
+      },
+      {
+        "description": "It meets the top edge, one half of the way along it from the top-left corner.",
+        "id": 6,
+        "instruction": "Fold the right edge onto the crease from step 2, so the crease runs from the right edge to the top edge. Call the point where it meets the right edge point A. Call the point where it meets the crease from step 3 point E.",
+        "label": null
+      },
+      {
+        "description": "It meets the top edge, one half of the way along it from the top-left corner.",
+        "id": 7,
+        "instruction": "Fold the left edge onto the crease from step 2, so the crease runs from the left edge to the top edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 8,
+        "instruction": "Fold point A onto point B, creasing only a short pinch where it meets the bottom edge. Call that point C.",
+        "label": null
+      },
+      {
+        "description": "It meets the bottom edge, one quarter of the way along it from the bottom-right corner.",
+        "id": 9,
+        "instruction": "Fold the bottom-right corner onto the crease from step 5, with the crease passing through point C, so the crease runs from the bottom edge to the right edge. Call the point where it meets the right edge point D.",
+        "label": null
+      },
+      {
+        "description": "It meets the bottom edge, three eighths of the way along it from the bottom-right corner.",
+        "id": 10,
+        "instruction": "Fold the crease from step 5 onto the crease from step 9, so the crease runs from the bottom edge to the right edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 11,
+        "instruction": "Fold point D onto the crease from step 3, with the crease passing through point B, so the crease runs from the left edge to the right edge. Call the point where it meets the crease from step 2 point G.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 12,
+        "instruction": "Fold point C onto the crease from step 3, with the crease passing through point E, so the crease runs from the bottom edge to the top edge. Call the point where it meets the crease from step 1 point F.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 13,
+        "instruction": "Fold point F onto the top edge, with the crease passing through point E, so the crease runs from the left edge to the right edge.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 14,
+        "instruction": "Fold point G onto the left edge, with the crease passing through point B, so the crease runs from the bottom edge to the top edge.",
+        "label": null
+      }
+    ],
+    "steps": [
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the bottom-right corner.",
+          "the bottom-left corner",
+          "the bottom-right corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the bottom-right corner.",
+          "the bottom-left corner",
+          "the bottom-right corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the top-left corner.",
+          "the bottom-left corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the top-left corner.",
+          "the bottom-left corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-right corner onto the top-left corner.",
+          "the bottom-right corner",
+          "the top-left corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the left edge onto the crease from step 2.",
+          "the left edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the left edge onto the crease from step 2.",
+          "the left edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the right edge onto the crease from step 2.",
+          "the right edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the right edge onto the crease from step 2.",
+          "the right edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the right edge onto the crease from step 2.",
+          "the right edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the left edge onto the crease from step 2.",
+          "the left edge",
+          "the crease from step 2"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point A onto point B.",
+          "point A",
+          "point B"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-right corner onto the crease from step 5, with the crease passing through point C.",
+          "point C",
+          "the bottom-right corner",
+          "the crease from step 5"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the crease from step 5 onto the crease from step 9.",
+          "the crease from step 5",
+          "the crease from step 9"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point D onto the crease from step 3, with the crease passing through point B.",
+          "point B",
+          "point D",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point C onto the crease from step 3, with the crease passing through point E.",
+          "point E",
+          "point C",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point F onto the top edge, with the crease passing through point E.",
+          "point E",
+          "point F",
+          "the top edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold point G onto the left edge, with the crease passing through point B.",
+          "point B",
+          "point G",
+          "the left edge"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": []
+      }
+    ]
+  },
+  "r069-s07-guided": {
+    "creasing": [
+      {
+        "description": null,
+        "id": 1,
+        "instruction": "Fold the bottom-left corner onto the top-right corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 2,
+        "instruction": "Fold the left edge onto the crease from step 1, so the crease runs from the bottom edge to the top-left corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 3,
+        "instruction": "Fold the top edge onto the crease from step 1, so the crease runs from the right edge to the top-left corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 4,
+        "instruction": "Fold the crease from step 1 onto the crease from step 3, so the crease runs from the right edge to the top-left corner.",
+        "label": null
+      },
+      {
+        "description": null,
+        "id": 5,
+        "instruction": null,
+        "label": "By eye"
+      },
+      {
+        "description": null,
+        "id": 6,
+        "instruction": null,
+        "label": "By eye"
+      },
+      {
+        "description": null,
+        "id": 7,
+        "instruction": null,
+        "label": "By eye"
+      },
+      {
+        "description": null,
+        "id": 8,
+        "instruction": null,
+        "label": "By eye"
+      },
+      {
+        "description": null,
+        "id": 9,
+        "instruction": null,
+        "label": "By eye"
+      }
+    ],
+    "steps": [
+      {
+        "label": null,
+        "sentences": [
+          "Fold the bottom-left corner onto the top-right corner.",
+          "the bottom-left corner",
+          "the top-right corner"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the left edge onto the crease from step 1.",
+          "the left edge",
+          "the crease from step 1"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the top edge onto the crease from step 1.",
+          "the top edge",
+          "the crease from step 1"
+        ]
+      },
+      {
+        "label": null,
+        "sentences": [
+          "Fold the crease from step 1 onto the crease from step 3.",
+          "the crease from step 1",
+          "the crease from step 3"
+        ]
+      },
+      {
+        "label": "By eye",
+        "sentences": []
+      },
+      {
+        "label": "By eye",
+        "sentences": []
+      },
+      {
+        "label": "By eye",
+        "sentences": []
+      },
+      {
+        "label": "By eye",
+        "sentences": []
+      },
+      {
+        "label": "By eye",
+        "sentences": []
+      },
+      {
+        "label": null,
+        "sentences": []
+      }
+    ]
+  }
+}

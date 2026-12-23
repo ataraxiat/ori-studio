@@ -591,6 +591,8 @@ export function readPlan(json: unknown): Plan {
     fail('plan.version', `this build reads plan version ${SUPPORTED_PLAN_VERSION}, not ${version}`);
   }
   const steps = list(source.steps, 'plan.steps').map((s, i) => step(s, `plan.steps[${i}]`));
+  const creasing = optional(source, 'creasing', 'plan', creasingPlan);
+  namedCreasesAreMade(steps, creasing);
   return {
     version,
     tool_version: text(source.tool_version, 'plan.tool_version'),
@@ -600,7 +602,7 @@ export function readPlan(json: unknown): Plan {
     status: oneOf(source.status, PLAN_STATUSES, 'plan.status'),
     start: oneOf<StartSide>(source.start, START_SIDES, 'plan.start'),
     steps,
-    creasing: optional(source, 'creasing', 'plan', creasingPlan),
+    creasing,
     flat_lines: source.flat_lines === undefined ? [] : list(source.flat_lines, 'plan.flat_lines'),
     summary: summary(source.summary, 'plan.summary'),
     stop: optional(source, 'stop', 'plan', stop),
@@ -613,6 +615,32 @@ export function readPlan(json: unknown): Plan {
           ),
     failure: optional(source, 'failure', 'plan', text),
   };
+}
+
+/**
+ * Every crease a sentence names by its step (`made_by`) is one the creasing
+ * plan makes, so every output can number the step that made it.
+ */
+function namedCreasesAreMade(steps: readonly Step[], creasing: CreasingPlan | null): void {
+  const made = new Set((creasing?.steps ?? []).map((step) => step.id));
+  const visit = (value: unknown, path: string): void => {
+    if (Array.isArray(value)) {
+      value.forEach((item, i) => visit(item, `${path}[${i}]`));
+      return;
+    }
+    if (value === null || typeof value !== 'object') return;
+    const part = value as Record<string, unknown>;
+    if (part.kind === 'crease' && typeof part.made_by === 'number' && !made.has(part.made_by)) {
+      fail(`${path}.made_by`, 'names a crease no creasing step makes');
+    }
+    for (const [key, item] of Object.entries(part)) visit(item, `${path}.${key}`);
+  };
+  steps.forEach((step, i) => visit(step.locating, `plan.steps[${i}].locating`));
+  creasing?.steps.forEach((step, i) => {
+    visit(step.how, `plan.creasing.steps[${i}].how`);
+    visit(step.description, `plan.creasing.steps[${i}].description`);
+  });
+  creasing?.marks.forEach((mark, i) => visit(mark.through, `plan.creasing.marks[${i}].through`));
 }
 
 /**

@@ -637,6 +637,14 @@
       "diagram": "图解",
       "foldSequence": "折叠序列"
     },
+    "collapse": {
+      "mountains_other": "{{count}} 条山折线",
+      "sharpenBoth": "收拢之前，先把每条折痕重新压实：先压{{first}}，再压{{second}}。",
+      "sharpenOne": "收拢之前，先把每条折痕重新压实：{{group}}。",
+      "together": "然后沿这些折痕把纸收拢成完成形。",
+      "valleys_other": "{{count}} 条谷折线"
+    },
+    "finished": "完成的作品。",
     "foldTitle": "折纸说明",
     "forms": {
       "back": "折好的形态 {{number}} 的背面",
@@ -672,6 +680,7 @@
       "cards": "无法将卡片添加到图解。",
       "diagram": "图解无法接收这些步骤。",
       "draft": "无法生成折叠序列。第 {{step}} 步。",
+      "draftNoStep": "无法生成折叠序列。",
       "noCards": "此方案不含预折。",
       "noPlan": "没有可据以生成的方案。",
       "notAdded": "无法添加折叠序列。",
@@ -695,7 +704,6 @@
     "refusal": {
       "noFinishedForm": "没有为此折痕图找到折好的形态。",
       "noPattern": "没有可生成说明的折痕图。",
-      "unavailable": "此版本不支持“生成说明”。",
       "unreadable": "无法读取该方案，因此未使用。"
     },
     "stage": {
@@ -717,7 +725,9 @@
     "step": {
       "along": "沿着{{part}}。",
       "base": "折出{{base}}",
+      "byEye": "按图解中此步骤图片所示的线，凭目测折叠。",
       "collapse": "将已折出折痕的纸张塌折",
+      "pinch": "压出短折痕",
       "precrease": "折出折痕",
       "repeat_other": "重复该步骤（共 {{count}} 份）",
       "turnOver": "翻转纸张"
@@ -726,10 +736,12 @@
       "heading": "步骤"
     },
     "stop": {
+      "baseWithoutSearch": "完成形是已知的基本形，按其保存的序列折叠。",
       "complete": "搜索到达了平整的纸张或已知的基本形。",
       "exhausted": "搜索已没有可尝试的步骤。",
       "finalProofFailed": "整个步骤序列的最终检查未通过。",
       "noFinishedForm": "引擎没有找到折好的形态。",
+      "noSearch": "此版本不搜索有名称的折法，因此没有尝试。",
       "stateLimit": "搜索达到了状态数上限。",
       "stopped": "搜索已停止，方案由已找到的内容生成。",
       "timeLimit": "搜索达到了时间上限。"
@@ -748,6 +760,7 @@
       "cards": "将预折卡片加入图解",
       "diagram": "图解",
       "foldRefused": "无法生成折叠序列。第 {{step}} 步：{{reason}}",
+      "foldRefusedNoStep": "无法生成折叠序列：{{reason}}",
       "foldSequence": "折叠序列",
       "make": "生成说明",
       "makeAgain": "重新生成",

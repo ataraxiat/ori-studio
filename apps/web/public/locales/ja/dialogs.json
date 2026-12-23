@@ -637,6 +637,14 @@
       "diagram": "折り図",
       "foldSequence": "折りの手順"
     },
+    "collapse": {
+      "mountains_other": "{{count}} 本の山折り",
+      "sharpenBoth": "まとめて折る前に、すべての折り筋をしっかり付け直します。まず{{first}}、次に{{second}}。",
+      "sharpenOne": "まとめて折る前に、すべての折り筋をしっかり付け直します：{{group}}。",
+      "together": "それから、その折り筋に沿って紙をまとめて折り、完成形にします。",
+      "valleys_other": "{{count}} 本の谷折り"
+    },
+    "finished": "完成した作品。",
     "foldTitle": "折り方の手順",
     "forms": {
       "back": "完成形 {{number}} の裏",
@@ -672,6 +680,7 @@
       "cards": "カードを折り図に追加できませんでした。",
       "diagram": "折り図にステップを追加できませんでした。",
       "draft": "折りの手順を作成できませんでした。ステップ {{step}}。",
+      "draftNoStep": "折り手順を作成できませんでした。",
       "noCards": "この計画には下折りがありません。",
       "noPlan": "作成元になる計画がありません。",
       "notAdded": "折りの手順を追加できませんでした。",
@@ -695,7 +704,6 @@
     "refusal": {
       "noFinishedForm": "この展開図の完成形は見つかりませんでした。",
       "noPattern": "折り方を作成する展開図がありません。",
-      "unavailable": "この版では「折り方を作成」は利用できません。",
       "unreadable": "計画を読み取れなかったため、使用しませんでした。"
     },
     "stage": {
@@ -717,7 +725,9 @@
     "step": {
       "along": "{{part}}に沿って。",
       "base": "{{base}}を折る",
+      "byEye": "この手順の図解の図が示す線に沿って、目分量で折ります。",
       "collapse": "折り線のついた紙を畳む",
+      "pinch": "短い印を付ける",
       "precrease": "折り線をつける",
       "repeat_other": "同じ折りを繰り返す（{{count}} 回分）",
       "turnOver": "紙を裏返す"
@@ -726,10 +736,12 @@
       "heading": "ステップ"
     },
     "stop": {
+      "baseWithoutSearch": "完成形は既知の基本形で、保存された手順で折ります。",
       "complete": "探索は平らな紙または既知の基本形に到達しました。",
       "exhausted": "探索で試せる手順がなくなりました。",
       "finalProofFailed": "手順全体の最終確認に失敗しました。",
       "noFinishedForm": "エンジンは完成形を見つけられませんでした。",
+      "noSearch": "この版は名前の付いた折り方を探さないため、試していません。",
       "stateLimit": "探索が状態数の上限に達しました。",
       "stopped": "探索は停止され、見つかった内容から手順が作られました。",
       "timeLimit": "探索が制限時間に達しました。"
@@ -748,6 +760,7 @@
       "cards": "下折りカードを折り図に追加",
       "diagram": "折り図",
       "foldRefused": "折りの手順を作成できませんでした。ステップ {{step}}：{{reason}}",
+      "foldRefusedNoStep": "折り手順を作成できませんでした：{{reason}}",
       "foldSequence": "折りの手順",
       "make": "折り方を作成",
       "makeAgain": "もう一度作成",

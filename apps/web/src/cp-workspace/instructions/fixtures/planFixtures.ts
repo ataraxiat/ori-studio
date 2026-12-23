@@ -3,7 +3,7 @@
  * one per plan status, and a labelled variant of the kabuto's. Read as JSON,
  * never typed: a test passes them through `readPlan`, as the session's answer is.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -16,6 +16,32 @@ function load(name: string): Json {
 export const kabutoPlanJson = (): Json => load('kabuto');
 export const cranePlanJson = (): Json => load('crane');
 export const frogLilyPlanJson = (): Json => load('frog-lily');
+
+/**
+ * Guided-collapse-only plans (spec 8.4) from this build's sequencer, the first
+ * listed order of each: `cargo run --release -p oristudio-sequence --bin
+ * cp-instructions-report -- --set tests/fixtures/flat-folder/kabuto.fold
+ * tests/fixtures/flat-folder/r069-s07.fold --orders 2 --no-pictures`. The
+ * r069-s07 plan has five creases located by eye.
+ */
+export const kabutoGuidedPlanJson = (): Json => load('kabuto-guided');
+export const r069GuidedPlanJson = (): Json => load('r069-s07-guided');
+
+/** Every plan fixture, by name. */
+export function planFixtures(): Record<string, Json> {
+  const names = readdirSync(import.meta.dirname)
+    .filter((file) => file.endsWith('.plan.json'))
+    .map((file) => file.slice(0, -'.plan.json'.length));
+  return Object.fromEntries(names.map((name) => [name, load(name)]));
+}
+
+/**
+ * The words the sequencer gives each fixture's steps, written by
+ * `crates/oristudio-sequence/tests/sentences.rs` (`UPDATE_PLAN_SENTENCES=1`).
+ */
+export function storedSentences(): Record<string, Json> {
+  return JSON.parse(readFileSync(join(import.meta.dirname, 'sentences.json'), 'utf8'));
+}
 
 export const APPROXIMATE_PERCENT = 3.25;
 

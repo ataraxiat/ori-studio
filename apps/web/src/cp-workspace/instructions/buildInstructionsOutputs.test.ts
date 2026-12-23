@@ -13,6 +13,9 @@ import { recordOf, type InstructionsRecord } from './instructionsRecord';
 import type { FoldDraft } from './planTypes';
 import { readPlan } from './readPlan';
 import { labelledKabutoPlanJson } from './fixtures/planFixtures';
+import i18n from '../../i18n';
+
+const t = i18n.t.bind(i18n);
 
 const BUILD = { planVersion: 1, toolVersion: '0.14.0', engineVersion: 10, moveSearch: true };
 const VALLEY = writeFoldOp(valleyAt(0.5)) as FoldDraft['steps'][number]['op'];
@@ -28,9 +31,21 @@ function labelledMove() {
   return { json, moveIndex: json.steps.indexOf(move) as number };
 }
 
+/** With no creasing plan, no step made a crease a sentence could name by its step. */
+function unnameCreases(value: unknown): void {
+  if (Array.isArray(value)) return value.forEach(unnameCreases);
+  if (value === null || typeof value !== 'object') return;
+  const part = value as Record<string, unknown>;
+  if (part.kind === 'crease' && 'made_by' in part) part.made_by = null;
+  Object.values(part).forEach(unnameCreases);
+}
+
 function recordWith(creasing = true): { record: InstructionsRecord; moveIndex: number } {
   const { json, moveIndex } = labelledMove();
-  if (!creasing) json.creasing = null;
+  if (!creasing) {
+    json.creasing = null;
+    unnameCreases(json.steps);
+  }
   const plan = readPlan(json);
   const draft: FoldDraft = {
     paper: { shape: { kind: 'square' }, startSide: 'front' },
@@ -46,6 +61,8 @@ function fakeDeps(log: string[] = []) {
   const pulledCards: number[] = [];
   let shown: string | null = null;
   const deps: OutputDeps = {
+    t,
+    diagramStepCount: () => 0,
     foldTitle: 'Instructions',
     now: () => 7,
     appendFoldSequence: (held) => {
@@ -127,8 +144,9 @@ describe('buildFoldSequence', () => {
     expect(result.outputs[0]!.sequenceId).toMatch(/^fold-/);
   });
 
-  it('adds nothing when the draft was refused, and names the step', () => {
+  it('adds nothing when the draft was refused, and names the step as the dialog numbers it', () => {
     const { record } = recordWith();
+    // Plan step 5 is the last pinch of the kabuto's third crease.
     const refused = {
       ...record,
       foldDraft: { refused: { step: 5, reason: 'the fold landed differently' } },
@@ -138,7 +156,7 @@ describe('buildFoldSequence', () => {
     expect(buildFoldSequence(refused, deps)).toEqual({
       status: 'refused',
       reason: 'fold-draft-refused',
-      step: 5,
+      step: 3,
     });
     expect(log).toEqual([]);
   });
@@ -180,7 +198,10 @@ describe('buildDiagram', () => {
     const { deps, captured } = fakeDeps(log);
     await buildDiagram(record, deps);
     expect(log).toEqual(['append', 'capture', 'fold']);
-    expect(captured[0]!.requests).toHaveLength(record.plan.steps.length);
+    expect(captured[0]!.requests).toEqual([
+      ...record.plan.steps.map((_, i) => i),
+      record.plan.steps.length - 1,
+    ]);
   });
 
   it('writes each Fold step’s text through draftText, keeping the plan’s label', async () => {
@@ -189,8 +210,9 @@ describe('buildDiagram', () => {
     await buildDiagram(record, deps);
     const texts = pulledEntries[0]!.map((entry) => ('kind' in entry ? null : entry.text));
     expect(texts).toContain(`Fold words ${moveIndex} (By eye)`);
-    const plain = texts.filter((text) => text !== null && !text.includes('By eye'));
-    expect(plain.length).toBe(texts.length - 1);
+    expect(texts.at(-1)).toBe('The finished model.');
+    const plain = texts.slice(0, -1).filter((text) => text !== null && !text.includes('By eye'));
+    expect(plain.length).toBe(texts.length - 2);
     for (const text of plain) expect(text).toMatch(/^Fold words \d+$/);
   });
 
@@ -239,7 +261,7 @@ describe('buildDiagram', () => {
     await expect(buildDiagram(refused, deps)).resolves.toEqual({
       status: 'refused',
       reason: 'fold-draft-refused',
-      step: 2,
+      step: 3,
     });
     expect(log).toEqual([]);
   });

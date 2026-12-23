@@ -23,13 +23,11 @@ import type {
   SearchProgress,
   SequenceCapabilities,
 } from '../cp-workspace/instructions/instructionsPort';
-import { isSequenceUnavailableError } from '../cp-workspace/instructions/instructionsPort';
 import { openSequenceSession, readSequenceCapabilities } from './sequenceSessionAdapter';
 
 let session: InstructionsSessionPort | null = null;
 
 function normalizeError(error: unknown): { code: string; message: string } {
-  if (isSequenceUnavailableError(error)) return { code: error.code, message: error.message };
   if (error && typeof error === 'object' && 'code' in error && 'message' in error) {
     const { code, message } = error as { code: unknown; message: unknown };
     if (typeof code === 'string' && typeof message === 'string') return { code, message };

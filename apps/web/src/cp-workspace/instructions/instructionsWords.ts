@@ -12,7 +12,7 @@ import type { OutputRefusal } from './buildInstructionsOutputs';
 import type { RunRefusal, VerbRefusal } from './instructionsDialogStore';
 import type { BuiltOutputKind } from './instructionsRecord';
 import type { InstructionsStage } from './runInstructions';
-import type { Plan, PlanStatus, StopReason } from './planTypes';
+import type { Plan, PlanOp, PlanStatus, StopReason } from './planTypes';
 
 export function statusTitle(t: TFunction, status: PlanStatus): string {
   switch (status) {
@@ -52,7 +52,24 @@ export function statusMeaning(t: TFunction, status: PlanStatus): string {
   }
 }
 
-export function stopReasonWords(t: TFunction, reason: StopReason): string {
+/**
+ * Why the search ended. A build without move search (spec 8.4) tries no
+ * named move, so its search ends at once: it found a known base, or nothing
+ * to try, and says so rather than describing a search.
+ */
+export function stopReasonWords(t: TFunction, reason: StopReason, moveSearch: boolean): string {
+  if (!moveSearch && reason === 'complete') {
+    return t(
+      'dialogs:instructions.stop.baseWithoutSearch',
+      'The finished form is a known base, folded from its stored sequence.'
+    );
+  }
+  if (!moveSearch && reason === 'exhausted') {
+    return t(
+      'dialogs:instructions.stop.noSearch',
+      'No named moves were tried, because this build does not search for them.'
+    );
+  }
   switch (reason) {
     case 'complete':
       return t(
@@ -81,7 +98,11 @@ export function stopReasonWords(t: TFunction, reason: StopReason): string {
 }
 
 /** The summary: how the creases were explained, and the final proof. */
-export function summaryWords(t: TFunction, plan: Pick<Plan, 'summary'>): string[] {
+export function summaryWords(
+  t: TFunction,
+  plan: Pick<Plan, 'summary'>,
+  moveSearch: boolean
+): string[] {
   const { summary } = plan;
   const lines = [
     t('dialogs:instructions.summary.creases', {
@@ -115,16 +136,79 @@ export function summaryWords(t: TFunction, plan: Pick<Plan, 'summary'>): string[
       })
     );
   }
-  lines.push(stopReasonWords(t, summary.stop_reason));
+  lines.push(stopReasonWords(t, summary.stop_reason, moveSearch));
   return lines;
 }
 
 /** Why a failed plan failed, in the engine's words when it gave any. */
 export function failureWords(
   t: TFunction,
-  plan: Pick<Plan, 'refusal' | 'failure' | 'summary'>
+  plan: Pick<Plan, 'refusal' | 'failure' | 'summary'>,
+  moveSearch: boolean
 ): string {
-  return plan.refusal?.message ?? plan.failure ?? stopReasonWords(t, plan.summary.stop_reason);
+  return (
+    plan.refusal?.message ??
+    plan.failure ??
+    stopReasonWords(t, plan.summary.stop_reason, moveSearch)
+  );
+}
+
+/** The mountains and valleys a guided collapse folds, by the letter each is named with. */
+function collapseLetters(op: PlanOp): { mountains: number; valleys: number } | null {
+  const named = op.op === 'collapse' ? (op.named as { creases?: unknown } | undefined) : undefined;
+  if (!named || !Array.isArray(named.creases)) return null;
+  const to = named.creases.map((crease) => (crease as { to?: unknown }).to);
+  return {
+    mountains: to.filter((letter) => letter === 'mountain').length,
+    valleys: to.filter((letter) => letter === 'valley').length,
+  };
+}
+
+/**
+ * What the guided collapse step says (spec 6.4): sharpen its creases first,
+ * mountains and valleys apart. Null when the step is not a collapse.
+ */
+export function collapseWords(t: TFunction, op: PlanOp): string | null {
+  const letters = collapseLetters(op);
+  if (!letters) return null;
+  const groups = [
+    letters.mountains > 0
+      ? t('dialogs:instructions.collapse.mountains', {
+          count: letters.mountains,
+          defaultValue_one: 'the mountain fold',
+          defaultValue_other: 'the {{count}} mountain folds',
+        })
+      : null,
+    letters.valleys > 0
+      ? t('dialogs:instructions.collapse.valleys', {
+          count: letters.valleys,
+          defaultValue_one: 'the valley fold',
+          defaultValue_other: 'the {{count}} valley folds',
+        })
+      : null,
+  ].filter((group): group is string => group !== null);
+  if (groups.length === 0) return null;
+  const sharpen =
+    groups.length === 2
+      ? t(
+          'dialogs:instructions.collapse.sharpenBoth',
+          'Before collapsing, sharpen every crease: first {{first}}, then {{second}}.',
+          { first: groups[0], second: groups[1] }
+        )
+      : t(
+          'dialogs:instructions.collapse.sharpenOne',
+          'Before collapsing, sharpen every crease: {{group}}.',
+          { group: groups[0] }
+        );
+  return `${sharpen} ${t(
+    'dialogs:instructions.collapse.together',
+    'Then collapse the paper along them into the finished form.'
+  )}`;
+}
+
+/** The last picture of a Diagram the instructions build: the finished model. */
+export function finishedWords(t: TFunction): string {
+  return t('dialogs:instructions.finished', 'The finished model.');
 }
 
 export function stageWords(t: TFunction, stage: InstructionsStage): string {
@@ -155,11 +239,6 @@ export function runRefusalWords(t: TFunction, refusal: RunRefusal): string {
       return t(
         'dialogs:instructions.refusal.noFinishedForm',
         'No finished form was found for this crease pattern.'
-      );
-    case 'sequence_unavailable':
-      return t(
-        'dialogs:instructions.refusal.unavailable',
-        'Make instructions is not available in this build.'
       );
     case 'plan_unreadable':
       return t(
@@ -210,13 +289,13 @@ const OUTPUT_REFUSALS: Record<
 
 export function verbRefusalWords(t: TFunction, refusal: VerbRefusal): string {
   if (refusal.reason === 'fold-draft-refused') {
-    return t(
-      'dialogs:instructions.outputRefusal.draft',
-      'The Fold sequence could not be made. Step {{step}}.',
-      {
-        step: (refusal.step ?? 0) + 1,
-      }
-    );
+    return refusal.step === undefined
+      ? t('dialogs:instructions.outputRefusal.draftNoStep', 'The Fold sequence could not be made.')
+      : t(
+          'dialogs:instructions.outputRefusal.draft',
+          'The Fold sequence could not be made. Step {{step}}.',
+          { step: refusal.step }
+        );
   }
   return OUTPUT_REFUSALS[refusal.reason](t);
 }

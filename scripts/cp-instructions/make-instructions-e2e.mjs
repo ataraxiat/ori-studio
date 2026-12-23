@@ -183,6 +183,7 @@ function planOfRecord() {
   return (async () => {
     const records = await import('/src/cp-workspace/instructions/instructionsRecordStore.ts');
     const wording = await import('/src/cp-workspace/instructions/stepWording.ts');
+    const shown = await import('/src/cp-workspace/instructions/instructionSteps.ts');
     const serial = window.__treemakerWorkspaceStore.getState().oristudioCpDocument.loadSerial;
     const record = records.instructionsRecordOf(serial);
     if (!record) return null;
@@ -198,6 +199,7 @@ function planOfRecord() {
       status: plan.status,
       stopReason: plan.summary.stop_reason,
       steps: plan.steps.length,
+      shownSteps: shown.instructionSteps(plan).length,
       kinds: [...new Set(plan.steps.map((step) => step.kind.kind))],
       creasingSteps: plan.creasing?.steps.length ?? 0,
       stepLabels,
@@ -349,7 +351,10 @@ async function leg() {
   summary.plan = await page.evaluate(planOfRecord);
   check(summary.plan !== null, 'the run kept a record of its plan');
   check(summary.plan?.status === summary.statusShown, 'the dialog shows the plan’s own status');
-  check(summary.rows === summary.plan?.steps, 'the dialog lists every step of the plan');
+  check(
+    summary.rows === summary.plan?.shownSteps,
+    'the dialog lists every step the Diagram shows: each crease once, then the steps after them'
+  );
   check(
     summary.plan?.status === 'collapse_only' ||
       (summary.plan?.status === 'move_by_move' && !summary.plan.kinds.includes('move')),
