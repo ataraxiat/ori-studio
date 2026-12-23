@@ -45,7 +45,10 @@ export interface FakeOptions {
 }
 
 export function keptPlanAnswer(): CompleteAnswer {
-  return { plan: kabutoPlanJson(), foldDraft: { steps: [] } };
+  return {
+    plan: kabutoPlanJson(),
+    foldDraft: { paper: { shape: { kind: 'square' }, startSide: 'front' }, steps: [] },
+  };
 }
 
 export function fakePort(options: FakeOptions = {}): FakePort {

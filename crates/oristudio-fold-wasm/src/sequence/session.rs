@@ -14,7 +14,8 @@
 
 use std::time::Duration;
 
-use oristudio_sequence::fold_input::read_fold;
+use oristudio_fold::{CreasePatternInput, ImportSpace, SheetSegment};
+use oristudio_sequence::fold_input::{FoldPattern, read_fold};
 use oristudio_sequence::forms::{DEFAULT_ORDERS, FinishedForm, FormSet, OrderCount, Refusal};
 use oristudio_sequence::paint::{back_svg, front_svg};
 use oristudio_sequence::plan::{Plan, StopReason};
@@ -149,15 +150,28 @@ pub struct Session {
 }
 
 impl Session {
-    /// Read `fold_text`, import it on the flat sheet it adopts and list its
-    /// orders. `cp_json` is the same pattern as Edit holds it, which the
-    /// Layer order dialog folds.
+    /// Read `fold_text`, Edit's FOLD export of the pattern, import it on the
+    /// flat sheet it adopts and list its orders. `cp_json` is the same
+    /// pattern as Edit holds it, which the Layer order dialog folds.
+    ///
+    /// The text is in Edit's frame: the CP kernel's FOLD writer keeps the
+    /// kernel's y-down model coordinates, and Edit, Import CP and the dialog
+    /// read them back so ([`crate::io::kernel::input_of_model`]). `read_fold`
+    /// reads a FOLD file y-up, so its reading is Edit's pattern mirrored, and
+    /// a plan over it would put every crease where Edit has none. Its
+    /// segments are imported here as the kernel's model space, and its `F`
+    /// lines, kept in the text's coordinates, are put on the sheet the import
+    /// places them on.
     pub fn open(fold_text: &str, cp_json: &str, limits: Limits) -> Result<Session, OpenError> {
-        let pattern = read_fold(fold_text)
+        let read = read_fold(fold_text)
             .map_err(|error| OpenError::Refused(SessionRefusal::of(&Refusal::read(&error))))?;
+        let input = CreasePatternInput {
+            space: ImportSpace::Model,
+            segments: read.input.segments.clone(),
+        };
         let mut imports = Imports::new();
         let opened = imports
-            .open_read_fold(&pattern.input, cp_json.to_string(), &io::Limits::default())
+            .open_read_fold(&input, cp_json.to_string(), &io::Limits::default())
             .map_err(OpenError::Mistake)?;
         let opened = match opened {
             Outcome::Ok(opened) => opened,
@@ -174,6 +188,14 @@ impl Session {
         let (imported, completions) = imports
             .completed(opened.import)
             .map_err(OpenError::Mistake)?;
+        let on_sheet = |line: &SheetSegment| {
+            SheetSegment::new(imported.to_sheet(line.a), imported.to_sheet(line.b))
+        };
+        let pattern = FoldPattern {
+            flat_lines: read.flat_lines.iter().map(on_sheet).collect(),
+            input,
+            ..read
+        };
         let forms = FormSet::over(
             &pattern,
             imported.clone(),

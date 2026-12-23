@@ -32,7 +32,10 @@ function recordWith(creasing = true): { record: InstructionsRecord; moveIndex: n
   const { json, moveIndex } = labelledMove();
   if (!creasing) json.creasing = null;
   const plan = readPlan(json);
-  const draft: FoldDraft = { steps: plan.steps.map((_, planStep) => ({ planStep, op: VALLEY })) };
+  const draft: FoldDraft = {
+    paper: { shape: { kind: 'square' }, startSide: 'front' },
+    steps: plan.steps.map((_, planStep) => ({ planStep, op: VALLEY })),
+  };
   return { record: recordOf({ plan, foldDraft: draft }, 'rev', BUILD), moveIndex };
 }
 

@@ -23,7 +23,10 @@ function kabutoRecord(): InstructionsRecord {
   return recordOf(
     {
       plan: readPlan(kabutoPlanJson()),
-      foldDraft: { steps: [{ planStep: 2, op: { kind: 'valley' } }] },
+      foldDraft: {
+        paper: { shape: { kind: 'square' }, startSide: 'front' },
+        steps: [{ planStep: 2, op: { kind: 'valley' } }],
+      },
     },
     'rev-1',
     BUILD

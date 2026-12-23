@@ -638,6 +638,8 @@ export function writePlan(plan: Plan): unknown {
  */
 export function readFoldDraft(json: unknown, plan: Pick<Plan, 'steps'>): FoldDraft {
   const source = record(json, 'foldDraft');
+  const paper = record(source.paper, 'foldDraft.paper');
+  const shape = record(paper.shape, 'foldDraft.paper.shape');
   let last = -1;
   const steps = list(source.steps, 'foldDraft.steps').map((entry, i): FoldDraftStep => {
     const path = `foldDraft.steps[${i}]`;
@@ -648,9 +650,20 @@ export function readFoldDraft(json: unknown, plan: Pick<Plan, 'steps'>): FoldDra
     if (planStep < last) fail(`${path}.planStep`, 'is out of plan order');
     last = planStep;
     const op = record(item.op, `${path}.op`);
-    return { planStep, op: { ...op, kind: text(op.kind, `${path}.op.kind`) } };
+    const choices = optional(item, 'choices', path, record);
+    return {
+      planStep,
+      op: { ...op, kind: text(op.kind, `${path}.op.kind`) },
+      ...(choices ? { choices } : {}),
+    };
   });
-  return { steps };
+  return {
+    paper: {
+      shape: { ...shape, kind: text(shape.kind, 'foldDraft.paper.shape.kind') },
+      startSide: oneOf(paper.startSide, START_SIDES, 'foldDraft.paper.startSide'),
+    },
+    steps,
+  };
 }
 
 /** The label `step` should carry, read once so no caller derives it twice. */

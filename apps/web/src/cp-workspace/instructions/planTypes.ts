@@ -239,8 +239,17 @@ export interface FoldDraftStep {
   /** The index in `Plan.steps` this Fold step carries out. */
   readonly planStep: number;
   readonly op: FoldWireOp;
+  /** A compound fold's choices, as the bridge serializes them; replayed without them it can land elsewhere. */
+  readonly choices?: Readonly<Record<string, unknown>>;
+}
+
+/** The paper the draft was replayed on: the sheet the pattern's import adopted, in the sequence file's spelling. */
+export interface FoldDraftPaper {
+  readonly shape: Readonly<Record<string, unknown>> & { readonly kind: string };
+  readonly startSide: StartSide;
 }
 
 export interface FoldDraft {
+  readonly paper: FoldDraftPaper;
   readonly steps: readonly FoldDraftStep[];
 }

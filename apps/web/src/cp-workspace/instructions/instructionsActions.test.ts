@@ -6,6 +6,8 @@ import type { InstructionsRun } from './instructionsRuns';
 import { readPlan } from './readPlan';
 import { cranePlanJson, kabutoPlanJson } from './fixtures/planFixtures';
 
+const SQUARE = { shape: { kind: 'square' }, startSide: 'front' } as const;
+
 const t = i18n.t.bind(i18n);
 const BUILD = { planVersion: 1, toolVersion: '0.14.0', engineVersion: 10, moveSearch: true };
 
@@ -24,7 +26,7 @@ const run = (over: Partial<InstructionsRun> = {}): InstructionsRun => ({
 });
 
 function record(json = kabutoPlanJson()): InstructionsRecord {
-  return recordOf({ plan: readPlan(json), foldDraft: { steps: [] } }, 'rev', BUILD);
+  return recordOf({ plan: readPlan(json), foldDraft: { paper: SQUARE, steps: [] } }, 'rev', BUILD);
 }
 
 describe('instructionsVerbs', () => {

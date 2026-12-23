@@ -1,119 +1,416 @@
 #!/usr/bin/env node
 /**
- * Make instructions, end to end, in a headless browser: open a crease pattern,
- * choose Crease Pattern > Make Instructions, wait for the plan, and check what
- * the dialog says of it.
- *
- * NOT RUN. This unit was written against a TypeScript port of the Rust session,
- * and the real wasm session lands with the Rust half. Until the adapter in
- * `apps/web/src/workers/sequenceSessionAdapter.ts` calls it, the dialog ends on
- * "Make instructions is not available in this build", and the checks below fail
- * at the first plan assertion. Run it once the adapter is filled in.
+ * Make instructions, end to end, in a headless browser
+ * (`implementation-plans/make-instructions.md`, section 8): bring a crease
+ * pattern into Edit, choose Crease Pattern > Make Instructions, choose the form,
+ * wait for the plan, build the Diagram, export it as a PDF and read the PDF back.
  *
  *   scripts/dev-server.sh start
- *   node scripts/cp-instructions/make-instructions-e2e.mjs --example <example id> [--url http://127.0.0.1:5224]
+ *   node scripts/cp-instructions/make-instructions-e2e.mjs --from fold [--file <pattern.fold>] [--name <stem>]
+ *   node scripts/cp-instructions/make-instructions-e2e.mjs --from pdf [--file <page.pdf>]
+ *   node scripts/cp-instructions/make-instructions-e2e.mjs --from fold --cancel
+ *   scripts/dev-server.sh stop
  *
- * Two things here were written without running the app and are the first to
- * check: that `?example=<id>` opens an example project (otherwise open one by
- * the File menu), and the menu bar's role and names.
+ * `--from fold` opens the file with File > Open (kabuto by default). `--from pdf`
+ * goes through the Import crease pattern dialog, the review bar and Continue
+ * (`kabuto-rgb.pdf` by default). Several finished forms open the Layer order
+ * dialog, whose Apply takes the order it shows. `--cancel` makes a plan, then
+ * makes it again and presses Cancel while the plan is being built: the record
+ * must be as it was and the sequence worker gone. It builds no outputs.
  *
- * Headless always (`headless: true`): a window would take the keyboard and
- * focus. Elements are found by role and name, never by a module class.
+ * Checks: the build says it searches for no named moves (guided-collapse-only
+ * mode, spec 8.4); the plan is a guided collapse or a known base; its status is
+ * shown before its steps; the Diagram is built; the exported PDF, read with the
+ * pinned `pdfjs-dist`, holds every accuracy label of the plan's steps and
+ * creasing steps, as often as the plan has it. Writes
+ * `<name>.json`, `<name>.pdf`, `<name>.txt` (the PDF's text) and screenshots to
+ * `artifacts/cp-instructions/phase4/`.
+ *
+ * Headless always. Elements are found by role and name, never by a module class.
+ * The browser is the newest chromium_headless_shell in the Playwright cache
+ * unless ORI_CHROMIUM names another.
  */
-import { existsSync, readdirSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
-import { createRequire } from 'node:module';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { chromium } from 'playwright';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-const args = process.argv.slice(2);
-const flag = (name, fallback) => {
-  const at = args.indexOf(`--${name}`);
-  return at >= 0 && args[at + 1] ? args[at + 1] : fallback;
-};
-const url = flag('url', 'http://127.0.0.1:5224');
-const example = flag('example', null);
-const waitMs = Number(flag('wait-ms', '120000'));
-
-if (!example) {
-  console.error('Give --example <id>: the id of an example project with a crease pattern.');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const outDir = path.join(repoRoot, 'artifacts/cp-instructions/phase4');
+const { values } = parseArgs({
+  options: {
+    url: { type: 'string', default: 'http://localhost:5224/' },
+    from: { type: 'string', default: 'fold' },
+    file: { type: 'string' },
+    name: { type: 'string' },
+    cancel: { type: 'boolean', default: false },
+    'wait-ms': { type: 'string', default: '600000' },
+  },
+});
+if (!['fold', 'pdf'].includes(values.from)) {
+  console.error('--from is fold or pdf');
   process.exit(2);
 }
+const file = path.resolve(
+  values.file ??
+    (values.from === 'pdf'
+      ? path.join(repoRoot, 'apps/web/src/cp-workspace/vector-import/__fixtures__/kabuto-rgb.pdf')
+      : path.join(repoRoot, 'tests/fixtures/flat-folder/kabuto.fold'))
+);
+const name =
+  values.name ??
+  `${values.from}-${path.basename(file).replace(/\.[^.]+$/, '')}${values.cancel ? '-cancel' : ''}`;
+const waitMs = Number(values['wait-ms']);
 
-/** An npx-cached playwright-core whose headless shell is installed (see the browser-automation notes). */
-function findPlaywrightCore() {
-  const npx = join(homedir(), '.npm/_npx');
-  const browsers = join(homedir(), 'Library/Caches/ms-playwright');
-  const require = createRequire(import.meta.url);
-  for (const dir of readdirSync(npx)) {
-    const core = join(npx, dir, 'node_modules/playwright-core');
-    if (!existsSync(join(core, 'browsers.json'))) continue;
-    const entry = require(join(core, 'browsers.json')).browsers.find(
-      (b) => b.name === 'chromium-headless-shell'
+async function headlessShell() {
+  if (process.env.ORI_CHROMIUM) return process.env.ORI_CHROMIUM;
+  const own = chromium.executablePath();
+  if (existsSync(own)) return own;
+  const cache = path.join(os.homedir(), 'Library/Caches/ms-playwright');
+  const dirs = (await readdir(cache))
+    .filter((d) => d.startsWith('chromium_headless_shell-'))
+    .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
+  for (const dir of dirs) {
+    const arch = (await readdir(path.join(cache, dir))).find((d) =>
+      d.startsWith('chrome-headless-shell')
     );
-    if (entry && existsSync(join(browsers, `chromium_headless_shell-${entry.revision}`)))
-      return core;
+    const exe = arch && path.join(cache, dir, arch, 'chrome-headless-shell');
+    if (exe && existsSync(exe)) return exe;
   }
-  throw new Error('no cached playwright-core matches an installed headless shell');
+  throw new Error('no chromium_headless_shell in the Playwright cache');
 }
 
-const failures = [];
+const summary = { leg: name, from: values.from, file: path.relative(repoRoot, file), checks: [] };
 const check = (ok, what) => {
+  summary.checks.push({ ok: Boolean(ok), what });
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
-  if (!ok) failures.push(what);
+};
+const shot = async (page, stem) => {
+  const at = path.join(outDir, `${name}-${stem}.png`);
+  await page.screenshot({ path: at });
+  (summary.screenshots ??= []).push(path.relative(repoRoot, at));
 };
 
-const { chromium } = createRequire(import.meta.url)(findPlaywrightCore());
-const browser = await chromium.launch({ headless: true });
-try {
-  const page = await browser.newPage();
-  page.on('dialog', (d) => d.dismiss());
-  await page.goto(`${url}/?example=${encodeURIComponent(example)}`);
+async function openFold(page) {
+  const chooser = page.waitForEvent('filechooser');
+  await page.evaluate(() => void window.__commands.handleMenuAction('file.open'));
+  await (await chooser).setFiles(file);
+  await page.waitForFunction(
+    (before) =>
+      window.__treemakerWorkspaceStore.getState().oristudioCpDocument?.loadSerial !== before,
+    summary.blankSerial
+  );
+}
 
-  await page.getByRole('menuitem', { name: 'Crease Pattern' }).click();
-  await page.getByRole('menuitem', { name: /^Make Instructions/ }).click();
+async function importPdf(page) {
+  await page.evaluate(() => void window.__commands.handleMenuAction('file.importCreasePattern'));
+  const dialog = page.getByRole('dialog', { name: 'Import crease pattern' });
+  await dialog.waitFor();
+  const chooser = page.waitForEvent('filechooser');
+  await dialog.getByRole('button', { name: 'Choose file…' }).click();
+  await (await chooser).setFiles(file);
+  await dialog.getByRole('list', { name: 'Line groups' }).waitFor({ timeout: 180000 });
+  await page.waitForFunction(() => {
+    const note = document.querySelector('[data-part="clean-up-report"]');
+    const checking = document
+      .querySelector('[data-part="exactness"]')
+      ?.textContent?.startsWith('Checking');
+    return note && !checking;
+  });
+  const exactness = await dialog
+    .locator('[data-part="exactness"]')
+    .innerText()
+    .catch(() => '');
+  await dialog.getByRole('checkbox', { name: /checked what each group/ }).check();
+  if (/Snapping would move/.test(exactness)) {
+    await dialog.getByRole('radio', { name: 'Keep as drawn' }).click();
+  }
+  await shot(page, 'import-dialog');
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+  await dialog.waitFor({ state: 'hidden', timeout: 60000 });
+  const review = page.locator('[data-import-review]');
+  await review.waitFor({ timeout: 60000 });
+  const proceed = review.getByRole('button', { name: 'Continue' });
+  for (let waited = 0; !(await proceed.isEnabled()) && waited < 120000; waited += 500) {
+    await page.waitForTimeout(500);
+  }
+  await shot(page, 'review');
+  summary.review = await review.innerText();
+  check(await proceed.isEnabled(), 'the review lets the pattern continue');
+  await proceed.click();
+  await review.waitFor({ state: 'hidden', timeout: 30000 });
+}
 
+/** Choose the form: the Layer order dialog's Apply, the first of the list, or nothing for one form. */
+async function chooseForm(page, dialog) {
+  const layer = page.getByRole('dialog', { name: 'Layer order' });
+  const list = dialog.getByRole('region', { name: 'Choose the finished form' });
+  const progress = dialog.getByRole('status');
+  const searching = dialog.locator('[data-stage="searching"], [data-stage="building"]');
+  const plan = dialog.locator('section[data-status]');
+  const seen = await Promise.race([
+    layer.waitFor({ timeout: waitMs }).then(() => 'layer-order'),
+    list.waitFor({ timeout: waitMs }).then(() => 'list'),
+    searching.waitFor({ timeout: waitMs }).then(() => 'one-form'),
+    plan.waitFor({ timeout: waitMs }).then(() => 'one-form'),
+  ]);
+  summary.choice = seen;
+  if (seen === 'layer-order') {
+    await layer.getByRole('button', { name: 'Apply' }).waitFor({ timeout: 120000 });
+    await page.waitForTimeout(1500);
+    await shot(page, 'layer-order');
+    await layer.getByRole('button', { name: 'Apply' }).click();
+    await layer.waitFor({ state: 'hidden', timeout: 60000 });
+  } else if (seen === 'list') {
+    await shot(page, 'listed-forms');
+    await list.getByRole('button', { name: 'Use form 1' }).click();
+  }
+  return progress;
+}
+
+/** In the page: the record of the open pattern, and every label its plan carries. */
+function planOfRecord() {
+  return (async () => {
+    const records = await import('/src/cp-workspace/instructions/instructionsRecordStore.ts');
+    const wording = await import('/src/cp-workspace/instructions/stepWording.ts');
+    const serial = window.__treemakerWorkspaceStore.getState().oristudioCpDocument.loadSerial;
+    const record = records.instructionsRecordOf(serial);
+    if (!record) return null;
+    const { plan } = record;
+    const stepLabels = plan.steps.map((step) => step.label).filter(Boolean);
+    const creasingLabels = (plan.creasing?.steps ?? [])
+      .map((step) => wording.howLabel(step.how))
+      .filter(Boolean);
+    return {
+      status: plan.status,
+      stopReason: plan.summary.stop_reason,
+      steps: plan.steps.length,
+      kinds: [...new Set(plan.steps.map((step) => step.kind.kind))],
+      creasingSteps: plan.creasing?.steps.length ?? 0,
+      stepLabels,
+      creasingLabels,
+      foldDraft:
+        'refused' in record.foldDraft ? record.foldDraft : { steps: record.foldDraft.steps.length },
+      built: record.built.map((output) => output.kind),
+    };
+  })();
+}
+
+/** In the page: the open pattern's record as JSON, to compare before and after a cancelled run. */
+function recordJson() {
+  return (async () => {
+    const records = await import('/src/cp-workspace/instructions/instructionsRecordStore.ts');
+    const serial = window.__treemakerWorkspaceStore.getState().oristudioCpDocument.loadSerial;
+    return JSON.stringify(records.instructionsRecordOf(serial));
+  })();
+}
+
+const sequenceWorkers = (page) =>
+  page.workers().filter((worker) => worker.url().includes('sequenceWorker'));
+
+/** Make again, then Cancel while the plan is being built: the record stays as it was and the worker ends. */
+async function cancelWhileBuilding(page, dialog) {
+  const before = await page.evaluate(recordJson);
+  await dialog.getByRole('button', { name: 'Make again', exact: true }).click();
+  await chooseForm(page, dialog);
+  await dialog.locator('[data-stage="building"]').waitFor({ timeout: waitMs });
+  summary.workersWhileBuilding = sequenceWorkers(page).length;
+  await shot(page, 'building');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await dialog
+    .getByRole('status')
+    .filter({ has: page.locator('[data-stage]') })
+    .waitFor({
+      state: 'detached',
+      timeout: 30000,
+    })
+    .catch(() => {});
+  await dialog.locator('[data-stage]').waitFor({ state: 'detached', timeout: 30000 });
+  for (let waited = 0; sequenceWorkers(page).length > 0 && waited < 10000; waited += 250) {
+    await page.waitForTimeout(250);
+  }
+  summary.workersAfterCancel = sequenceWorkers(page).length;
+  await shot(page, 'cancelled');
+  check(summary.workersWhileBuilding > 0, 'a sequence worker was building the plan');
+  check((await page.evaluate(recordJson)) === before, 'the previous record is unchanged');
+  check(summary.workersAfterCancel === 0, 'Cancel ended the sequence worker');
+  check(
+    (await dialog.locator('section[data-status]').getAttribute('data-status')) ===
+      summary.plan.status,
+    'the dialog still shows the previous plan'
+  );
+}
+
+async function pdfText(pdfPath) {
+  const data = new Uint8Array(await readFile(pdfPath));
+  const pdf = await getDocument({ data, useSystemFonts: false, isEvalSupported: false }).promise;
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i += 1) {
+    const content = await (await pdf.getPage(i)).getTextContent();
+    pages.push(content.items.map((item) => ('str' in item ? item.str : '')).join(' '));
+  }
+  return { pages: pdf.numPages, text: pages.join('\n') };
+}
+
+const occurrences = (haystack, needle) => {
+  const squash = (s) => s.replace(/\s+/g, '');
+  const h = squash(haystack);
+  const n = squash(needle);
+  let count = 0;
+  for (let at = h.indexOf(n); at >= 0; at = h.indexOf(n, at + n.length)) count += 1;
+  return count;
+};
+
+await mkdir(outDir, { recursive: true });
+const executablePath = await headlessShell();
+const browser = await chromium.launch({ headless: true, executablePath });
+const consoleErrors = [];
+const page = await browser.newPage({
+  viewport: { width: 1440, height: 1000 },
+  acceptDownloads: true,
+});
+await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (route) => route.abort());
+page.on('dialog', (d) => d.dismiss());
+page.on(
+  'console',
+  (m) => m.type() === 'error' && !m.text().includes('ERR_FAILED') && consoleErrors.push(m.text())
+);
+page.on('pageerror', (e) => consoleErrors.push(`pageerror: ${e.message}`));
+await page.addInitScript(() => {
+  delete window.showOpenFilePicker;
+  delete window.showSaveFilePicker;
+});
+
+async function leg() {
+  await page.goto(values.url, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Create a CP' }).click();
+  await page.waitForFunction(
+    () => window.__treemakerWorkspaceStore?.getState().oristudioCpDocument
+  );
+  await page.evaluate(async () => {
+    window.__commands = await import('/src/commands/menuActions.ts');
+  });
+  summary.blankSerial = await page.evaluate(
+    () => window.__treemakerWorkspaceStore.getState().oristudioCpDocument.loadSerial
+  );
+  if (values.from === 'pdf') await importPdf(page);
+  else await openFold(page);
+  await shot(page, 'edit');
+
+  await page.evaluate(() => void window.__commands.handleMenuAction('cp.makeInstructions'));
   const dialog = page.getByRole('dialog', { name: 'Make instructions' });
   await dialog.waitFor();
+  const make = dialog.getByRole('button', { name: 'Make instructions', exact: true });
+  await make.waitFor({ timeout: 30000 });
+  await make.click();
+
+  summary.noMoveSearchNotice = await dialog
+    .getByText('This build does not search for named moves.', { exact: false })
+    .count();
   check(
-    await dialog.getByRole('button', { name: 'Make instructions' }).isEnabled(),
-    'Make instructions is offered'
+    summary.noMoveSearchNotice === 1,
+    'the dialog says named moves are not available in this build'
   );
 
-  await dialog.getByRole('button', { name: 'Make instructions' }).click();
-  // One finished form is taken as it is; several open the Layer order dialog, which this run does not drive.
-  const steps = dialog.getByRole('heading', { name: 'Steps' });
-  await steps.waitFor({ timeout: waitMs });
-  check(true, 'a plan was made');
+  const started = Date.now();
+  await chooseForm(page, dialog);
+  const planSection = dialog.locator('section[data-status]');
+  await planSection.waitFor({ timeout: waitMs });
+  summary.planMs = Date.now() - started;
+  await page.waitForTimeout(500);
+  await shot(page, 'plan');
 
-  const rows = dialog.locator('ol li[data-proof]');
-  check((await rows.count()) > 0, 'the plan lists at least one step');
-  const words = await dialog.innerText();
+  summary.statusShown = await planSection.getAttribute('data-status');
+  summary.statusTitle = await planSection.getByRole('heading').innerText();
+  const stepsHeading = dialog.getByRole('heading', { name: 'Steps' });
+  const order = (await stepsHeading.count())
+    ? await page.evaluate(() => {
+        const status = document.querySelector('section[data-status]');
+        const steps = document.getElementById('instructions-steps-heading');
+        return Boolean(status.compareDocumentPosition(steps) & Node.DOCUMENT_POSITION_FOLLOWING);
+      })
+    : false;
+  check(order, 'the plan’s status is shown before its steps');
+  summary.rows = await dialog.locator('ol li[data-proof]').count();
+  summary.plan = await page.evaluate(planOfRecord);
+  check(summary.plan !== null, 'the run kept a record of its plan');
+  check(summary.plan?.status === summary.statusShown, 'the dialog shows the plan’s own status');
+  check(summary.rows === summary.plan?.steps, 'the dialog lists every step of the plan');
   check(
-    !/valley|mountain/i.test(await dialog.locator('ol').first().innerText()),
-    'no step says a fold direction'
+    summary.plan?.status === 'collapse_only' ||
+      (summary.plan?.status === 'move_by_move' && !summary.plan.kinds.includes('move')),
+    `the plan is a guided collapse or a known base (${summary.plan?.status}: ${summary.plan?.kinds.join(', ')})`
   );
-  check(
-    /Proved by replay|Guidance: only the start and end are proved|Judged by eye, not proved/.test(
-      words
-    ),
-    'each step says how much of it was proved'
-  );
-
-  for (const name of ['Precrease cards in the Diagram', 'Fold sequence', 'Diagram']) {
-    check(
-      (await dialog.getByRole('button', { name, exact: true }).count()) === 1,
-      `${name} is offered`
-    );
+  if (values.cancel) {
+    await cancelWhileBuilding(page, dialog);
+    return;
   }
 
-  await dialog.getByRole('button', { name: 'Fold sequence', exact: true }).click();
-  await dialog.getByText('Fold sequence added').waitFor({ timeout: 30000 });
-  check(true, 'the Fold sequence was added');
+  await dialog.getByRole('button', { name: 'Diagram', exact: true }).click();
+  const added = dialog.getByText('Diagram added', { exact: true });
+  const refused = dialog.getByRole('alert');
+  summary.diagramOutcome = await Promise.race([
+    added.waitFor({ timeout: 300000 }).then(() => 'added'),
+    refused.waitFor({ timeout: 300000 }).then(() => 'refused'),
+  ]);
+  summary.afterDiagram = (await dialog.innerText()).split('\n').slice(-6).join(' | ');
+  summary.plan = await page.evaluate(planOfRecord);
+  await shot(page, 'diagram-built');
+  check(summary.plan?.built.includes('diagram'), 'the Diagram was built');
+  summary.diagramEntries = await page.evaluate(
+    () => window.__treemakerWorkspaceStore.getState().diagram?.steps.length ?? 0
+  );
+
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+  await page.getByRole('button', { name: 'Diagram workspace' }).click();
+  await page.waitForTimeout(3000);
+  await shot(page, 'diagram');
+  await page.getByRole('button', { name: 'Export…' }).first().click();
+  const exporting = page.getByRole('dialog', { name: 'Export diagram' });
+  await exporting.waitFor();
+  const downloading = page.waitForEvent('download', { timeout: 300000 });
+  await exporting.getByRole('button', { name: 'Export PDF' }).click();
+  const download = await downloading;
+  const pdfPath = path.join(outDir, `${name}.pdf`);
+  await download.saveAs(pdfPath);
+  summary.pdf = path.relative(repoRoot, pdfPath);
+
+  const read = await pdfText(pdfPath);
+  await writeFile(path.join(outDir, `${name}.txt`), read.text);
+  summary.pdfPages = read.pages;
+  summary.pdfText = path.relative(repoRoot, path.join(outDir, `${name}.txt`));
+  const wanted = new Map();
+  for (const label of [...summary.plan.stepLabels, ...summary.plan.creasingLabels])
+    wanted.set(label, (wanted.get(label) ?? 0) + 1);
+  summary.labels = [...wanted].map(([label, inPlan]) => ({
+    label,
+    inPlan,
+    inPdf: occurrences(read.text, label),
+  }));
+  check(read.text.trim().length > 0, 'the PDF has text');
+  for (const { label, inPlan, inPdf } of summary.labels)
+    check(inPdf >= inPlan, `“${label}”: ${inPlan} in the plan, ${inPdf} in the PDF`);
+}
+
+try {
+  await leg();
+} catch (error) {
+  summary.failure = String(error.message ?? error).split('\n')[0];
+  console.log(`FAIL ${summary.failure}`);
+  await shot(page, 'failure').catch(() => {});
 } finally {
+  summary.consoleErrors = consoleErrors;
+  await writeFile(path.join(outDir, `${name}.json`), JSON.stringify(summary, null, 2) + '\n');
   await browser.close();
 }
 
-if (failures.length > 0) {
-  console.error(`\n${failures.length} check(s) failed.`);
-  process.exit(1);
-}
+const failed = summary.checks.filter((c) => !c.ok).length + (summary.failure ? 1 : 0);
+console.log(
+  `${name}: ${failed === 0 ? 'passed' : `${failed} failed`} (${path.relative(repoRoot, outDir)}/${name}.json)`
+);
+process.exit(failed === 0 ? 0 : 1);

@@ -227,9 +227,11 @@ Rejected:
 ## Checklist
 
 - [x] Design (arena of four, cross-judge, synthesis)
-- [ ] 4A Rust: feature, resumable search, `complete`, `Stopped`, `form_of_choice`
-- [ ] 4A Rust: fold-wasm session, `open_read_fold`, `decide_layer_order`, Fold draft, capabilities, size recorded
-- [ ] 4B Web: worker, runtime, run driver, record store, `readPlan`, freshness
-- [ ] 4B Web: dialog, action catalog, hooks, menu wiring, project file, locales
-- [ ] 4B Web: cards adapter, `draftText`, `appendFoldSequence`, Diagram assembly
+- [x] 4A Rust: feature, resumable search, `complete`, `Stopped`, `form_of_choice`
+- [x] 4A Rust: fold-wasm session, `open_read_fold`, `decide_layer_order`, Fold draft, capabilities, size recorded (`oristudio_fold_wasm_bg.wasm` 6,313,479 B raw and 2,441,484 B gzip -9 before the sequencer, 8,008,160 B and 2,983,862 B with it and `move-search`)
+- [x] 4B Web: worker, runtime, run driver, record store, `readPlan`, freshness
+- [x] 4B Web: dialog, action catalog, hooks, menu wiring, project file, locales
+- [x] 4B Web: cards adapter, `draftText`, `appendFoldSequence`, Diagram assembly
+- [x] 4C The session reads Edit's FOLD export in Edit's frame: `read_fold` reads FOLD y up, Edit's kernel y down, so the session imports its segments as the kernel's model space and puts its `F` lines on the sheet the import places them on. An asymmetric pattern's precrease lines lie on Edit's creases, and every order the Layer order dialog reaches picks a listed form
+- [x] 4C The worker's adapter over the wasm session, with the Fold draft's paper and choices carried into the Fold sequence
 - [ ] End to end from a PDF page to an exported PDF, and the Stop pass

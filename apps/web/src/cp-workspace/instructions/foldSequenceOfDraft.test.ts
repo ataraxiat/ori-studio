@@ -4,7 +4,10 @@ import { writeFoldOp } from '../../fold/document/foldSequenceFile';
 import { foldSequenceOfDraft } from './foldSequenceOfDraft';
 import type { FoldDraft } from './planTypes';
 
+const SQUARE = { shape: { kind: 'square' }, startSide: 'front' } as const;
+
 const draft: FoldDraft = {
+  paper: SQUARE,
   steps: [
     { planStep: 0, op: writeFoldOp(precreaseAt(0.5)) as FoldDraft['steps'][number]['op'] },
     { planStep: 3, op: writeFoldOp(valleyAt(0.25)) as FoldDraft['steps'][number]['op'] },
@@ -13,12 +16,7 @@ const draft: FoldDraft = {
 
 describe('foldSequenceOfDraft', () => {
   it('chains the draft’s steps from the flat sheet, in order', () => {
-    const made = foldSequenceOfDraft(
-      { start: 'front', creasing: null },
-      draft,
-      'Instructions',
-      sequentialIds()
-    );
+    const made = foldSequenceOfDraft(draft, 'Instructions', sequentialIds());
     expect(made.status).toBe('ok');
     if (made.status !== 'ok') return;
     const { document } = made.sequence;
@@ -29,51 +27,46 @@ describe('foldSequenceOfDraft', () => {
     expect(made.sequence.readOnlyRaw).toBeNull();
   });
 
-  it('starts the sheet on the side the plan starts on', () => {
-    const made = foldSequenceOfDraft({ start: 'back', creasing: null }, draft, '');
+  it('folds on the paper the draft was replayed on, from its side', () => {
+    const triangle = {
+      kind: 'polygon',
+      points: [
+        [0, 0],
+        [1, 0],
+        [0.5, 0.8],
+      ],
+    };
+    const made = foldSequenceOfDraft(
+      { ...draft, paper: { shape: triangle, startSide: 'back' } },
+      ''
+    );
     if (made.status !== 'ok') throw new Error('expected a sequence');
-    expect(made.sequence.document.paper.startSide).toBe('back');
+    expect(made.sequence.document.paper).toEqual({ shape: triangle, startSide: 'back' });
+    const square = foldSequenceOfDraft(draft, '');
+    if (square.status !== 'ok') throw new Error('expected a sequence');
+    expect(square.sequence.document.paper).toEqual(SQUARE);
   });
 
-  it('folds a rectangle sheet on a rectangle, and a square on a square', () => {
-    const rectangle = foldSequenceOfDraft(
-      {
-        start: 'front',
-        creasing: {
-          sheet: { width: 1, height: 0.5 },
-          steps: [],
-          marks: [],
-          free: [],
-          off_sheet: [],
-        },
-      },
-      draft,
+  it('keeps a step’s choices, so it replays as the draft did', () => {
+    const pocket = [
+      [0.1, 0.1],
+      [0.2, 0.3],
+    ];
+    const made = foldSequenceOfDraft(
+      { ...draft, steps: [draft.steps[0]!, { ...draft.steps[1]!, choices: { pocket } }] },
       ''
     );
-    if (rectangle.status !== 'ok') throw new Error('expected a sequence');
-    expect(rectangle.sequence.document.paper.shape).toEqual({
-      kind: 'rectangle',
-      aspect: [1, 0.5],
-    });
-    const square = foldSequenceOfDraft(
-      {
-        start: 'front',
-        creasing: { sheet: { width: 1, height: 1 }, steps: [], marks: [], free: [], off_sheet: [] },
-      },
-      draft,
-      ''
-    );
-    if (square.status !== 'ok') throw new Error('expected a sequence');
-    expect(square.sequence.document.paper.shape).toEqual({ kind: 'square' });
+    if (made.status !== 'ok') throw new Error('expected a sequence');
+    const [first, second] = made.sequence.document.steps;
+    expect(first).not.toHaveProperty('choices');
+    expect(second).toHaveProperty('choices', { pocket });
   });
 
   it('refuses a draft with an op this build cannot read, naming its plan step', () => {
     const bad: FoldDraft = {
+      paper: SQUARE,
       steps: [draft.steps[0]!, { planStep: 7, op: { kind: 'unheard-of-fold' } }],
     };
-    expect(foldSequenceOfDraft({ start: 'front', creasing: null }, bad, '')).toEqual({
-      status: 'unreadable',
-      step: 7,
-    });
+    expect(foldSequenceOfDraft(bad, '')).toEqual({ status: 'unreadable', step: 7 });
   });
 });

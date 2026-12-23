@@ -73,9 +73,10 @@
 //! };
 //! type Refused = { status: 'refused'; refusal: { code: string; message: string } };
 //! export class InstructionsSession {
-//!   /** Read the FOLD text, import it on the sheet it adopts, list its
-//!    *  orders. `cpJson` is the same pattern as Edit holds it (the kernel's
-//!    *  FOLD writer's text), which the Layer order dialog folds. Throws a
+//!   /** Read Edit's FOLD export of the pattern (the kernel's FOLD writer's
+//!    *  text, y down as Edit draws it), import it on the sheet it adopts,
+//!    *  list its orders. `cpJson` is the same pattern as Edit holds it,
+//!    *  which the Layer order dialog folds. Throws a
 //!    *  `Refused` for a pattern the sequencer or the engine refuses, and
 //!    *  `{ code, message }` for a wrong call. */
 //!   static open(foldText: string, cpJson: string,
