@@ -12,17 +12,18 @@
  *   scripts/dev-server.sh stop
  *
  * `--from fold` opens the file with File > Open (kabuto by default). `--from pdf`
- * goes through the Import crease pattern dialog, the review bar and Continue
- * (`kabuto-rgb.pdf` by default). Several finished forms open the Layer order
- * dialog, whose Apply takes the order it shows. `--cancel` makes a plan, then
+ * goes through the Import crease pattern dialog, the review bar and Continue,
+ * which opens Make instructions (`kabuto-rgb.pdf` by default). Several
+ * finished forms open the Layer order dialog, whose Apply takes the order it
+ * shows. `--cancel` makes a plan, then
  * makes it again and presses Cancel while the plan is being built: the record
  * must be as it was and the sequence worker gone. It builds no outputs.
  *
  * Checks: the build says it searches for no named moves (guided-collapse-only
  * mode, spec 8.4); the plan is a guided collapse or a known base; its status is
  * shown before its steps; the Diagram is built; the exported PDF, read with the
- * pinned `pdfjs-dist`, holds every accuracy label of the plan's steps and
- * creasing steps, as often as the plan has it. Writes
+ * pinned `pdfjs-dist`, holds every accuracy label of the creasing steps (the
+ * precrease cards) and of the steps after them, as often as the plan has it. Writes
  * `<name>.json`, `<name>.pdf`, `<name>.txt` (the PDF's text) and screenshots to
  * `artifacts/cp-instructions/phase4/`.
  *
@@ -142,7 +143,12 @@ async function importPdf(page) {
   summary.review = await review.innerText();
   check(await proceed.isEnabled(), 'the review lets the pattern continue');
   await proceed.click();
-  await review.waitFor({ state: 'hidden', timeout: 30000 });
+  const opened = await page
+    .getByRole('dialog', { name: 'Make instructions' })
+    .waitFor({ timeout: 30000 })
+    .then(() => true)
+    .catch(() => false);
+  check(opened, 'Continue opens Make instructions');
 }
 
 /** Choose the form: the Layer order dialog's Apply, the first of the list, or nothing for one form. */
@@ -177,11 +183,15 @@ function planOfRecord() {
   return (async () => {
     const records = await import('/src/cp-workspace/instructions/instructionsRecordStore.ts');
     const wording = await import('/src/cp-workspace/instructions/stepWording.ts');
+    const shown = await import('/src/cp-workspace/instructions/instructionSteps.ts');
     const serial = window.__treemakerWorkspaceStore.getState().oristudioCpDocument.loadSerial;
     const record = records.instructionsRecordOf(serial);
     if (!record) return null;
     const { plan } = record;
-    const stepLabels = plan.steps.map((step) => step.label).filter(Boolean);
+    const stepLabels = plan.steps
+      .filter((step) => step.kind.kind !== 'precrease')
+      .map((step) => step.label)
+      .filter(Boolean);
     const creasingLabels = (plan.creasing?.steps ?? [])
       .map((step) => wording.howLabel(step.how))
       .filter(Boolean);
@@ -189,6 +199,7 @@ function planOfRecord() {
       status: plan.status,
       stopReason: plan.summary.stop_reason,
       steps: plan.steps.length,
+      shownSteps: shown.instructionSteps(plan).length,
       kinds: [...new Set(plan.steps.map((step) => step.kind.kind))],
       creasingSteps: plan.creasing?.steps.length ?? 0,
       stepLabels,
@@ -301,16 +312,17 @@ async function leg() {
   else await openFold(page);
   await shot(page, 'edit');
 
-  await page.evaluate(() => void window.__commands.handleMenuAction('cp.makeInstructions'));
   const dialog = page.getByRole('dialog', { name: 'Make instructions' });
+  if (!(await dialog.isVisible()))
+    await page.evaluate(() => void window.__commands.handleMenuAction('cp.makeInstructions'));
   await dialog.waitFor();
   const make = dialog.getByRole('button', { name: 'Make instructions', exact: true });
   await make.waitFor({ timeout: 30000 });
   await make.click();
 
-  summary.noMoveSearchNotice = await dialog
-    .getByText('This build does not search for named moves.', { exact: false })
-    .count();
+  const notice = dialog.getByText('This build does not search for named moves.', { exact: false });
+  await notice.waitFor({ timeout: 30000 }).catch(() => {});
+  summary.noMoveSearchNotice = await notice.count();
   check(
     summary.noMoveSearchNotice === 1,
     'the dialog says named moves are not available in this build'
@@ -339,7 +351,10 @@ async function leg() {
   summary.plan = await page.evaluate(planOfRecord);
   check(summary.plan !== null, 'the run kept a record of its plan');
   check(summary.plan?.status === summary.statusShown, 'the dialog shows the plan’s own status');
-  check(summary.rows === summary.plan?.steps, 'the dialog lists every step of the plan');
+  check(
+    summary.rows === summary.plan?.shownSteps,
+    'the dialog lists every step the Diagram shows: each crease once, then the steps after them'
+  );
   check(
     summary.plan?.status === 'collapse_only' ||
       (summary.plan?.status === 'move_by_move' && !summary.plan.kinds.includes('move')),

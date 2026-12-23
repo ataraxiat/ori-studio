@@ -5,7 +5,8 @@ import type { Plan } from '../../cp-workspace/instructions/planTypes';
 import styles from './StepList.module.css';
 
 /**
- * The plan's steps, numbered, each with what the engine proved of it. A step
+ * The plan's steps, numbered as the Diagram numbers them, each with what the
+ * engine proved of it. A step
  * the engine did not prove says so on its own row, in words, and not by colour
  * alone.
  */
@@ -19,8 +20,8 @@ export function StepList({ plan }: { plan: Plan }) {
         {t('dialogs:instructions.steps.heading', 'Steps')}
       </h3>
       <ol className={styles.list}>
-        {rows.map((row) => (
-          <li key={row.number} className={styles.row} data-proof={row.proof}>
+        {rows.map((row, index) => (
+          <li key={index} className={styles.row} data-proof={row.proof}>
             <span className={styles.number} aria-hidden="true">
               {row.number}
             </span>

@@ -9,7 +9,7 @@ import type { Plan } from '../../cp-workspace/instructions/planTypes';
 import styles from './PlanSummary.module.css';
 
 /** What kind of plan this is, in words, and what the search found and proved. */
-export function PlanSummary({ plan }: { plan: Plan }) {
+export function PlanSummary({ plan, moveSearch }: { plan: Plan; moveSearch: boolean }) {
   const { t } = useTranslation();
   return (
     <section
@@ -22,10 +22,10 @@ export function PlanSummary({ plan }: { plan: Plan }) {
       </h3>
       <p className={styles.meaning}>{statusMeaning(t, plan.status)}</p>
       {plan.status === 'failed' ? (
-        <p className={styles.line}>{failureWords(t, plan)}</p>
+        <p className={styles.line}>{failureWords(t, plan, moveSearch)}</p>
       ) : (
         <ul className={styles.lines}>
-          {summaryWords(t, plan).map((line) => (
+          {summaryWords(t, plan, moveSearch).map((line) => (
             <li key={line} className={styles.line}>
               {line}
             </li>

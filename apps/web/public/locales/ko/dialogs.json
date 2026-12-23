@@ -637,6 +637,14 @@
       "diagram": "도해",
       "foldSequence": "접기 순서"
     },
+    "collapse": {
+      "mountains_other": "산접기 {{count}}개",
+      "sharpenBoth": "접어 모으기 전에 모든 주름을 다시 선명하게 접으세요. 먼저 {{first}}, 다음에 {{second}}.",
+      "sharpenOne": "접어 모으기 전에 모든 주름을 다시 선명하게 접으세요: {{group}}.",
+      "together": "그런 다음 그 주름을 따라 종이를 접어 완성된 모양으로 만드세요.",
+      "valleys_other": "골접기 {{count}}개"
+    },
+    "finished": "완성된 모델.",
     "foldTitle": "접기 설명서",
     "forms": {
       "back": "완성 형태 {{number}}의 뒷면",
@@ -672,6 +680,7 @@
       "cards": "카드를 도해에 추가할 수 없었습니다.",
       "diagram": "도해에 단계를 추가할 수 없었습니다.",
       "draft": "접기 순서를 만들 수 없었습니다. {{step}}단계.",
+      "draftNoStep": "접기 순서를 만들 수 없었습니다.",
       "noCards": "이 계획에는 사전 접기가 없습니다.",
       "noPlan": "이것을 만들 계획이 없습니다.",
       "notAdded": "접기 순서를 추가할 수 없었습니다.",
@@ -695,7 +704,6 @@
     "refusal": {
       "noFinishedForm": "이 전개도의 완성 형태를 찾지 못했습니다.",
       "noPattern": "설명서를 만들 전개도가 없습니다.",
-      "unavailable": "이 빌드에서는 설명서 만들기를 사용할 수 없습니다.",
       "unreadable": "계획을 읽을 수 없어 사용하지 않았습니다."
     },
     "stage": {
@@ -717,7 +725,9 @@
     "step": {
       "along": "{{part}}을(를) 따라.",
       "base": "{{base}} 접기",
+      "byEye": "다이어그램에서 이 단계의 그림이 보여 주는 선을 따라 눈대중으로 접으세요.",
       "collapse": "접힘선이 생긴 종이 붕괴시키기",
+      "pinch": "짧게 자국 내기",
       "precrease": "접힘선 만들기",
       "repeat_other": "동작 반복 ({{count}}개)",
       "turnOver": "종이 뒤집기"
@@ -726,10 +736,12 @@
       "heading": "단계"
     },
     "stop": {
+      "baseWithoutSearch": "완성된 모양은 알려진 기본형이며, 저장된 순서대로 접습니다.",
       "complete": "탐색이 평평한 종이 또는 알려진 기본형에 도달했습니다.",
       "exhausted": "탐색이 시도할 동작을 모두 소진했습니다.",
       "finalProofFailed": "전체 순서의 최종 검사에 실패했습니다.",
       "noFinishedForm": "엔진이 완성 형태를 찾지 못했습니다.",
+      "noSearch": "이 빌드는 이름 있는 접기를 찾지 않으므로 시도하지 않았습니다.",
       "stateLimit": "탐색이 상태 수 한도에 도달했습니다.",
       "stopped": "탐색이 중지되었고, 찾은 내용으로 계획을 만들었습니다.",
       "timeLimit": "탐색이 시간 제한에 도달했습니다."
@@ -748,6 +760,7 @@
       "cards": "사전 접기 카드를 도해에 추가",
       "diagram": "도해",
       "foldRefused": "접기 순서를 만들 수 없었습니다. {{step}}단계: {{reason}}",
+      "foldRefusedNoStep": "접기 순서를 만들 수 없었습니다: {{reason}}",
       "foldSequence": "접기 순서",
       "make": "설명서 만들기",
       "makeAgain": "다시 만들기",

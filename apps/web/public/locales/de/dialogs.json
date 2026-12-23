@@ -657,6 +657,16 @@
       "diagram": "Diagramm",
       "foldSequence": "Faltfolge"
     },
+    "collapse": {
+      "mountains_one": "die Bergfalte",
+      "mountains_other": "die {{count}} Bergfalten",
+      "sharpenBoth": "Vor dem Zusammenlegen jeden Kniff nachziehen: zuerst {{first}}, dann {{second}}.",
+      "sharpenOne": "Vor dem Zusammenlegen jeden Kniff nachziehen: {{group}}.",
+      "together": "Dann das Papier entlang dieser Kniffe zur fertigen Form zusammenlegen.",
+      "valleys_one": "die Talfalte",
+      "valleys_other": "die {{count}} Talfalten"
+    },
+    "finished": "Das fertige Modell.",
     "foldTitle": "Faltanleitung",
     "forms": {
       "back": "Rückseite der fertigen Form {{number}}",
@@ -693,6 +703,7 @@
       "cards": "Die Karten konnten dem Diagramm nicht hinzugefügt werden.",
       "diagram": "Das Diagramm konnte die Schritte nicht aufnehmen.",
       "draft": "Die Faltfolge konnte nicht erstellt werden. Schritt {{step}}.",
+      "draftNoStep": "Die Faltsequenz konnte nicht erstellt werden.",
       "noCards": "Dieser Plan enthält keine Vorfalten.",
       "noPlan": "Es gibt keinen Plan, aus dem dies erstellt werden könnte.",
       "notAdded": "Die Faltfolge konnte nicht hinzugefügt werden.",
@@ -717,7 +728,6 @@
     "refusal": {
       "noFinishedForm": "Für dieses Faltmuster wurde keine fertige Form gefunden.",
       "noPattern": "Es gibt kein Faltmuster, für das eine Anleitung erstellt werden könnte.",
-      "unavailable": "Anleitung erstellen ist in dieser Version nicht verfügbar.",
       "unreadable": "Der Plan konnte nicht gelesen werden und wurde daher nicht verwendet."
     },
     "stage": {
@@ -739,7 +749,9 @@
     "step": {
       "along": "Entlang {{part}}.",
       "base": "{{base}} falten",
+      "byEye": "Nach Augenmaß entlang der Linie falten, die das Bild dieses Schritts im Diagramm zeigt.",
       "collapse": "Das gefaltete Papier zusammenfallen lassen",
+      "pinch": "Einen kurzen Kniff machen",
       "precrease": "Eine Falte machen",
       "repeat_one": "Den Zug wiederholen ({{count}} Kopien)",
       "repeat_other": "Den Zug wiederholen ({{count}} Kopien)",
@@ -749,10 +761,12 @@
       "heading": "Schritte"
     },
     "stop": {
+      "baseWithoutSearch": "Die fertige Form ist eine bekannte Grundform, gefaltet nach ihrer gespeicherten Abfolge.",
       "complete": "Die Suche erreichte ein flaches Blatt oder eine bekannte Grundform.",
       "exhausted": "Die Suche hatte keine Züge mehr zum Ausprobieren.",
       "finalProofFailed": "Die abschließende Prüfung der gesamten Folge ist fehlgeschlagen.",
       "noFinishedForm": "Die Engine fand keine fertige Form.",
+      "noSearch": "Es wurden keine benannten Faltschritte versucht, da diese Version nicht danach sucht.",
       "stateLimit": "Die Suche erreichte ihre Obergrenze an Zuständen.",
       "stopped": "Die Suche wurde gestoppt, und der Plan entsteht aus dem, was sie gefunden hat.",
       "timeLimit": "Die Suche erreichte ihr Zeitlimit."
@@ -773,6 +787,7 @@
       "cards": "Vorfalten-Karten im Diagramm",
       "diagram": "Diagramm",
       "foldRefused": "Die Faltfolge konnte nicht erstellt werden. Schritt {{step}}: {{reason}}",
+      "foldRefusedNoStep": "Die Faltsequenz konnte nicht erstellt werden: {{reason}}",
       "foldSequence": "Faltfolge",
       "make": "Anleitung erstellen",
       "makeAgain": "Erneut erstellen",

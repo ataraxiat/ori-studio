@@ -106,7 +106,8 @@ describe('instructionsVerbs', () => {
     expect(cards!.disabled).toBe(false);
     for (const verb of [fold!, diagram!]) {
       expect(verb.disabled).toBe(true);
-      expect(verb.hint).toContain('Step 5');
+      // Plan step 4 is a pinch of the kabuto's third crease.
+      expect(verb.hint).toContain('Step 3');
       expect(verb.hint).toContain('the fold landed differently');
     }
   });

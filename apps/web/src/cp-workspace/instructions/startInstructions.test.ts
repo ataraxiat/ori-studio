@@ -151,20 +151,18 @@ describe('startInstructions', () => {
     expect(instructionsRunSnapshot()).toBeNull();
   });
 
-  it('ends the run with the words of a session that is not in this build', async () => {
+  it('ends the run with the code and words of a session that fails to open', async () => {
     const { value } = deps(fakePort(), {
       openSession: () => ({
         open: async () => {
-          throw Object.assign(new Error('Make instructions is not available in this build.'), {
-            code: 'sequence_unavailable',
-          });
+          throw Object.assign(new Error('The worker stopped.'), { code: 'worker_sequence' });
         },
         terminate: () => undefined,
       }),
     });
     await expect(startInstructions(value)).resolves.toMatchObject({
       status: 'refused',
-      refusal: { code: 'sequence_unavailable' },
+      refusal: { code: 'worker_sequence', message: 'The worker stopped.' },
     });
   });
 });

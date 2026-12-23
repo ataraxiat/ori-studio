@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { approximateLabel, oneDecimal, partName, pointLetterName } from './stepWording';
+import {
+  approximateLabel,
+  oneDecimal,
+  partName,
+  planNumbering,
+  pointLetterName,
+} from './stepWording';
 
 describe('oneDecimal', () => {
   // Each pair is what Rust's `format!("{:.1}", value)` printed on this machine.
@@ -28,26 +34,34 @@ describe('step words', () => {
   });
 
   it('names parts as a sentence does', () => {
-    expect(partName({ kind: 'corner', corner: 'sw', at: [0, 0] })).toBe('the bottom-left corner');
+    expect(partName({ kind: 'corner', corner: 'sw', at: [0, 0] }, planNumbering)).toBe(
+      'the bottom-left corner'
+    );
     expect(
-      partName({
-        kind: 'crease',
-        made_by: 3,
-        segment: [
-          [0, 0],
-          [1, 1],
-        ],
-      })
+      partName(
+        {
+          kind: 'crease',
+          made_by: 3,
+          segment: [
+            [0, 0],
+            [1, 1],
+          ],
+        },
+        planNumbering
+      )
     ).toBe('the crease from step 3');
     expect(
-      partName({
-        kind: 'edge',
-        side: null,
-        segment: [
-          [0, 0],
-          [1, 0],
-        ],
-      })
+      partName(
+        {
+          kind: 'edge',
+          side: null,
+          segment: [
+            [0, 0],
+            [1, 0],
+          ],
+        },
+        planNumbering
+      )
     ).toBe('the edge');
   });
 });

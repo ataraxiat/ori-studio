@@ -657,6 +657,16 @@
       "diagram": "Diagram",
       "foldSequence": "Fold sequence"
     },
+    "collapse": {
+      "mountains_one": "the mountain fold",
+      "mountains_other": "the {{count}} mountain folds",
+      "sharpenBoth": "Before collapsing, sharpen every crease: first {{first}}, then {{second}}.",
+      "sharpenOne": "Before collapsing, sharpen every crease: {{group}}.",
+      "together": "Then collapse the paper along them into the finished form.",
+      "valleys_one": "the valley fold",
+      "valleys_other": "the {{count}} valley folds"
+    },
+    "finished": "The finished model.",
     "foldTitle": "Folding instructions",
     "forms": {
       "back": "Back of finished form {{number}}",
@@ -693,6 +703,7 @@
       "cards": "The cards could not be added to the Diagram.",
       "diagram": "The Diagram could not take the steps.",
       "draft": "The Fold sequence could not be made. Step {{step}}.",
+      "draftNoStep": "The Fold sequence could not be made.",
       "noCards": "This plan makes no precreases.",
       "noPlan": "There is no plan to build this from.",
       "notAdded": "The Fold sequence could not be added.",
@@ -717,7 +728,6 @@
     "refusal": {
       "noFinishedForm": "No finished form was found for this crease pattern.",
       "noPattern": "There is no crease pattern to make instructions for.",
-      "unavailable": "Make instructions is not available in this build.",
       "unreadable": "The plan could not be read, so it was not used."
     },
     "stage": {
@@ -739,7 +749,9 @@
     "step": {
       "along": "Along {{part}}.",
       "base": "Fold the {{base}}",
+      "byEye": "Fold by eye along the line this step’s picture in the Diagram shows.",
       "collapse": "Collapse the creased paper",
+      "pinch": "Make a pinch",
       "precrease": "Make a crease",
       "repeat_one": "Repeat the move ({{count}} copies)",
       "repeat_other": "Repeat the move ({{count}} copies)",
@@ -749,10 +761,12 @@
       "heading": "Steps"
     },
     "stop": {
+      "baseWithoutSearch": "The finished form is a known base, folded from its stored sequence.",
       "complete": "The search reached a flat sheet or a known base.",
       "exhausted": "The search ran out of moves to try.",
       "finalProofFailed": "The final check of the whole sequence failed.",
       "noFinishedForm": "The engine found no finished form.",
+      "noSearch": "No named moves were tried, because this build does not search for them.",
       "stateLimit": "The search reached its limit on states.",
       "stopped": "The search was stopped, and the plan is made from what it found.",
       "timeLimit": "The search reached its time limit."
@@ -773,6 +787,7 @@
       "cards": "Precrease cards in the Diagram",
       "diagram": "Diagram",
       "foldRefused": "The Fold sequence could not be made. Step {{step}}: {{reason}}",
+      "foldRefusedNoStep": "The Fold sequence could not be made: {{reason}}",
       "foldSequence": "Fold sequence",
       "make": "Make instructions",
       "makeAgain": "Make again",

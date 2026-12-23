@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { creasingCards } from './creasingCards';
 import { readPlan } from './readPlan';
+import { planNumbering } from './stepWording';
 import { cranePlanJson, kabutoPlanJson, labelledKabutoPlanJson } from './fixtures/planFixtures';
 
 describe('creasingCards', () => {
   it('makes one fold card per creasing step, numbered from 1', () => {
     const plan = readPlan(kabutoPlanJson());
-    const cards = creasingCards(plan);
+    const cards = creasingCards(plan, planNumbering);
     expect(cards.status).toBe('ok');
     if (cards.status !== 'ok') return;
     const folds = cards.cards.filter((card) => card.kind === 'fold');
@@ -16,7 +17,7 @@ describe('creasingCards', () => {
 
   it('draws each card on the creasing plan sheet, with the creases made before it', () => {
     const plan = readPlan(kabutoPlanJson());
-    const cards = creasingCards(plan);
+    const cards = creasingCards(plan, planNumbering);
     if (cards.status !== 'ok') throw new Error('expected cards');
     const third = cards.cards[2]!;
     expect(third.model.sheet).toMatchObject({ width: 1, height: 1 });
@@ -30,7 +31,7 @@ describe('creasingCards', () => {
 
   it('keeps every label on the card that carries it', () => {
     const plan = readPlan(labelledKabutoPlanJson());
-    const cards = creasingCards(plan);
+    const cards = creasingCards(plan, planNumbering);
     if (cards.status !== 'ok') throw new Error('expected cards');
     const sentences = cards.cards.map((card) => card.sentence);
     expect(sentences.filter((s) => s.includes('By eye'))).toHaveLength(1);
@@ -45,7 +46,7 @@ describe('creasingCards', () => {
     const json = kabutoPlanJson();
     json.creasing.steps[3].side = 'back';
     json.creasing.steps[4].side = 'back';
-    const cards = creasingCards(readPlan(json));
+    const cards = creasingCards(readPlan(json), planNumbering);
     if (cards.status !== 'ok') throw new Error('expected cards');
     const kinds = cards.cards.map((card) => card.kind);
     expect(kinds.filter((k) => k === 'turn-over')).toHaveLength(2);
@@ -61,13 +62,13 @@ describe('creasingCards', () => {
   it('starts with a turn-over when the paper starts on the other side', () => {
     const json = kabutoPlanJson();
     json.start = 'back';
-    const cards = creasingCards(readPlan(json));
+    const cards = creasingCards(readPlan(json), planNumbering);
     if (cards.status !== 'ok') throw new Error('expected cards');
     expect(cards.cards[0]!.kind).toBe('turn-over');
   });
 
   it('has no cards for a plan with no creasing plan', () => {
     const plan = readPlan(cranePlanJson());
-    expect(creasingCards({ ...plan, creasing: null })).toEqual({ status: 'none' });
+    expect(creasingCards({ ...plan, creasing: null }, planNumbering)).toEqual({ status: 'none' });
   });
 });

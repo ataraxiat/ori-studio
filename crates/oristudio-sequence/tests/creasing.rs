@@ -815,3 +815,40 @@ fn a_lettered_point_is_introduced_before_it_is_used() {
         .unwrap_or_else(|e| panic!("{e}"));
     letters_are_defined_before_use(&plan);
 }
+
+/// Two creases one construction makes (its two roots) are mirror images, and
+/// their words must tell them apart: the kabuto's diagonals from the middle
+/// of the bottom edge, each the bottom edge folded onto the centre crease.
+#[test]
+fn mirror_creases_of_one_construction_have_different_words() {
+    let plan = plan_of(&[
+        line([0.5, 0.0], [0.5, 1.0]),
+        line([0.5, 0.0], [0.0, 0.5]),
+        line([0.5, 0.0], [1.0, 0.5]),
+    ]);
+    eprintln!("{}", describe(&plan));
+    let words: Vec<String> = plan
+        .steps()
+        .iter()
+        .map(|s| {
+            let description = s.description.as_ref().map(|d| d.sentence());
+            format!(
+                "{} {}",
+                plan.instruction(s.id).unwrap_or_default(),
+                description.unwrap_or_default()
+            )
+        })
+        .collect();
+    for (i, a) in words.iter().enumerate() {
+        for b in &words[i + 1..] {
+            assert_ne!(a, b, "two different creases share their words");
+        }
+    }
+    assert!(
+        words
+            .iter()
+            .any(|w| w.contains("so the crease runs from the bottom edge to the left edge")),
+        "{words:?}"
+    );
+    plan.validate().unwrap_or_else(|e| panic!("{e}"));
+}

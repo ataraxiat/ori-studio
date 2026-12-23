@@ -677,6 +677,18 @@
       "diagram": "Diagrama",
       "foldSequence": "Sequência de dobras"
     },
+    "collapse": {
+      "mountains_one": "a dobra montanha",
+      "mountains_many": "as {{count}} dobras montanha",
+      "mountains_other": "as {{count}} dobras montanha",
+      "sharpenBoth": "Antes de dobrar tudo, reforce cada vinco: primeiro {{first}}, depois {{second}}.",
+      "sharpenOne": "Antes de dobrar tudo, reforce cada vinco: {{group}}.",
+      "together": "Depois dobre o papel ao longo deles até a forma final.",
+      "valleys_one": "a dobra vale",
+      "valleys_many": "as {{count}} dobras vale",
+      "valleys_other": "as {{count}} dobras vale"
+    },
+    "finished": "O modelo pronto.",
     "foldTitle": "Instruções de dobradura",
     "forms": {
       "back": "Verso da forma final {{number}}",
@@ -714,6 +726,7 @@
       "cards": "Não foi possível adicionar os cartões ao Diagrama.",
       "diagram": "O Diagrama não conseguiu receber as etapas.",
       "draft": "Não foi possível criar a sequência de dobras. Etapa {{step}}.",
+      "draftNoStep": "Não foi possível criar a sequência de dobras.",
       "noCards": "Este plano não inclui pré-dobras.",
       "noPlan": "Não há nenhum plano a partir do qual criar isto.",
       "notAdded": "Não foi possível adicionar a sequência de dobras.",
@@ -739,7 +752,6 @@
     "refusal": {
       "noFinishedForm": "Nenhuma forma final foi encontrada para este padrão de vincos.",
       "noPattern": "Não há nenhum padrão de vincos para criar instruções.",
-      "unavailable": "Criar instruções não está disponível nesta versão.",
       "unreadable": "Não foi possível ler o plano, então ele não foi usado."
     },
     "stage": {
@@ -761,7 +773,9 @@
     "step": {
       "along": "Ao longo de {{part}}.",
       "base": "Dobrar a {{base}}",
+      "byEye": "Dobre a olho pela linha que a imagem desta etapa no diagrama mostra.",
       "collapse": "Colapsar o papel vincado",
+      "pinch": "Fazer uma marca curta",
       "precrease": "Fazer um vinco",
       "repeat_one": "Repetir o movimento ({{count}} cópias)",
       "repeat_many": "Repetir o movimento ({{count}} cópias)",
@@ -772,10 +786,12 @@
       "heading": "Etapas"
     },
     "stop": {
+      "baseWithoutSearch": "A forma final é uma base conhecida, dobrada pela sua sequência salva.",
       "complete": "A busca chegou a uma folha plana ou a uma base conhecida.",
       "exhausted": "A busca ficou sem movimentos para tentar.",
       "finalProofFailed": "A verificação final de toda a sequência falhou.",
       "noFinishedForm": "O motor não encontrou nenhuma forma final.",
+      "noSearch": "Nenhum movimento com nome foi tentado, porque esta versão não os procura.",
       "stateLimit": "A busca atingiu seu limite de estados.",
       "stopped": "A busca foi interrompida e o plano foi feito com o que ela encontrou.",
       "timeLimit": "A busca atingiu seu limite de tempo."
@@ -798,6 +814,7 @@
       "cards": "Cartões de pré-dobra no Diagrama",
       "diagram": "Diagrama",
       "foldRefused": "Não foi possível criar a sequência de dobras. Etapa {{step}}: {{reason}}",
+      "foldRefusedNoStep": "Não foi possível criar a sequência de dobras: {{reason}}",
       "foldSequence": "Sequência de dobras",
       "make": "Criar instruções",
       "makeAgain": "Criar novamente",

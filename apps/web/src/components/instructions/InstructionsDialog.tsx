@@ -99,7 +99,7 @@ export function InstructionsDialog({ returnFocus }: { returnFocus: HTMLElement |
         )}
         {!run && record && (
           <>
-            <PlanSummary plan={record.plan} />
+            <PlanSummary plan={record.plan} moveSearch={record.madeWith.moveSearch} />
             <StepList plan={record.plan} />
             <OutputVerbs
               verbs={verbs.outputs}

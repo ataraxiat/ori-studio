@@ -10,6 +10,7 @@ import {
   type RunRefusal,
 } from '../../cp-workspace/instructions/instructionsDialogStore';
 import type { InstructionsView } from '../../cp-workspace/instructions/useInstructionsView';
+import { instructionSteps } from '../../cp-workspace/instructions/instructionSteps';
 import type { FoldDraftOutcome } from '../../cp-workspace/instructions/runInstructions';
 import {
   recordOf,
@@ -165,7 +166,9 @@ describe('InstructionsDialog', () => {
   it('lists every step of the plan with how much of it was proved', async () => {
     const record = recordFor(labelledKabutoPlanJson());
     await show(viewOf({ record, freshness: 'fresh' }));
-    expect(document.querySelectorAll('ol li[data-proof]')).toHaveLength(record.plan.steps.length);
+    expect(document.querySelectorAll('ol li[data-proof]')).toHaveLength(
+      instructionSteps(record.plan).length
+    );
     expect(text()).toContain('By eye');
     expect(text()).toContain('Judged by eye, not proved');
     expect(text()).toContain('Proved by replay');

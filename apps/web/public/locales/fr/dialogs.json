@@ -677,6 +677,18 @@
       "diagram": "Diagramme",
       "foldSequence": "Séquence de pliage"
     },
+    "collapse": {
+      "mountains_one": "le pli montagne",
+      "mountains_many": "les {{count}} plis montagne",
+      "mountains_other": "les {{count}} plis montagne",
+      "sharpenBoth": "Avant de rabattre, marquez bien chaque pli : d’abord {{first}}, puis {{second}}.",
+      "sharpenOne": "Avant de rabattre, marquez bien chaque pli : {{group}}.",
+      "together": "Rabattez ensuite le papier le long de ces plis jusqu’à la forme finale.",
+      "valleys_one": "le pli vallée",
+      "valleys_many": "les {{count}} plis vallée",
+      "valleys_other": "les {{count}} plis vallée"
+    },
+    "finished": "Le modèle terminé.",
     "foldTitle": "Instructions de pliage",
     "forms": {
       "back": "Verso de la forme finale {{number}}",
@@ -714,6 +726,7 @@
       "cards": "Les cartes n’ont pas pu être ajoutées au Diagramme.",
       "diagram": "Le Diagramme n’a pas pu accueillir les étapes.",
       "draft": "La séquence de pliage n’a pas pu être créée. Étape {{step}}.",
+      "draftNoStep": "La séquence de pliage n’a pas pu être créée.",
       "noCards": "Ce plan ne comporte aucun prépliage.",
       "noPlan": "Il n’y a aucun plan à partir duquel construire cela.",
       "notAdded": "La séquence de pliage n’a pas pu être ajoutée.",
@@ -739,7 +752,6 @@
     "refusal": {
       "noFinishedForm": "Aucune forme finale n’a été trouvée pour ce patron de plis.",
       "noPattern": "Il n’y a aucun patron de plis pour lequel créer des instructions.",
-      "unavailable": "La création d’instructions n’est pas disponible dans cette version.",
       "unreadable": "Le plan n’a pas pu être lu ; il n’a donc pas été utilisé."
     },
     "stage": {
@@ -761,7 +773,9 @@
     "step": {
       "along": "Le long de {{part}}.",
       "base": "Plier la {{base}}",
+      "byEye": "Pliez à vue le long de la ligne que montre l’image de cette étape dans le diagramme.",
       "collapse": "Affaisser le papier marqué",
+      "pinch": "Faire un pincement",
       "precrease": "Faire un pli",
       "repeat_one": "Répéter le geste ({{count}} copies)",
       "repeat_many": "Répéter le geste ({{count}} copies)",
@@ -772,10 +786,12 @@
       "heading": "Étapes"
     },
     "stop": {
+      "baseWithoutSearch": "La forme finale est une base connue, pliée selon sa séquence enregistrée.",
       "complete": "La recherche a atteint une feuille à plat ou une base connue.",
       "exhausted": "La recherche n’a plus de gestes à essayer.",
       "finalProofFailed": "La vérification finale de toute la séquence a échoué.",
       "noFinishedForm": "Le moteur n’a trouvé aucune forme finale.",
+      "noSearch": "Aucun mouvement nommé n’a été essayé, car cette version ne les recherche pas.",
       "stateLimit": "La recherche a atteint sa limite d’états.",
       "stopped": "La recherche a été arrêtée et le plan est établi à partir de ce qu’elle a trouvé.",
       "timeLimit": "La recherche a atteint sa limite de temps."
@@ -798,6 +814,7 @@
       "cards": "Cartes de prépliage dans le Diagramme",
       "diagram": "Diagramme",
       "foldRefused": "La séquence de pliage n’a pas pu être créée. Étape {{step}} : {{reason}}",
+      "foldRefusedNoStep": "La séquence de pliage n’a pas pu être créée : {{reason}}",
       "foldSequence": "Séquence de pliage",
       "make": "Créer les instructions",
       "makeAgain": "Recréer",

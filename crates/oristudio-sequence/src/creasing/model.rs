@@ -757,7 +757,16 @@ impl CreasingPlan {
                 .map_or_else(|| "another crease".to_string(), Part::name)
         };
         let mut text = match &step.made {
-            Made::Whole => format!("{base}."),
+            Made::Whole => match (
+                has_mirror_roots(&step.how),
+                end_name(&self.sheet, step.segment[0]),
+                end_name(&self.sheet, step.segment[1]),
+            ) {
+                (true, Some(from), Some(to)) => {
+                    format!("{base}, so the crease runs from {from} to {to}.")
+                }
+                _ => format!("{base}."),
+            },
             Made::Pinches { .. } if marks.is_empty() => {
                 format!("{base}, creasing only a short pinch.")
             }
@@ -970,6 +979,38 @@ impl Before<'_> {
             })
         }
     }
+}
+
+/// Whether the construction can make more than one crease (axioms 3, 5 and
+/// 6), so its sentence alone does not say which: the kabuto's two diagonals
+/// from the middle of an edge are each that edge folded onto the centre crease.
+fn has_mirror_roots(how: &How) -> bool {
+    match how {
+        How::Exact { construction } | How::Approximate { construction, .. } => {
+            matches!(construction.axiom(), 3 | 5 | 6)
+        }
+        How::Press { .. } | How::ByEye => false,
+    }
+}
+
+/// How a sentence names where a crease reaches the edge of the paper: the
+/// corner it runs into, or the edge it meets.
+fn end_name(sheet: &Sheet, at: Point) -> Option<String> {
+    if let Some(corner) = sheet.corner_of(at) {
+        return Some(format!("the {} corner", corner_words(corner)));
+    }
+    let side = if at[0].abs() <= TOL {
+        EdgeSide::Left
+    } else if (at[0] - sheet.width).abs() <= TOL {
+        EdgeSide::Right
+    } else if at[1].abs() <= TOL {
+        EdgeSide::Bottom
+    } else if (at[1] - sheet.height).abs() <= TOL {
+        EdgeSide::Top
+    } else {
+        return None;
+    };
+    Some(format!("the {} edge", side_word(side)))
 }
 
 fn distance(a: Point, b: Point) -> f64 {

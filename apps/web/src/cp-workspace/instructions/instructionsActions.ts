@@ -11,6 +11,7 @@
  */
 import type { TFunction } from 'i18next';
 import type { ControlVerb } from '../../lib/controlVerb';
+import { planStepNumber } from './instructionSteps';
 import { cardsOf } from './buildInstructionsOutputs';
 import type { BuiltOutputKind, InstructionsRecord } from './instructionsRecord';
 import type { InstructionsRun } from './instructionsRuns';
@@ -92,15 +93,25 @@ function outputVerbs(
 ): InstructionsVerb[] {
   const failed = record.plan.status === 'failed' || record.plan.steps.length === 0;
   const noPlan = t('dialogs:instructions.verb.noPlan', 'There is no plan to build this from');
+  const refusedAt =
+    'refused' in record.foldDraft
+      ? planStepNumber(record.plan, record.foldDraft.refused.step)
+      : null;
   const refused =
     'refused' in record.foldDraft
-      ? t(
-          'dialogs:instructions.verb.foldRefused',
-          'The Fold sequence could not be made. Step {{step}}: {{reason}}',
-          { step: record.foldDraft.refused.step + 1, reason: record.foldDraft.refused.reason }
-        )
+      ? refusedAt === null
+        ? t(
+            'dialogs:instructions.verb.foldRefusedNoStep',
+            'The Fold sequence could not be made: {{reason}}',
+            { reason: record.foldDraft.refused.reason }
+          )
+        : t(
+            'dialogs:instructions.verb.foldRefused',
+            'The Fold sequence could not be made. Step {{step}}: {{reason}}',
+            { step: refusedAt, reason: record.foldDraft.refused.reason }
+          )
       : null;
-  const noCards = cardsOf(record).length === 0;
+  const noCards = cardsOf(record, 1).length === 0;
   const verb = (
     id: BuiltOutputKind,
     label: string,

@@ -11,7 +11,7 @@ import {
   referencesCardPicture,
   type PulledCard,
 } from '../../diagram/references/referencesPulledSteps';
-import { DEFAULT_DIAGRAM_STYLE } from '../../diagram/document/diagramDocument';
+import { DEFAULT_DIAGRAM_STYLE, stepsOf } from '../../diagram/document/diagramDocument';
 import { foldTurnTarget } from '../../diagram/fold/foldTurnTarget';
 import type { FoldPullTarget } from '../../diagram/fold/foldPull';
 import { isFoldTurnOp, isLockedStep } from '../../fold/document/foldSequenceDocument';
@@ -44,8 +44,13 @@ async function paperOutline(): Promise<Outline | null> {
 export function storeOutputDeps(t: TFunction, foldTitle: string): OutputDeps {
   const state = () => useWorkspaceStore.getState();
   return {
+    t,
     foldTitle,
     now: () => Date.now(),
+    diagramStepCount: () => {
+      const diagram = state().diagram;
+      return diagram ? stepsOf(diagram).length : 0;
+    },
     appendFoldSequence: (sequence) => state().appendFoldSequence(sequence),
     shownFoldSequenceId: () => shownFoldSequence(state())?.document.id ?? null,
     foldStepIds: (sequenceId) =>
@@ -83,13 +88,13 @@ export function storeOutputDeps(t: TFunction, foldTitle: string): OutputDeps {
       const captured = [];
       const release = session.retain();
       try {
-        for (const { foldStepId, planStep } of requests) {
+        for (const { foldStepId, planStep, moment } of requests) {
           const node = shown.document.steps.find((step) => step.id === foldStepId);
           if (!node) return null;
           const target: FoldPullTarget =
-            !isLockedStep(node) && isFoldTurnOp(node.op)
+            moment === 'before' && !isLockedStep(node) && isFoldTurnOp(node.op)
               ? foldTurnTarget(node.id, node.op)
-              : { kind: 'step', step: foldStepId, moment: 'before' };
+              : { kind: 'step', step: foldStepId, moment };
           const { sent } = await fold.pullFoldTargets(session, sequenceId, [target], { t, style });
           const entry = sent[0];
           if (!entry) return null;

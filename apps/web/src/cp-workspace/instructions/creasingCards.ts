@@ -17,7 +17,7 @@ import type {
 } from '../../lib/stepDiagram/stepDiagramModel';
 import { creasingStepText } from './draftText';
 import type { CreasingPlan, CreasingStep, Part, Plan, Point, Segment } from './planTypes';
-import { pointLetterName } from './stepWording';
+import { pointLetterName, type CreaseNumbering } from './stepWording';
 
 export type CreasingCards =
   { readonly status: 'ok'; readonly cards: ReferencesDiagramCard[] } | { readonly status: 'none' };
@@ -72,7 +72,12 @@ function references(step: CreasingStep): StepDiagramPrimitive[] {
   });
 }
 
-function foldCard(creasing: CreasingPlan, index: number, number: number): ReferencesDiagramCard {
+function foldCard(
+  creasing: CreasingPlan,
+  index: number,
+  number: number,
+  numberOf: CreaseNumbering
+): ReferencesDiagramCard {
   const step = creasing.steps[index]!;
   const own =
     step.made.kind === 'pinches'
@@ -82,7 +87,7 @@ function foldCard(creasing: CreasingPlan, index: number, number: number): Refere
     kind: 'fold',
     model: sheetModel(creasing, [...earlier(creasing, index), ...references(step), ...own]),
     mirrored: step.side === 'back',
-    sentence: creasingStepText(step),
+    sentence: creasingStepText(creasing, step, numberOf),
     card: number,
     line: { n: [step.line.n[0], step.line.n[1]], d: step.line.d },
   };
@@ -107,7 +112,11 @@ function turnCard(
   };
 }
 
-export function creasingCards(plan: Pick<Plan, 'creasing' | 'start'>): CreasingCards {
+/** `numberOf` is how the output the cards go into numbers the step that made a crease. */
+export function creasingCards(
+  plan: Pick<Plan, 'creasing' | 'start'>,
+  numberOf: CreaseNumbering
+): CreasingCards {
   const creasing = plan.creasing;
   if (!creasing || creasing.steps.length === 0) return { status: 'none' };
   const cards: ReferencesDiagramCard[] = [];
@@ -119,7 +128,7 @@ export function creasingCards(plan: Pick<Plan, 'creasing' | 'start'>): CreasingC
       facing = step.side;
     }
     number += 1;
-    cards.push(foldCard(creasing, index, number));
+    cards.push(foldCard(creasing, index, number, numberOf));
   });
   return { status: 'ok', cards };
 }

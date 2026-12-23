@@ -677,6 +677,18 @@
       "diagram": "Diagrama",
       "foldSequence": "Secuencia de plegado"
     },
+    "collapse": {
+      "mountains_one": "el pliegue monte",
+      "mountains_many": "los {{count}} pliegues monte",
+      "mountains_other": "los {{count}} pliegues monte",
+      "sharpenBoth": "Antes de plegar, marca bien cada pliegue: primero {{first}} y luego {{second}}.",
+      "sharpenOne": "Antes de plegar, marca bien cada pliegue: {{group}}.",
+      "together": "Luego pliega el papel por ellos hasta la forma final.",
+      "valleys_one": "el pliegue valle",
+      "valleys_many": "los {{count}} pliegues valle",
+      "valleys_other": "los {{count}} pliegues valle"
+    },
+    "finished": "El modelo terminado.",
     "foldTitle": "Instrucciones de plegado",
     "forms": {
       "back": "Reverso de la forma terminada {{number}}",
@@ -714,6 +726,7 @@
       "cards": "No se pudieron añadir las tarjetas al Diagrama.",
       "diagram": "El Diagrama no pudo recibir los pasos.",
       "draft": "No se pudo crear la secuencia de plegado. Paso {{step}}.",
+      "draftNoStep": "No se pudo crear la secuencia de plegado.",
       "noCards": "Este plan no incluye prepliegues.",
       "noPlan": "No hay ningún plan a partir del cual crear esto.",
       "notAdded": "No se pudo añadir la secuencia de plegado.",
@@ -739,7 +752,6 @@
     "refusal": {
       "noFinishedForm": "No se encontró ninguna forma terminada para este patrón de pliegues.",
       "noPattern": "No hay ningún patrón de pliegues para el que crear instrucciones.",
-      "unavailable": "Crear instrucciones no está disponible en esta versión.",
       "unreadable": "No se pudo leer el plan, así que no se usó."
     },
     "stage": {
@@ -761,7 +773,9 @@
     "step": {
       "along": "A lo largo de {{part}}.",
       "base": "Plegar la {{base}}",
+      "byEye": "Pliega a ojo por la línea que muestra la imagen de este paso en el diagrama.",
       "collapse": "Colapsar el papel marcado",
+      "pinch": "Hacer una marca corta",
       "precrease": "Hacer un pliegue",
       "repeat_one": "Repetir el movimiento ({{count}} copias)",
       "repeat_many": "Repetir el movimiento ({{count}} copias)",
@@ -772,10 +786,12 @@
       "heading": "Pasos"
     },
     "stop": {
+      "baseWithoutSearch": "La forma final es una base conocida, plegada con su secuencia guardada.",
       "complete": "La búsqueda llegó a una hoja plana o a una base conocida.",
       "exhausted": "La búsqueda se quedó sin movimientos que probar.",
       "finalProofFailed": "Falló la comprobación final de toda la secuencia.",
       "noFinishedForm": "El motor no encontró ninguna forma terminada.",
+      "noSearch": "No se probaron movimientos con nombre, porque esta versión no los busca.",
       "stateLimit": "La búsqueda alcanzó su límite de estados.",
       "stopped": "La búsqueda se detuvo y el plan se hizo con lo que encontró.",
       "timeLimit": "La búsqueda alcanzó su límite de tiempo."
@@ -798,6 +814,7 @@
       "cards": "Tarjetas de prepliegue en el Diagrama",
       "diagram": "Diagrama",
       "foldRefused": "No se pudo crear la secuencia de plegado. Paso {{step}}: {{reason}}",
+      "foldRefusedNoStep": "No se pudo crear la secuencia de plegado: {{reason}}",
       "foldSequence": "Secuencia de plegado",
       "make": "Crear instrucciones",
       "makeAgain": "Crear de nuevo",

@@ -113,17 +113,3 @@ export interface InstructionsSession {
   /** End the run now: reject what is in flight, then end the worker. Idempotent. */
   terminate(): void;
 }
-
-/** A typed "this build has no sequence session", from the adapter the Rust half fills in. */
-export class SequenceUnavailableError extends Error {
-  readonly code = 'sequence_unavailable';
-
-  constructor() {
-    super('Make instructions is not available in this build.');
-    this.name = 'SequenceUnavailableError';
-  }
-}
-
-export function isSequenceUnavailableError(error: unknown): error is SequenceUnavailableError {
-  return error instanceof SequenceUnavailableError;
-}
