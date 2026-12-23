@@ -234,4 +234,6 @@ Rejected:
 - [x] 4B Web: cards adapter, `draftText`, `appendFoldSequence`, Diagram assembly
 - [x] 4C The session reads Edit's FOLD export in Edit's frame: `read_fold` reads FOLD y up, Edit's kernel y down, so the session imports its segments as the kernel's model space and puts its `F` lines on the sheet the import places them on. An asymmetric pattern's precrease lines lie on Edit's creases, and every order the Layer order dialog reaches picks a listed form
 - [x] 4C The worker's adapter over the wasm session, with the Fold draft's paper and choices carried into the Fold sequence
-- [ ] End to end from a PDF page to an exported PDF, and the Stop pass
+- [x] Guided-collapse-only build (plan row 44): the fold wasm without `move-search`, 7,856,099 B raw and 2,926,858 B gzip -9
+- [x] End to end, headless, on the guided-collapse-only build (`scripts/cp-instructions/make-instructions-e2e.mjs`): kabuto from its FOLD file and from `kabuto-rgb.pdf` through import, review and Continue (`collapse_only`, 19 steps, a Diagram of 15 entries, a 2-page PDF); `r069-s07` with 5 By eye labels, all 5 in the PDF; and the Cancel pass on benchmark 232 (413 steps), which leaves the record as it was and ends the sequence worker. Stop cannot be reached in this build, because no search runs
+- [ ] Wording: one step numbering per output, pinch steps, one source of the sentences, the guided collapse step of spec 6.4 (`.audit/briefs/phase4d-wording.md`)
