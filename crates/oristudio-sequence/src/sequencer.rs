@@ -100,6 +100,10 @@ pub fn sequence(form: &FinishedForm, limits: &Limits, clock: &dyn Clock) -> Sequ
 
 /// The part of [`sequence`] after the search, which `started_ms` began:
 /// choose where the plan starts, assemble and prove it.
+///
+/// When the best start does not assemble, the finished form's own collapse
+/// is tried next: the plan the build without the move search makes, so the
+/// search never leaves a pattern with no plan that build would give.
 pub fn complete(
     form: &FinishedForm,
     searched: SearchResult,
@@ -130,8 +134,12 @@ pub fn complete(
         .sort_by_key(|&(step_by_step, _, steps, id)| (std::cmp::Reverse(step_by_step), steps, id));
 
     let mut collapse_refused = None;
+    let mut unassembled: Option<Sequenced> = None;
     for &(_, by_moves, _, id) in &ranked {
         let node = &searched.nodes[id];
+        if unassembled.is_some() && node.link.is_some() {
+            continue;
+        }
         let path = path(&searched.nodes, id);
         let collapse;
         let creases;
@@ -215,10 +223,17 @@ pub fn complete(
                 plan.failure = Some(error.to_string());
             }
         }
-        return Sequenced {
+        let sequenced = Sequenced {
             stopped_at: (!complete).then(|| node.state.clone()),
             plan,
         };
+        if sequenced.plan.status != PlanStatus::Failed {
+            return sequenced;
+        }
+        unassembled.get_or_insert(sequenced);
+    }
+    if let Some(unassembled) = unassembled {
+        return unassembled;
     }
     let mut plan = empty(form, searched.states, elapsed(clock, started_ms));
     plan.failure = Some(format!(

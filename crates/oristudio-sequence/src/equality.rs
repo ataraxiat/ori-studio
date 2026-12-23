@@ -16,7 +16,7 @@ use std::collections::BTreeMap;
 use oristudio_fold::anchor::SheetSegment;
 use oristudio_fold::numerics::MIN_FEATURE;
 use oristudio_fold::witness::on_front_side;
-use oristudio_fold::{CreaseKind, CreaseMark, FaceId, Letter, State};
+use oristudio_fold::{CreaseKind, CreaseMark, FaceId, Isometry, Letter, State};
 use oristudio_geometry::{Line, LineIndex, TOL, convex};
 
 use crate::symmetry::Variant;
@@ -352,63 +352,83 @@ fn layers(
         ) else {
             continue;
         };
-        let overlap = convex::clip(fi, gi);
-        let Some(centre) = convex::centroid(&overlap) else {
+        let Some(read) = read_overlap([fi, gi], [tf, tg], to) else {
             continue;
         };
-        // A flat crease the other state has and this one does not can run
-        // through the centre and every point halfway to a vertex (a grid of
-        // flat creases, or the diagonals of a symmetric overlap), so points
-        // just off the centre are tried after them.
-        let nudged = [1e-3, 1e-2].into_iter().flat_map(|r| {
-            (0..8).map(move |k| {
-                let angle = f64::from(k) * std::f64::consts::FRAC_PI_4 + 0.3;
-                [centre[0] + r * angle.cos(), centre[1] + r * angle.sin()]
-            })
-        });
-        let probes = std::iter::once(centre)
-            .chain(
-                overlap
-                    .iter()
-                    .map(|v| [(centre[0] + v[0]) / 2.0, (centre[1] + v[1]) / 2.0]),
-            )
-            .chain(nudged.filter(|&q| convex::contains_point(&overlap, q, TOL)));
         let here = side(from, f, g);
-        let mut found = None;
-        for p in probes {
-            let at = [tf.inverse().apply(p), tg.inverse().apply(p)];
-            let (Some(ff), Some(gg)) = (to.face_at(at[0]), to.face_at(at[1])) else {
-                continue;
-            };
-            let images = [to.image_of(at[0]), to.image_of(at[1])];
-            let there = match images {
-                [Some(x), Some(y)] if (x[0] - y[0]).hypot(x[1] - y[1]) <= MIN_FEATURE => {
-                    side(to, ff, gg)
-                }
-                _ => None,
-            };
-            found = Some((at, there));
-            break;
-        }
-        let (at, there) = found.unwrap_or_else(|| {
-            let p = centre;
-            ([tf.inverse().apply(p), tg.inverse().apply(p)], None)
-        });
+        let there = read.faces.and_then(|[ff, gg]| side(to, ff, gg));
         if here != there {
             let (first, second) = if swapped {
                 (there, here)
             } else {
                 (here, there)
             };
-            return Err(FormDifference::Layers { at, first, second });
+            return Err(FormDifference::Layers {
+                at: read.at,
+                first,
+                second,
+            });
         }
     }
     Ok(())
 }
 
+/// Two overlapping faces read in another state: a sheet point in each whose
+/// images coincide, and the other state's faces there when it holds both
+/// points and still stacks them together.
+pub(crate) struct OverlapRead {
+    pub at: [Point; 2],
+    pub faces: Option<[FaceId; 2]>,
+}
+
+/// Read two faces, by their images and isometries, in `to` at the first point
+/// of their overlap that lies inside a face of `to` on both sheets. None when
+/// the images do not overlap.
+pub(crate) fn read_overlap(
+    images: [&[Point]; 2],
+    isometries: [Isometry; 2],
+    to: &State,
+) -> Option<OverlapRead> {
+    let overlap = convex::clip(images[0], images[1]);
+    let centre = convex::centroid(&overlap)?;
+    // A flat crease the other state has and this one does not can run
+    // through the centre and every point halfway to a vertex (a grid of
+    // flat creases, or the diagonals of a symmetric overlap), so points
+    // just off the centre are tried after them.
+    let nudged = [1e-3, 1e-2].into_iter().flat_map(|r| {
+        (0..8).map(move |k| {
+            let angle = f64::from(k) * std::f64::consts::FRAC_PI_4 + 0.3;
+            [centre[0] + r * angle.cos(), centre[1] + r * angle.sin()]
+        })
+    });
+    let probes = std::iter::once(centre)
+        .chain(
+            overlap
+                .iter()
+                .map(|v| [(centre[0] + v[0]) / 2.0, (centre[1] + v[1]) / 2.0]),
+        )
+        .chain(nudged.filter(|&q| convex::contains_point(&overlap, q, TOL)));
+    let on_sheets = |p: Point| isometries.map(|t| t.inverse().apply(p));
+    for p in probes {
+        let at = on_sheets(p);
+        let (Some(ff), Some(gg)) = (to.face_at(at[0]), to.face_at(at[1])) else {
+            continue;
+        };
+        let faces = match [to.image_of(at[0]), to.image_of(at[1])] {
+            [Some(x), Some(y)] if (x[0] - y[0]).hypot(x[1] - y[1]) <= MIN_FEATURE => Some([ff, gg]),
+            _ => None,
+        };
+        return Some(OverlapRead { at, faces });
+    }
+    Some(OverlapRead {
+        at: on_sheets(centre),
+        faces: None,
+    })
+}
+
 /// Whether `f` lies on `g`'s front side: FOLD's `faceOrders` sign, the same
 /// from either root.
-fn side(state: &State, f: FaceId, g: FaceId) -> Option<bool> {
+pub(crate) fn side(state: &State, f: FaceId, g: FaceId) -> Option<bool> {
     if f == g {
         return None;
     }

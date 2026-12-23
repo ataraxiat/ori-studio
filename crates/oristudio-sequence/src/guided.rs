@@ -6,17 +6,19 @@
 //! heuristic and says so. The step's proof is `guidance`, never `replayed`,
 //! and the collapse is never a named move (spec R5).
 
+use std::collections::BTreeMap;
+
 use oristudio_fold::anchor::SheetSegment;
-use oristudio_fold::witness::{above_by_side, on_front_side};
+use oristudio_fold::witness::above_by_side;
 use oristudio_fold::{
     CollapseCrease, CollapseError, CollapseNamed, CollapseTo, Collapsing, CompletionLimits,
-    CreaseKind, CreasePatternInput, ImportKind, ImportRefusal, ImportTarget, ImportedPattern,
-    Letter, StartSide, State, WitnessOrder,
+    CreaseKind, CreasePatternInput, FaceId, ImportKind, ImportRefusal, ImportTarget,
+    ImportedPattern, Isometry, Letter, StartSide, State, WitnessOrder,
 };
 use oristudio_geometry::TOL;
 use serde::{Deserialize, Serialize};
 
-use crate::equality::{FormDifference, Mode, Run, runs, same_form};
+use crate::equality::{FormDifference, Mode, Run, read_overlap, runs, same_form, side};
 use crate::paint;
 use crate::plan_op::{OpRefusal, PlanOp};
 use crate::symmetry::Symmetry;
@@ -248,23 +250,41 @@ fn lands(creased: &State, named: &CollapseNamed, order: &WitnessOrder, target: &
 }
 
 /// The target's own order on this sheet's faces: each overlapping pair
-/// ordered as the target orders the faces that hold the pair's witnesses.
-/// A flat crease the target lacks splits its faces, and the search over the
-/// split sheet's orders can grow past any cap; the target already decides
-/// every pair.
+/// ordered as the target orders its faces at a point of the pair's overlap.
+/// Either sheet can have flat creases the other lacks: a plan's precreases
+/// split the target's faces, and a target the search reached by undoing
+/// moves keeps those moves' creases flat. A search over the split sheet's
+/// orders can grow past any cap; the target already decides every pair.
 fn target_order_on(creased: &State, named: &CollapseNamed, target: &State) -> Option<WitnessOrder> {
     let collapsing = Collapsing::new(creased, named).ok()?;
     let pattern = collapsing.flat()?.unordered();
+    let parts = pattern.parts();
+    let images: BTreeMap<FaceId, (Vec<Point>, Isometry)> = parts
+        .faces
+        .iter()
+        .filter_map(|face| {
+            let t = pattern.isometry(face.id)?;
+            let mut ring: Vec<Point> = face
+                .ring
+                .iter()
+                .map(|v| t.apply(parts.vertices[v.0 as usize]))
+                .collect();
+            if !t.front_up() {
+                ring.reverse();
+            }
+            Some((face.id, (ring, t)))
+        })
+        .collect();
     let pairs = pattern
         .problem()
         .variables()
         .iter()
         .map(|pair| {
             let [lo, hi] = pair.faces();
-            let held = |face| target.face_at(pattern.face_witness(face)?);
-            let (f, g) = (held(lo)?, held(hi)?);
-            let lo_on_hi_front = on_front_side(target.above(f, g)?, target.front_up(g)?);
-            let lo_above = above_by_side(lo_on_hi_front, pattern.isometry(hi)?.front_up());
+            let ((lo_image, lo_t), (hi_image, hi_t)) = (images.get(&lo)?, images.get(&hi)?);
+            let read = read_overlap([lo_image, hi_image], [*lo_t, *hi_t], target)?;
+            let [f, g] = read.faces?;
+            let lo_above = above_by_side(side(target, f, g)?, hi_t.front_up());
             Some(if lo_above { [lo, hi] } else { [hi, lo] })
         })
         .collect::<Option<Vec<_>>>()?;

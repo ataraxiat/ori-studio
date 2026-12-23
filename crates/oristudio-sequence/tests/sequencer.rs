@@ -70,6 +70,46 @@ fn every_kabuto_order_is_planned_move_by_move_and_its_plan_replays() {
     }
 }
 
+/// The start the search ranks first can fail to assemble. The plan then
+/// falls back to the finished form's own collapse, the plan the build
+/// without the move search makes, rather than to no plan.
+#[test]
+fn a_start_that_does_not_assemble_falls_back_to_the_finished_forms_collapse() {
+    use oristudio_fold::{Direction, PlainFold, Side, StartSide, State};
+    use oristudio_geometry::Line;
+    use oristudio_sequence::search::{Node, SearchResult, Searched};
+    use oristudio_sequence::sequencer::complete;
+
+    let form = kabuto(0);
+    let outline = form.state.sheet().outline();
+    let diagonal = Line::from_points(outline[0], outline[2]).unwrap_or_else(|| panic!("no line"));
+    let halved = State::flat(form.state.sheet().clone(), StartSide::Front)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .fold(&PlainFold::new(diagonal, Side::Positive, Direction::Valley))
+        .unwrap_or_else(|e| panic!("{e}"))
+        .state;
+    let node = |state: State, moves, folded| Node {
+        state,
+        link: None,
+        moves,
+        folded,
+        base: None,
+        searched: Searched::NotYet,
+    };
+    let counts = form.state.crease_counts();
+    let searched = SearchResult {
+        nodes: vec![
+            node(form.state.clone(), 0, counts.mountain + counts.valley),
+            node(halved, 1, 1),
+        ],
+        stop_reason: StopReason::Exhausted,
+        states: 2,
+    };
+    let plan = complete(&form, searched, 0.0, &support::StepClock::new()).plan;
+    assert_eq!(plan.status, PlanStatus::CollapseOnly, "{:?}", plan.failure);
+    assert_eq!(plan.summary.final_proof, FinalProof::Passed);
+}
+
 /// An edit to a plan's JSON.
 type Corruption = Box<dyn Fn(&mut Value)>;
 

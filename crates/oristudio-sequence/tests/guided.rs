@@ -2,12 +2,15 @@
 //! counts as a named move.
 
 use oristudio_fold::anchor::SheetSegment;
-use oristudio_fold::{CompletionLimits, CreaseKind, Letter};
+use oristudio_fold::{
+    CompletionLimits, CreaseKind, Direction, Letter, PlainFold, Seed, Side, StartSide, State,
+};
+use oristudio_geometry::Line;
 use oristudio_sequence::digest::StateRef;
 use oristudio_sequence::equality::{Mode, runs, same_form};
 use oristudio_sequence::fold_input::read_fold;
 use oristudio_sequence::forms::FormSet;
-use oristudio_sequence::guided::{GuidedCollapse, SUGGESTED_ORDER, guided_collapse};
+use oristudio_sequence::guided::{GuidedCollapse, SUGGESTED_ORDER, collapse_on, guided_collapse};
 use oristudio_sequence::plan::{
     FinalProof, MoveFamily, Plan, PlanStatus, Proof, Step, StepKind, StopReason, Summary,
 };
@@ -460,16 +463,43 @@ fn every_collapse_crease_belongs_to_exactly_one_area() {
     }
 }
 
+/// The flat sheet creased edge to edge along every line the collapse folds,
+/// as a plan's precreases leave it.
+fn creased_along_whole_lines(name: &str, target: &State, step: &GuidedCollapse) -> State {
+    let mut sheet =
+        State::flat(target.sheet().clone(), StartSide::Front).unwrap_or_else(|e| panic!("{e}"));
+    let mut lines: Vec<(Line, Direction)> = Vec::new();
+    for (segments, direction) in [
+        (&step.sharpen.mountains, Direction::Mountain),
+        (&step.sharpen.valleys, Direction::Valley),
+    ] {
+        for segment in segments {
+            let line = Line::from_points(segment.a, segment.b).unwrap_or_else(|| panic!("no line"));
+            if !lines.iter().any(|(l, _)| l.approx_eq(&line)) {
+                lines.push((line, direction));
+            }
+        }
+    }
+    for (line, direction) in lines {
+        sheet = [Side::Positive, Side::Negative]
+            .into_iter()
+            .find_map(|side| {
+                sheet
+                    .precrease(&PlainFold::new(line, side, direction).with_seed(Seed::All))
+                    .ok()
+            })
+            .unwrap_or_else(|| panic!("{name}: {line:?} does not precrease"))
+            .state;
+    }
+    sheet
+}
+
 /// A plan's precreases can leave the sheet with more flat creases than the
 /// collapse folds: every line it folds creased edge to edge. The collapse
 /// still lands the target, read from the target, however few orders of the
 /// split sheet it may try.
 #[test]
 fn a_collapse_lands_from_a_sheet_creased_along_whole_lines() {
-    use oristudio_fold::{Direction, PlainFold, Seed, Side, StartSide, State};
-    use oristudio_geometry::Line;
-    use oristudio_sequence::guided::collapse_on;
-
     let path = support::repo_root().join("tests/fixtures/cp-instructions/frog-lily.fold");
     let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{e}"));
     let pattern = read_fold(&text).unwrap_or_else(|e| panic!("{e}"));
@@ -480,35 +510,51 @@ fn a_collapse_lands_from_a_sheet_creased_along_whole_lines() {
         let target = forms.form(index).unwrap_or_else(|e| panic!("{e}")).state;
         let step = guided_collapse(&target, CAP, &CompletionLimits::default())
             .unwrap_or_else(|e| panic!("{name}: {e}"));
-        let mut sheet =
-            State::flat(target.sheet().clone(), StartSide::Front).unwrap_or_else(|e| panic!("{e}"));
-        let mut lines: Vec<(Line, Direction)> = Vec::new();
-        for (segments, direction) in [
-            (&step.sharpen.mountains, Direction::Mountain),
-            (&step.sharpen.valleys, Direction::Valley),
-        ] {
-            for segment in segments {
-                let line =
-                    Line::from_points(segment.a, segment.b).unwrap_or_else(|| panic!("no line"));
-                if !lines.iter().any(|(l, _)| l.approx_eq(&line)) {
-                    lines.push((line, direction));
-                }
-            }
-        }
-        for (line, direction) in lines {
-            sheet = [Side::Positive, Side::Negative]
-                .into_iter()
-                .find_map(|side| {
-                    sheet
-                        .precrease(&PlainFold::new(line, side, direction).with_seed(Seed::All))
-                        .ok()
-                })
-                .unwrap_or_else(|| panic!("{name}: {line:?} does not precrease"))
-                .state;
-        }
+        let sheet = creased_along_whole_lines(name, &target, &step);
         let op = collapse_on(&sheet, &step.op, &target, 1, &CompletionLimits::default())
             .unwrap_or_else(|e| panic!("{name}: {e}"));
         let landed = op.apply(&sheet).unwrap_or_else(|e| panic!("{e}"));
         same_form(&landed, &target, Mode::Search).unwrap_or_else(|d| panic!("{name}: {d}"));
+    }
+}
+
+/// A state the search reached by undoing moves keeps those moves' creases
+/// flat, and a plan's precreases do not make them, so one can run through
+/// the centre of a face of the creased sheet. The collapse still lands that
+/// state when it must read the order again: here its stored order is another
+/// order's.
+#[test]
+fn a_collapse_lands_on_a_target_with_flat_creases_the_sheet_lacks() {
+    let forms = kabuto_forms();
+    for index in 0..forms.len() {
+        let finished = forms.form(index).unwrap_or_else(|e| panic!("{e}")).state;
+        let sharpened = guided_collapse(&finished, CAP, &CompletionLimits::default())
+            .unwrap_or_else(|e| panic!("order {index}: {e}"));
+        let sheet = creased_along_whole_lines("kabuto", &finished, &sharpened);
+        let centre = sheet
+            .face_witness(sheet.faces()[0].id)
+            .unwrap_or_else(|| panic!("no centre"));
+        let at = finished
+            .image_of(centre)
+            .unwrap_or_else(|| panic!("order {index}: {centre:?} is on no face"));
+        let line = Line::from_points(at, [at[0] + 1.0, at[1]]).unwrap_or_else(|| panic!("no line"));
+        let target = finished
+            .precrease(
+                &PlainFold::new(line, Side::Positive, Direction::Valley).with_seed(Seed::All),
+            )
+            .unwrap_or_else(|e| panic!("order {index}: {e}"))
+            .state;
+        assert!(
+            target.face_at(centre).is_none(),
+            "order {index}: the target has a flat crease through {centre:?}"
+        );
+        let other = (index + 1) % forms.len();
+        let elsewhere = forms.form(other).unwrap_or_else(|e| panic!("{e}")).state;
+        let step = guided_collapse(&elsewhere, CAP, &CompletionLimits::default())
+            .unwrap_or_else(|e| panic!("order {other}: {e}"));
+        let op = collapse_on(&sheet, &step.op, &target, 1, &CompletionLimits::default())
+            .unwrap_or_else(|e| panic!("order {index}: {e}"));
+        let landed = op.apply(&sheet).unwrap_or_else(|e| panic!("{e}"));
+        same_form(&landed, &target, Mode::Search).unwrap_or_else(|d| panic!("order {index}: {d}"));
     }
 }
