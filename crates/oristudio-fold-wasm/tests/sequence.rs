@@ -2,9 +2,11 @@
 //! (`implementation-plans/make-instructions.md`, sections 1 to 3 and 5):
 //!
 //! - a session lists kabuto's orders from the import the Layer order dialog
-//!   opens on, the same forms the sequencer's own reading gives;
+//!   opens on, the same forms Import CP gives;
 //! - `decide_layer_order` decides the state `pick_layer_order` lands;
-//! - every order the dialog reaches picks a listed form;
+//! - every order the dialog reaches picks a listed form, and every line a
+//!   plan precreases lies on a crease of the pattern as Edit draws it, on an
+//!   asymmetric pattern as well as kabuto;
 //! - a plan's Fold draft replays, through `Bridge::apply`, to every step's
 //!   `after`, read back from the JSON the app gets;
 //! - one corrupted op refuses the whole draft, naming its step;
@@ -15,11 +17,12 @@ use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::time::Duration;
 
+use oristudio_cp::geometry::LineColor;
 use oristudio_fold::steer::{StepBy, StepDirection};
-use oristudio_fold::{StartSide, State};
+use oristudio_fold::{KernelFrame, StartSide, State};
 use oristudio_fold_wasm::bridge::Bridge;
 use oristudio_fold_wasm::canonical::canonical_keys;
-use oristudio_fold_wasm::io::kernel::{cp_json, load};
+use oristudio_fold_wasm::io::kernel::{cp_json, load, model_of_cp_json};
 use oristudio_fold_wasm::io::{CpFile, CpFormat, Imports, LayerOpening, Limits, Target};
 use oristudio_fold_wasm::keys::op_from_json;
 use oristudio_fold_wasm::sequence::capabilities;
@@ -30,13 +33,15 @@ use oristudio_fold_wasm::steer::{
 };
 use oristudio_fold_wasm::wire::{Choices, Outcome, Paper};
 use oristudio_sequence::digest::StateRef;
-use oristudio_sequence::fold_input::read_fold;
-use oristudio_sequence::forms::FormSet;
 use oristudio_sequence::plan::{FinalProof, Plan, PlanStatus, StopReason};
 use oristudio_sequence::sequencer::{self, Clock};
 use serde_json::{Value, json};
 
 const KABUTO: &str = "tests/fixtures/flat-folder/kabuto.fold";
+
+/// A pattern with no symmetry of the square, five orders and `F` lines: a
+/// plan in another frame than Edit's puts its creases off the pattern's.
+const ASYMMETRIC: &str = "tests/fixtures/flat-folder/r069-s07.fold";
 
 /// The sequencer's tests' limit: a state limit, and no time limit a test
 /// could hit.
@@ -68,26 +73,77 @@ fn repo(relative: &str) -> std::path::PathBuf {
         .join(relative)
 }
 
-fn kabuto_text() -> String {
-    std::fs::read_to_string(repo(KABUTO)).unwrap_or_else(|e| panic!("{KABUTO}: {e}"))
+/// A pattern file as Edit holds and exports it: the CP kernel's reading,
+/// written by its FOLD writer. The app opens a session on this text.
+fn edit_text(path: &str) -> String {
+    let bytes = std::fs::read(repo(path)).unwrap_or_else(|e| panic!("{path}: {e}"));
+    cp_json(&load(CpFormat::Fold, &bytes).expect("the kernel reads the file")).expect("cpJson")
 }
 
-/// Kabuto as Edit holds it: the CP kernel's reading, written by its FOLD
-/// writer, as Import CP stores a pattern.
-fn kabuto_cp_json() -> String {
-    let bytes = std::fs::read(repo(KABUTO)).unwrap_or_else(|e| panic!("{KABUTO}: {e}"));
-    cp_json(&load(CpFormat::Fold, &bytes).expect("the kernel reads kabuto")).expect("cpJson")
+fn session_on(path: &str) -> Session {
+    let text = edit_text(path);
+    match Session::open(&text, &text, LIMITS) {
+        Ok(session) => session,
+        Err(error) => panic!("{path}: {error:?}"),
+    }
 }
 
 fn session() -> Session {
-    match Session::open(&kabuto_text(), &kabuto_cp_json(), LIMITS) {
-        Ok(session) => session,
-        Err(error) => panic!("{error:?}"),
-    }
+    session_on(KABUTO)
+}
+
+/// Import CP of the same text, as the Fold workspace makes it: the
+/// import Edit's pattern lands as.
+fn import_cp(path: &str) -> (Imports, u32) {
+    let mut imports = Imports::new();
+    let opened = match imports.open(
+        &Bridge::new(),
+        CpFile::of(CpFormat::Fold),
+        edit_text(path).as_bytes(),
+        Target::Empty {
+            start_side: StartSide::Front,
+            held: None,
+        },
+        &Limits::default(),
+    ) {
+        Ok(Outcome::Ok(opened)) => opened,
+        other => panic!("{path}: {other:?}"),
+    };
+    (imports, opened.import)
 }
 
 fn keys(state: &State) -> BTreeSet<String> {
     canonical_keys(state).into_iter().collect()
+}
+
+/// A segment's ends, in either order, to a millionth.
+fn segment_key(a: [f64; 2], b: [f64; 2]) -> String {
+    let point = |p: [f64; 2]| format!("{:.6},{:.6}", p[0] + 0.0, p[1] + 0.0);
+    let (a, b) = (point(a), point(b));
+    if a <= b {
+        format!("{a};{b}")
+    } else {
+        format!("{b};{a}")
+    }
+}
+
+/// A canonical mark key's segment (`m:x,y;x,y:L`, in billionths), as
+/// [`segment_key`] spells it.
+fn mark_segment(key: &str) -> String {
+    let ends: Vec<[f64; 2]> = key
+        .trim_start_matches("m:")
+        .split(':')
+        .next()
+        .expect("ends")
+        .split(';')
+        .map(|point| {
+            let mut xy = point
+                .split(',')
+                .map(|n| n.parse::<f64>().expect("a number") / 1e9);
+            [xy.next().expect("x"), xy.next().expect("y")]
+        })
+        .collect();
+    segment_key(ends[0], ends[1])
 }
 
 fn generous() -> LayerLimits {
@@ -176,23 +232,45 @@ fn replay_json(value: &Value) -> Vec<StateRef> {
 }
 
 #[test]
-fn the_session_lists_the_kabutos_orders_as_the_sequencer_reads_them() {
+fn the_session_lists_the_orders_import_cp_lands() {
+    for (path, orders) in [(KABUTO, 9), (ASYMMETRIC, 5)] {
+        let session = session_on(path);
+        let forms = session.forms();
+        assert_eq!(
+            (forms.count.orders, forms.count.exact),
+            (orders, true),
+            "{path}"
+        );
+        assert_eq!(
+            (forms.listed, forms.more),
+            (orders as usize, false),
+            "{path}"
+        );
+        let (imports, import) = import_cp(path);
+        let (pattern, completions) = imports.completed(import).expect("held");
+        for listed in 0..forms.listed {
+            let form = session.form(listed).expect("a listed form");
+            let order = completions.order(&form.choice).expect("Import CP's order");
+            let expected = keys(&pattern.state(order).expect("Import CP's state"));
+            // Import CP marks an `F` line on the paper; the sequencer folds
+            // without it and keeps it as the form's flat lines.
+            let (marks, rest): (BTreeSet<String>, BTreeSet<String>) =
+                expected.into_iter().partition(|key| key.starts_with("m:"));
+            assert_eq!(keys(&form.state), rest, "{path} order {listed}");
+            let flat: BTreeSet<String> = form
+                .flat_lines
+                .iter()
+                .map(|line| segment_key(line.a, line.b))
+                .collect();
+            let marked: BTreeSet<String> = marks.iter().map(|key| mark_segment(key)).collect();
+            assert_eq!(
+                flat, marked,
+                "{path} order {listed}: the flat lines are Import CP's marks"
+            );
+        }
+    }
     let session = session();
     let forms = session.forms();
-    assert_eq!((forms.count.orders, forms.count.exact), (9, true));
-    assert_eq!((forms.listed, forms.more), (9, false));
-    let pattern = read_fold(&kabuto_text()).expect("kabuto");
-    let own = FormSet::enumerate(&pattern, 16, &Default::default()).expect("forms");
-    for listed in 0..forms.listed {
-        let form = session.form(listed).expect("a listed form");
-        let expected = own.form(listed).expect("the sequencer's form");
-        assert_eq!(form.choice, expected.choice, "order {listed}");
-        assert_eq!(
-            StateRef::of(&form.state),
-            StateRef::of(&expected.state),
-            "order {listed}"
-        );
-    }
     let pictures = session.form_pictures(0).expect("pictures");
     assert!(pictures.front.starts_with("<svg") && pictures.back.starts_with("<svg"));
     assert_ne!(pictures.front, pictures.back);
@@ -259,48 +337,114 @@ fn decide_layer_order_is_the_state_pick_layer_order_lands() {
     );
 }
 
-/// Blocked: the import `open_read_fold` makes from the sequencer's reading
-/// places kabuto a quarter turn from Edit's kernel reading, so the faces of
-/// the dialog's fold do not match it (`faces_differ`) and the dialog never
-/// opens. See the 4A report.
 #[test]
-#[ignore = "blocked: the read_fold import's faces are not the faces Edit folds (faces_differ)"]
 fn every_order_the_dialog_reaches_picks_a_listed_form() {
+    for path in [KABUTO, ASYMMETRIC] {
+        let mut session = session_on(path);
+        let clock = StepClock::new();
+        let opening = match session.layer_opening().expect("an opening") {
+            Answer::Ok(opening) => opening,
+            Answer::Refused { refusal } => panic!("{path}: {refusal:?}"),
+        };
+        let mut picked = BTreeSet::new();
+        for relations in every_dialog_order(&opening) {
+            match session
+                .pick_from_dialog(&opening.source.digest, &relations, &clock)
+                .expect("the dialog's own relations")
+            {
+                Answer::Ok(pick) => picked.insert(pick.choice),
+                Answer::Refused { refusal } => panic!("{path}: {refusal:?}"),
+            };
+        }
+        let listed: BTreeSet<Vec<usize>> = (0..session.forms().listed)
+            .map(|i| session.form(i).expect("form").choice)
+            .collect();
+        assert_eq!(picked, listed, "{path}");
+    }
     let mut session = session();
     let clock = StepClock::new();
-    let opening = match session.layer_opening().expect("an opening") {
-        Answer::Ok(opening) => opening,
-        Answer::Refused { refusal } => panic!("{refusal:?}"),
-    };
-    let mut picked = BTreeSet::new();
-    for relations in every_dialog_order(&opening) {
-        match session
-            .pick_from_dialog(&opening.source.digest, &relations, &clock)
-            .expect("the dialog's own relations")
-        {
-            Answer::Ok(pick) => picked.insert(pick.choice),
-            Answer::Refused { refusal } => panic!("{refusal:?}"),
-        };
-    }
-    let listed: BTreeSet<Vec<usize>> = (0..session.forms().listed)
-        .map(|i| session.form(i).expect("form").choice)
-        .collect();
-    assert_eq!(picked, listed);
     let picked_json = serde_json::to_value(session.pick_listed(0, &clock).expect("a listed order"))
         .expect("json");
     assert_eq!(picked_json["status"], "ok");
     assert!(picked_json["choice"].is_array());
 }
 
-/// The designed fallback: when the dialog cannot open on the pattern, the
-/// session says so with Import CP's code, and the listed forms still pick.
+/// Every line a plan's creasing steps make for the pattern lies on a crease
+/// of the pattern as Edit draws it: the step's sheet segment, taken to Edit's
+/// model space as Send to Edit takes a sheet (`KernelFrame`), runs along an
+/// M or V line of the kernel's reading of the text the session opened on,
+/// and overlaps it. On a pattern with no symmetry, a plan in a mirrored or
+/// turned frame puts its lines where Edit has none.
+#[test]
+fn every_line_a_plan_precreases_lies_on_a_crease_edit_draws() {
+    let clock = StepClock::new();
+    for path in [ASYMMETRIC, KABUTO] {
+        let text = edit_text(path);
+        let edit: Vec<[[f64; 2]; 2]> = model_of_cp_json(&text)
+            .expect("the kernel reads its own text")
+            .line_segments
+            .iter()
+            .filter(|s| matches!(s.color, LineColor::Red1 | LineColor::Blue2))
+            .map(|s| [[s.a.x, s.a.y], [s.b.x, s.b.y]])
+            .collect();
+        let mut session = session_on(path);
+        let mut checked = 0;
+        for listed in 0..session.forms().listed.min(2) {
+            let sheet = session.form(listed).expect("form").state.sheet().clone();
+            let frame = KernelFrame::of(&sheet);
+            let plan = serde_json::to_value(completed(&mut session, listed, &clock).plan)
+                .expect("plan json");
+            for step in plan["creasing"]["steps"].as_array().into_iter().flatten() {
+                if step["role"] != "target" {
+                    continue;
+                }
+                let end = |i: usize| -> [f64; 2] {
+                    let at: [f64; 2] =
+                        serde_json::from_value(step["segment"][i].clone()).expect("a point");
+                    frame.to_model(at)
+                };
+                let (a, b) = (end(0), end(1));
+                assert!(
+                    edit.iter().any(|crease| lies_along([a, b], *crease)),
+                    "{path} order {listed}: creasing step {} at {a:?}..{b:?} is on no crease of Edit's",
+                    step["id"]
+                );
+                checked += 1;
+            }
+        }
+        assert!(
+            checked > 0,
+            "{path}: no plan precreases a line of the pattern"
+        );
+    }
+}
+
+/// `crease` lies on the line through `segment` and overlaps it, in model
+/// units.
+fn lies_along(segment: [[f64; 2]; 2], crease: [[f64; 2]; 2]) -> bool {
+    const TOL: f64 = 1e-3;
+    let [a, b] = segment;
+    let along = [b[0] - a[0], b[1] - a[1]];
+    let length = along[0].hypot(along[1]);
+    let off = |p: [f64; 2]| ((p[0] - a[0]) * along[1] - (p[1] - a[1]) * along[0]).abs() / length;
+    let at = |p: [f64; 2]| ((p[0] - a[0]) * along[0] + (p[1] - a[1]) * along[1]) / length;
+    let (c, d) = (at(crease[0]), at(crease[1]));
+    off(crease[0]) < TOL && off(crease[1]) < TOL && c.max(d) > TOL && c.min(d) < length - TOL
+}
+
+/// The designed fallback: when Edit's fold of the creases does not trace the
+/// import's faces (here, Edit holds another pattern), the session says so
+/// with Import CP's code, and the listed forms still pick.
 #[test]
 fn a_pattern_the_dialog_cannot_open_on_still_picks_from_the_list() {
-    let mut session = session();
+    let mut session = match Session::open(&edit_text(KABUTO), &edit_text(ASYMMETRIC), LIMITS) {
+        Ok(session) => session,
+        Err(error) => panic!("{error:?}"),
+    };
     let clock = StepClock::new();
     let refusal = match session.layer_opening().expect("an answer") {
         Answer::Refused { refusal } => refusal,
-        Answer::Ok(_) => panic!("the dialog opened: unblock the test above"),
+        Answer::Ok(_) => panic!("the dialog opened over another pattern"),
     };
     assert_eq!(refusal.code, "import_layer_unavailable");
     let value = serde_json::to_value(Answer::<()>::Refused { refusal }).expect("json");

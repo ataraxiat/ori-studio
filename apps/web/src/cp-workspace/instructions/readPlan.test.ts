@@ -150,10 +150,12 @@ describe('writePlan', () => {
 describe('readFoldDraft', () => {
   const plan = readPlan(kabutoPlanJson());
   const op = { kind: 'valley', line: {} };
+  const paper = { shape: { kind: 'square' }, startSide: 'front' };
 
   it('reads the steps and the plan step each carries out', () => {
     const draft = readFoldDraft(
       {
+        paper,
         steps: [
           { planStep: 0, op },
           { planStep: 5, op },
@@ -165,11 +167,57 @@ describe('readFoldDraft', () => {
     expect(draft.steps[0]!.op.kind).toBe('valley');
   });
 
+  it('reads the paper the draft was replayed on and each step’s choices', () => {
+    const draft = readFoldDraft(
+      {
+        paper: {
+          shape: {
+            kind: 'polygon',
+            points: [
+              [0, 0],
+              [1, 0],
+              [0.5, 1],
+            ],
+          },
+          startSide: 'back',
+        },
+        steps: [
+          { planStep: 0, op },
+          { planStep: 1, op, choices: { layers: [2] } },
+        ],
+      },
+      plan
+    );
+    expect(draft.paper).toEqual({
+      shape: {
+        kind: 'polygon',
+        points: [
+          [0, 0],
+          [1, 0],
+          [0.5, 1],
+        ],
+      },
+      startSide: 'back',
+    });
+    expect(draft.steps[0]).not.toHaveProperty('choices');
+    expect(draft.steps[1]!.choices).toEqual({ layers: [2] });
+  });
+
+  it('refuses a draft with no paper, or a paper on no side', () => {
+    expect(() => readFoldDraft({ steps: [] }, plan)).toThrow(/foldDraft.paper/);
+    expect(() =>
+      readFoldDraft({ paper: { shape: { kind: 'square' }, startSide: 'up' }, steps: [] }, plan)
+    ).toThrow(/startSide/);
+  });
+
   it('refuses a step that names no plan step, or runs out of plan order', () => {
-    expect(() => readFoldDraft({ steps: [{ planStep: 999, op }] }, plan)).toThrow(/names a step/);
+    expect(() => readFoldDraft({ paper, steps: [{ planStep: 999, op }] }, plan)).toThrow(
+      /names a step/
+    );
     expect(() =>
       readFoldDraft(
         {
+          paper,
           steps: [
             { planStep: 4, op },
             { planStep: 2, op },
@@ -181,6 +229,8 @@ describe('readFoldDraft', () => {
   });
 
   it('refuses an op with no kind', () => {
-    expect(() => readFoldDraft({ steps: [{ planStep: 0, op: {} }] }, plan)).toThrow(/op.kind/);
+    expect(() => readFoldDraft({ paper, steps: [{ planStep: 0, op: {} }] }, plan)).toThrow(
+      /op.kind/
+    );
   });
 });

@@ -96,7 +96,7 @@ export function buildFoldSequence(record: InstructionsRecord, deps: OutputDeps):
   if ('refused' in record.foldDraft) {
     return { status: 'refused', reason: 'fold-draft-refused', step: record.foldDraft.refused.step };
   }
-  const made = foldSequenceOfDraft(record.plan, record.foldDraft, deps.foldTitle);
+  const made = foldSequenceOfDraft(record.foldDraft, deps.foldTitle);
   if (made.status === 'unreadable') {
     return { status: 'refused', reason: 'fold-draft-unreadable', step: made.step };
   }

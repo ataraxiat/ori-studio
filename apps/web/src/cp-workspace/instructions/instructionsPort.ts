@@ -48,8 +48,14 @@ export type LayerOpening = FoldImportLayerOpening;
 /** Why a search ended; `null` while it can go on. */
 export type StopReasonJson = StopReason;
 
+/** `complete()`'s draft: `planStep` and a refusal's `step` are indices into `plan.steps`. */
 export interface FoldDraftJson {
-  readonly steps: readonly { readonly planStep: number; readonly op: Record<string, unknown> }[];
+  readonly paper: { readonly shape: Record<string, unknown>; readonly startSide: string };
+  readonly steps: readonly {
+    readonly planStep: number;
+    readonly op: Record<string, unknown>;
+    readonly choices?: Record<string, unknown>;
+  }[];
 }
 
 export type CompleteAnswer =

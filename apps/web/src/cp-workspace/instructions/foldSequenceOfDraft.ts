@@ -1,5 +1,6 @@
 /**
- * A Fold draft as a Fold sequence the owner can open and replay.
+ * A Fold draft as a Fold sequence the owner can open and replay, on the paper
+ * and with the choices the draft was replayed with.
  *
  * The draft's ops are the Fold wire ops exactly as the bridge serializes them,
  * which is the shape the sequence file stores, so the sequence is built as a
@@ -14,19 +15,10 @@ import {
   FOLD_SEQUENCE_FORMAT_VERSION,
   isLockedStep,
   randomFoldId,
-  rectangleShape,
   type FoldIdFactory,
-  type FoldPaperShape,
 } from '../../fold/document/foldSequenceDocument';
 import { readFoldSequence, type HeldFoldSequence } from '../../fold/document/foldSequenceFile';
-import type { FoldDraft, Plan } from './planTypes';
-
-/** The paper the draft was made on: the plan's sheet, or the square when it names none. */
-function paperShapeOf(plan: Pick<Plan, 'creasing'>): FoldPaperShape {
-  const sheet = plan.creasing?.sheet;
-  if (!sheet || Math.abs(sheet.width - sheet.height) < 1e-9) return { kind: 'square' };
-  return rectangleShape(sheet.width, sheet.height) ?? { kind: 'square' };
-}
+import type { FoldDraft } from './planTypes';
 
 export type FoldSequenceOfDraft =
   | {
@@ -37,7 +29,6 @@ export type FoldSequenceOfDraft =
   | { readonly status: 'unreadable'; readonly step: number };
 
 export function foldSequenceOfDraft(
-  plan: Pick<Plan, 'start' | 'creasing'>,
   draft: FoldDraft,
   title: string,
   newId: FoldIdFactory = randomFoldId
@@ -47,11 +38,12 @@ export function foldSequenceOfDraft(
     formatVersion: FOLD_SEQUENCE_FORMAT_VERSION,
     id: newId('fold'),
     title,
-    paper: { shape: paperShapeOf(plan), startSide: plan.start },
+    paper: draft.paper,
     steps: draft.steps.map((step, i) => ({
       id: stepIds[i],
       parent: i === 0 ? null : stepIds[i - 1],
       op: step.op,
+      ...(step.choices ? { choices: step.choices } : {}),
     })),
   };
   const held = readFoldSequence(raw, { newId });

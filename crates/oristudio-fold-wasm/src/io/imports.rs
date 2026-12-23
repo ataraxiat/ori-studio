@@ -452,15 +452,15 @@ impl Imports {
 
     /// Make instructions (`implementation-plans/make-instructions.md`,
     /// section 3): `input`, the sequencer's own reading of a FOLD crease
-    /// pattern (`oristudio_sequence::fold_input::read_fold`), imported on the
-    /// flat sheet it adopts and completed within `limits`, held as a file's
-    /// import is. `cp_json` is the same pattern as Edit holds it, which the
-    /// Layer order dialog folds ([`Imports::layer_opening`]); the faces are
-    /// matched through this import's placement of `input`, so the dialog
-    /// opens only where Edit's reading lies on the sheet as this one does,
-    /// and refuses `faces_differ` otherwise (kabuto lies a quarter turn
-    /// apart). Its picks are
-    /// never landed: the sequencer takes the order ([`Imports::completed`],
+    /// pattern (`oristudio_sequence::fold_input::read_fold`) in the frame
+    /// Edit reads it in (`sequence::session::Session::open`), imported on
+    /// the flat sheet it adopts and completed within `limits`, held as a
+    /// file's import is. `cp_json` is the same pattern as Edit holds it,
+    /// which the Layer order dialog folds ([`Imports::layer_opening`]); the
+    /// faces are matched through this import's placement of `input`, so the
+    /// dialog opens only where Edit's reading lies on the sheet as this one
+    /// does, and refuses `faces_differ` otherwise. Its picks are never
+    /// landed: the sequencer takes the order ([`Imports::completed`],
     /// [`Imports::decide_layer_order`]). One that folds in 3D is refused
     /// (`import_folds_in_3d`).
     pub fn open_read_fold(

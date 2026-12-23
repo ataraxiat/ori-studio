@@ -143,6 +143,8 @@ const UNCACHEABLE_PATTERNS: readonly RegExp[] = [
  * - The Layer order engine's worker, fetched when the Layer order dialog or a
  *   host's engine first spawns one (`layer-order/engine/layerOrderRuntime.ts`).
  *   It loads the Fold engine's wasm, excluded above by its own name.
+ * - The Make instructions worker, which loads the same wasm, fetched when the
+ *   Instructions dialog first opens (`store/workspaceStore/sequenceRuntime.ts`).
  * - The vector PDF reader: pdfjs-dist's worker, and the chunk that holds the
  *   library (`pdfjsHost.ts`, the only module that imports it), fetched when a
  *   PDF is first opened for import (`cp-workspace/vector-import/`).
@@ -154,6 +156,7 @@ const UNWARMED_PATTERNS: readonly RegExp[] = [
   /^assets\/foldSequenceWorker-[^/]+\.js$/,
   /^assets\/oristudio_fold_wasm_bg-[^/]+\.wasm$/,
   /^assets\/layerOrderWorker-[^/]+\.js$/,
+  /^assets\/sequenceWorker-[^/]+\.js$/,
   /^assets\/pdfjsWorker-[^/]+\.js$/,
   /^assets\/pdfjsHost-[^/]+\.js$/,
 ];

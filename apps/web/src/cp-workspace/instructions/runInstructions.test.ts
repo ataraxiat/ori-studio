@@ -174,7 +174,7 @@ describe('runInstructions', () => {
     it('when the plan does not pass the boundary parse', async () => {
       const bad = kabutoPlanJson();
       bad.steps.find((s: Record<string, unknown>) => s.kind === 'turn_over')!.proof = 'guidance';
-      const port = fakePort({ answer: { plan: bad, foldDraft: { steps: [] } } });
+      const port = fakePort({ answer: { ...keptPlanAnswer(), plan: bad } });
       const { outcome } = start(port);
       await expect(outcome).resolves.toMatchObject({
         status: 'refused',
