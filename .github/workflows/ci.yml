@@ -378,10 +378,10 @@ jobs:
       - name: Clippy + test workspace
         run: RUSTC_WORKSPACE_WRAPPER="${GITHUB_WORKSPACE}/.github/clippy-driver-wrapper.sh" cargo test --workspace --all-targets
 
-      # The named-move search ships off (guided-collapse-only mode, spec 8.4)
-      # and stays tested behind its feature.
-      - name: Test the move search
-        run: RUSTC_WORKSPACE_WRAPPER="${GITHUB_WORKSPACE}/.github/clippy-driver-wrapper.sh" cargo test -p oristudio-sequence -p oristudio-fold-wasm --all-targets --features oristudio-sequence/move-search,oristudio-fold-wasm/move-search
+      # The named-move search ships on (plan row 47); the build without it
+      # (guided-collapse-only mode, spec 8.4) stays tested.
+      - name: Test without the move search
+        run: RUSTC_WORKSPACE_WRAPPER="${GITHUB_WORKSPACE}/.github/clippy-driver-wrapper.sh" cargo test -p oristudio-sequence -p oristudio-fold-wasm --all-targets --no-default-features
 
       # --all-targets excludes doctests; run them separately. Reuses the artifacts
       # from the step above (same wrapper), so only crates with doctests rebuild.

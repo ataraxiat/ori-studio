@@ -19,8 +19,9 @@
  * makes it again and presses Cancel while the plan is being built: the record
  * must be as it was and the sequence worker gone. It builds no outputs.
  *
- * Checks: the build says it searches for no named moves (guided-collapse-only
- * mode, spec 8.4); the plan is a guided collapse or a known base; its status is
+ * Checks: a build without the move search says so, and its plan is a guided
+ * collapse or a known base (spec 8.4); a build with it shows no such notice
+ * and its plan did not fail; the plan's status is
  * shown before its steps; the Diagram is built; the exported PDF, read with the
  * pinned `pdfjs-dist`, holds every accuracy label of the creasing steps (the
  * precrease cards) and of the steps after them, as often as the plan has it. Writes
@@ -208,6 +209,7 @@ function planOfRecord() {
       foldDraft:
         'refused' in record.foldDraft ? record.foldDraft : { steps: record.foldDraft.steps.length },
       built: record.built.map((output) => output.kind),
+      moveSearch: record.madeWith.moveSearch,
     };
   })();
 }
@@ -324,10 +326,6 @@ async function leg() {
   const notice = dialog.getByText('This build does not search for named moves.', { exact: false });
   await notice.waitFor({ timeout: 30000 }).catch(() => {});
   summary.noMoveSearchNotice = await notice.count();
-  check(
-    summary.noMoveSearchNotice === 1,
-    'the dialog says named moves are not available in this build'
-  );
 
   const started = Date.now();
   await chooseForm(page, dialog);
@@ -356,10 +354,21 @@ async function leg() {
     summary.rows === summary.plan?.shownSteps,
     'the dialog lists every step the Diagram shows: each crease once, then the steps after them'
   );
+  const searched = summary.plan?.moveSearch === true;
   check(
-    summary.plan?.status === 'collapse_only' ||
-      (summary.plan?.status === 'move_by_move' && !summary.plan.kinds.includes('move')),
-    `the plan is a guided collapse or a known base (${summary.plan?.status}: ${summary.plan?.kinds.join(', ')})`
+    summary.noMoveSearchNotice === (searched ? 0 : 1),
+    searched
+      ? 'a build that searches for named moves shows no notice that it does not'
+      : 'the dialog says named moves are not available in this build'
+  );
+  check(
+    searched
+      ? summary.plan?.status !== 'failed'
+      : summary.plan?.status === 'collapse_only' ||
+          (summary.plan?.status === 'move_by_move' && !summary.plan.kinds.includes('move')),
+    searched
+      ? `the plan did not fail (${summary.plan?.status}: ${summary.plan?.kinds.join(', ')})`
+      : `the plan is a guided collapse or a known base (${summary.plan?.status}: ${summary.plan?.kinds.join(', ')})`
   );
   if (values.cancel) {
     await cancelWhileBuilding(page, dialog);

@@ -25,7 +25,7 @@ mkdir -p "$out"
 # builds without it, to check the guided-collapse gate (spec 8.4).
 if [ "${CP_INSTRUCTIONS_MOVE_SEARCH:-on}" = off ]; then
   echo "move-search off" >> "$out/meta.txt"
-  cargo build --release -p oristudio-sequence --bins
+  cargo build --release -p oristudio-sequence --bins --no-default-features
 else
   cargo build --release -p oristudio-sequence --bins --features move-search
 fi
