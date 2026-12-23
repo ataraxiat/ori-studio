@@ -43,7 +43,12 @@ fn text(mut plan: Plan) -> String {
 fn sliced(form: &FinishedForm, limits: &Limits, stop_after: Option<usize>) -> (Plan, usize) {
     let clock = support::StepClock::new();
     let started = clock.now_ms();
-    let mut search = Search::start(&form.state, known_bases().as_ref().ok(), &clock);
+    let mut search = Search::start(
+        &form.state,
+        &form.flat_lines,
+        known_bases().as_ref().ok(),
+        &clock,
+    );
     let mut slices = 0;
     loop {
         if stop_after == Some(slices) {

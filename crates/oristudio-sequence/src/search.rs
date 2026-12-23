@@ -90,11 +90,12 @@ type Priority = (usize, usize, u8, usize, usize);
 /// state is left: [`Search`] in one slice with no deadline.
 pub fn search(
     finished: &State,
+    flat: &[SheetSegment],
     bases: Option<&KnownBases>,
     limits: &Limits,
     clock: &dyn Clock,
 ) -> SearchResult {
-    let mut search = Search::start(finished, bases, clock);
+    let mut search = Search::start(finished, flat, bases, clock);
     search.advance(limits, clock, f64::INFINITY);
     search.finish()
 }
@@ -111,13 +112,19 @@ pub struct Search<'a> {
 
 impl<'a> Search<'a> {
     /// Reach the finished form; a flat one is already the end.
-    pub fn start(finished: &State, bases: Option<&'a KnownBases>, clock: &dyn Clock) -> Search<'a> {
+    pub fn start(
+        finished: &State,
+        flat: &[SheetSegment],
+        bases: Option<&'a KnownBases>,
+        clock: &dyn Clock,
+    ) -> Search<'a> {
         let started_ms = clock.now_ms();
         let mut run = Run {
             nodes: Vec::new(),
             visited: BTreeMap::new(),
             frontier: BinaryHeap::new(),
             bases,
+            flat: flat.to_vec(),
             symmetries: symmetries_of(finished),
             states: 0,
         };
@@ -194,6 +201,8 @@ struct Run<'a> {
     visited: BTreeMap<FormKey, Vec<usize>>,
     frontier: BinaryHeap<Reverse<(Priority, usize)>>,
     bases: Option<&'a KnownBases>,
+    /// The pattern's `F` lines, along which an undo may crease.
+    flat: Vec<SheetSegment>,
     /// The symmetries of the sheet, other than the identity, that map the
     /// finished form to itself.
     symmetries: Vec<Variant>,
@@ -214,7 +223,12 @@ impl Run<'_> {
         let state = self.nodes[id].state.clone();
         let mut found: Vec<(usize, Candidate)> = Vec::new();
         for (rank, family) in Family::ALL.iter().enumerate() {
-            found.extend(family.candidates(&state).into_iter().map(|c| (rank, c)));
+            found.extend(
+                family
+                    .candidates(&state, &self.flat)
+                    .into_iter()
+                    .map(|c| (rank, c)),
+            );
         }
         self.states += 1;
         if found.is_empty() {
@@ -303,7 +317,7 @@ impl Run<'_> {
                 let family = Family::ALL[*rank];
                 self.states += 1;
                 let Some(copy) = family
-                    .candidates_along(&last.parent, &image)
+                    .candidates_along(&last.parent, &image, &self.flat)
                     .into_iter()
                     .find(|c| same_segments(&c.explains, &image))
                 else {

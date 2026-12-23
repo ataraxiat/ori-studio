@@ -315,7 +315,12 @@ impl Session {
             Err(refusal) => return Answer::refused(SessionRefusal::of(&refusal)),
         };
         let started_ms = clock.now_ms();
-        let search = Search::start(&form.state, known_bases().as_ref().ok(), clock);
+        let search = Search::start(
+            &form.state,
+            &form.flat_lines,
+            known_bases().as_ref().ok(),
+            clock,
+        );
         self.stage = Stage::Searching {
             form: Box::new(form),
             search: Box::new(search),

@@ -7,7 +7,11 @@
 //!
 //! **Undo.** The engine's own inverse first: a plain fold along the line
 //! that moves a flap, unfolds some of the creases on it and creates none,
-//! which is how the engine unfolds (`oristudio-fold`'s golden test g10). A
+//! which is how the engine unfolds (`oristudio-fold`'s golden test g10), or
+//! creates them only along the pattern's `F` lines. A finished form read
+//! from a crease pattern has no crease along those lines (plan decision
+//! 18), yet a fold that opens a crease leaves it flat, so an undo that
+//! refolds paper along an `F` line creases it there. A
 //! book fold, which turns layers over along a line that already holds
 //! creases, refolds some of them as it unfolds others, and so does its
 //! inverse. A flap the engine will not unfold that way (one tucked under a
@@ -23,8 +27,8 @@
 
 use oristudio_fold::anchor::SheetSegment;
 use oristudio_fold::{
-    CollapseCrease, CollapseTo, CompletionLimits, Direction, FaceId, Flap, Isometry, Placement,
-    PlainFold, Seed, Side, State,
+    CollapseCrease, CollapseTo, CompletionLimits, Direction, EdgeId, FaceId, Flap, Isometry,
+    Placement, PlainFold, Seed, Side, State,
 };
 use oristudio_geometry::{Line, TOL};
 
@@ -54,16 +58,20 @@ struct Undone {
 
 /// Every proven plain fold that ends at `child`, in a fixed order: by line
 /// (in the child's crease order), side, then flap.
-pub fn candidates(child: &State) -> Vec<Candidate> {
-    candidates_on(child, fold_lines(child))
+pub fn candidates(child: &State, flat: &[SheetSegment]) -> Vec<Candidate> {
+    candidates_on(child, fold_lines(child), flat)
 }
 
 /// The candidates on these of the child's fold lines.
-pub(crate) fn candidates_on(child: &State, lines: Vec<FoldLine>) -> Vec<Candidate> {
+pub(crate) fn candidates_on(
+    child: &State,
+    lines: Vec<FoldLine>,
+    flat: &[SheetSegment],
+) -> Vec<Candidate> {
     let mut found: Vec<Candidate> = Vec::new();
     for fold_line in lines {
         for side in SIDES {
-            for undone in undo(child, &fold_line, side) {
+            for undone in undo(child, &fold_line, side, flat) {
                 if same_form(&undone.parent, child, Mode::Search).is_ok()
                     || found
                         .iter()
@@ -82,11 +90,11 @@ pub(crate) fn candidates_on(child: &State, lines: Vec<FoldLine>) -> Vec<Candidat
 
 /// The parents an unfold along the line on `side` gives: each flap alone
 /// and all together, and a rewrite for each flap the engine will not unfold.
-fn undo(child: &State, fold_line: &FoldLine, side: Side) -> Vec<Undone> {
+fn undo(child: &State, fold_line: &FoldLine, side: Side, flat: &[SheetSegment]) -> Vec<Undone> {
     let flaps = flaps(child, &fold_line.line, side);
     let mut undone = Vec::new();
     for flap in &flaps {
-        let unfolded = unfold(child, fold_line, side, vec![flap.witness]);
+        let unfolded = unfold(child, fold_line, side, vec![flap.witness], flat);
         if unfolded.is_empty() {
             undone.extend(rewritten(child, fold_line, flap));
         }
@@ -98,14 +106,21 @@ fn undo(child: &State, fold_line: &FoldLine, side: Side) -> Vec<Undone> {
             fold_line,
             side,
             flaps.iter().map(|f| f.witness).collect(),
+            flat,
         ));
     }
     undone
 }
 
-/// The plain folds along the line that move the flaps at `at`, unfold and
-/// create nothing.
-fn unfold(child: &State, fold_line: &FoldLine, side: Side, at: Vec<Point>) -> Vec<Undone> {
+/// The plain folds along the line that move the flaps at `at`, unfold, and
+/// create nothing off the `flat` lines.
+fn unfold(
+    child: &State,
+    fold_line: &FoldLine,
+    side: Side,
+    at: Vec<Point>,
+    flat: &[SheetSegment],
+) -> Vec<Undone> {
     DIRECTIONS
         .iter()
         .filter_map(|&direction| {
@@ -113,7 +128,11 @@ fn unfold(child: &State, fold_line: &FoldLine, side: Side, at: Vec<Point>) -> Ve
                 .with_seed(Seed::Flaps { at: at.clone() });
             let folded = child.fold(&op).ok()?;
             let report = &folded.report;
-            let undoes = !report.unfolded.is_empty() && report.created.is_empty();
+            let undoes = !report.unfolded.is_empty()
+                && report
+                    .created
+                    .iter()
+                    .all(|&id| along(&folded.state, id, flat));
             undoes.then(|| Undone {
                 moved: report
                     .analysis
@@ -126,6 +145,36 @@ fn unfold(child: &State, fold_line: &FoldLine, side: Side, at: Vec<Point>) -> Ve
             })
         })
         .collect()
+}
+
+/// Whether the crease `id` of `state` lies wholly along the union of
+/// `lines`.
+fn along(state: &State, id: EdgeId, lines: &[SheetSegment]) -> bool {
+    let Some(crease) = state.creases().iter().find(|c| c.id == id) else {
+        return false;
+    };
+    let [a, b] = crease.vertices.map(|v| state.vertices()[v.0 as usize]);
+    let Some(line) = Line::from_points(a, b) else {
+        return false;
+    };
+    let mut spans: Vec<[f64; 2]> = lines
+        .iter()
+        .filter(|l| line.distance_to_point(l.a) <= TOL && line.distance_to_point(l.b) <= TOL)
+        .map(|l| {
+            let (s, t) = (line.parameter(l.a), line.parameter(l.b));
+            [s.min(t), s.max(t)]
+        })
+        .collect();
+    spans.sort_by(|x, y| x[0].total_cmp(&y[0]));
+    let (s, t) = (line.parameter(a), line.parameter(b));
+    let mut reach = s.min(t);
+    for [from, to] in spans {
+        if from > reach + TOL {
+            break;
+        }
+        reach = reach.max(to);
+    }
+    reach >= s.max(t) - TOL
 }
 
 /// The parents with the flap's hinge creases on the line opened, each with
