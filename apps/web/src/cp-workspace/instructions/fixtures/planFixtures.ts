@@ -18,13 +18,22 @@ export const cranePlanJson = (): Json => load('crane');
 export const frogLilyPlanJson = (): Json => load('frog-lily');
 
 /**
- * Guided-collapse-only plans (spec 8.4) from this build's sequencer, the first
- * listed order of each: `cargo run --release -p oristudio-sequence --bin
- * cp-instructions-report -- --set tests/fixtures/flat-folder/kabuto.fold
+ * Guided-collapse-only plans (spec 8.4) from this build's sequencer without
+ * the move search, the first listed order of each: `cargo run --release -p
+ * oristudio-sequence --no-default-features --bin cp-instructions-report --
+ * --set tests/fixtures/flat-folder/kabuto.fold
  * tests/fixtures/flat-folder/r069-s07.fold --orders 2 --no-pictures`. The
  * r069-s07 plan has five creases located by eye.
  */
 export const kabutoGuidedPlanJson = (): Json => load('kabuto-guided');
+
+/**
+ * The crane as move-by-move mode plans it (plan row 48): its order 4, a bird
+ * base and then named moves, from `cp-instructions-report --set crane` with
+ * the move search. The `crane` and `frog-lily` fixtures above are older plans
+ * whose precreases are replayed in stretches (row 46).
+ */
+export const craneBirdPlanJson = (): Json => load('crane-bird');
 export const r069GuidedPlanJson = (): Json => load('r069-s07-guided');
 
 /** Every plan fixture, by name. */

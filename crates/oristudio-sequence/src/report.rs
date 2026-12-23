@@ -113,7 +113,7 @@ fn pattern_section(out: &mut String, pattern: &PatternReport) {
             }
             let best = match s.best {
                 Some(position) => format!(
-                    "{}, by the most creases explained by proven named moves, then the fewest steps",
+                    "{}, by the fewest creases left to a guided collapse, then the fewest steps",
                     order_name(&s.orders[position])
                 ),
                 None => "none, because every order failed".to_string(),

@@ -9,15 +9,17 @@
  *   node scripts/cp-instructions/make-instructions-e2e.mjs --from fold [--file <pattern.fold>] [--name <stem>]
  *   node scripts/cp-instructions/make-instructions-e2e.mjs --from pdf [--file <page.pdf>]
  *   node scripts/cp-instructions/make-instructions-e2e.mjs --from fold --cancel
+ *   node scripts/cp-instructions/make-instructions-e2e.mjs --from fold --stop --file <pattern.fold>
  *   scripts/dev-server.sh stop
  *
  * `--from fold` opens the file with File > Open (kabuto by default). `--from pdf`
  * goes through the Import crease pattern dialog, the review bar and Continue,
  * which opens Make instructions (`kabuto-rgb.pdf` by default). Several
  * finished forms open the Layer order dialog, whose Apply takes the order it
- * shows. `--cancel` makes a plan, then
- * makes it again and presses Cancel while the plan is being built: the record
- * must be as it was and the sequence worker gone. It builds no outputs.
+ * shows. `--cancel` makes a plan, then makes it again and presses Cancel
+ * while the plan is being built: the record must be as it was and the
+ * sequence worker gone. It builds no outputs. `--stop` presses Stop while a
+ * move-search build searches: the plan must say `stopped` and still be built.
  *
  * Checks: a build without the move search says so, and its plan is a guided
  * collapse or a known base (spec 8.4); a build with it shows no such notice
@@ -50,6 +52,7 @@ const { values } = parseArgs({
     file: { type: 'string' },
     name: { type: 'string' },
     cancel: { type: 'boolean', default: false },
+    stop: { type: 'boolean', default: false },
     'wait-ms': { type: 'string', default: '600000' },
   },
 });
@@ -65,7 +68,7 @@ const file = path.resolve(
 );
 const name =
   values.name ??
-  `${values.from}-${path.basename(file).replace(/\.[^.]+$/, '')}${values.cancel ? '-cancel' : ''}`;
+  `${values.from}-${path.basename(file).replace(/\.[^.]+$/, '')}${values.cancel ? '-cancel' : ''}${values.stop ? '-stop' : ''}`;
 const waitMs = Number(values['wait-ms']);
 
 async function headlessShell() {
@@ -329,6 +332,12 @@ async function leg() {
 
   const started = Date.now();
   await chooseForm(page, dialog);
+  if (values.stop) {
+    await dialog.locator('[data-stage="searching"]').waitFor({ timeout: waitMs });
+    await page.waitForTimeout(2000);
+    await shot(page, 'searching');
+    await dialog.getByRole('button', { name: 'Stop', exact: true }).click();
+  }
   const planSection = dialog.locator('section[data-status]');
   await planSection.waitFor({ timeout: waitMs });
   summary.planMs = Date.now() - started;
@@ -370,6 +379,12 @@ async function leg() {
       ? `the plan did not fail (${summary.plan?.status}: ${summary.plan?.kinds.join(', ')})`
       : `the plan is a guided collapse or a known base (${summary.plan?.status}: ${summary.plan?.kinds.join(', ')})`
   );
+  if (values.stop) {
+    check(
+      summary.plan?.stopReason === 'stopped',
+      `Stop ends the search and keeps what it found (stop reason ${summary.plan?.stopReason})`
+    );
+  }
   if (values.cancel) {
     await cancelWhileBuilding(page, dialog);
     return;

@@ -5,6 +5,7 @@ use oristudio_fold::StartSide;
 use oristudio_sequence::corpus::Benchmark;
 use oristudio_sequence::digest::StateRef;
 use oristudio_sequence::gate::{TIME_LIMIT_MS, check, check_guided};
+use oristudio_sequence::harness::{OrderReport, best_order};
 use oristudio_sequence::plan::{
     FinalProof, KnownBase, MoveFamily, PLAN_VERSION, Plan, PlanStatus, Step, StepKind, StopReason,
     Summary,
@@ -209,4 +210,58 @@ fn the_guided_gate_refuses_moves_after_a_collapse_and_a_failed_proof() {
     let mut slow = plan(PlanStatus::CollapseOnly, vec![collapse()]);
     slow.summary.time_ms = TIME_LIMIT_MS + 1;
     assert!(check_guided(&slow).is_err());
+}
+
+fn order(index: usize, plan: Plan) -> OrderReport {
+    OrderReport {
+        index,
+        choice: vec![index],
+        authored: false,
+        plan,
+    }
+}
+
+fn explained(mut plan: Plan, by_moves: usize, by_bases: usize, by_collapse: usize) -> Plan {
+    plan.summary.folded_creases = 89;
+    plan.summary.by_moves = by_moves;
+    plan.summary.by_bases = by_bases;
+    plan.summary.by_collapse = by_collapse;
+    plan
+}
+
+/// The crane after round 2 (plan rows 44 and 48): a flat route of plain and
+/// reverse folds that ends in a small collapse explains more creases by moves,
+/// but the bird base and 9 named moves leaves no crease to a collapse in fewer
+/// steps, and step-by-step instructions are the point (row 47).
+#[test]
+fn the_best_order_leaves_the_fewest_creases_to_a_collapse_then_takes_the_fewest_steps() {
+    let mut flat_route = vec![collapse()];
+    flat_route.extend((0..15).map(|_| named(MoveFamily::InsideReverse)));
+    let mut bird = vec![base(KnownBase::Bird)];
+    bird.extend((0..9).map(|_| named(MoveFamily::InsideReverse)));
+    let orders = [
+        order(
+            0,
+            explained(plan(PlanStatus::CollapseThenMoves, flat_route), 89, 0, 0),
+        ),
+        order(1, explained(plan(PlanStatus::MoveByMove, bird), 54, 35, 0)),
+    ];
+    assert_eq!(best_order(&orders), Some(1));
+
+    let mut collapsed = vec![collapse()];
+    collapsed.extend((0..3).map(|_| named(MoveFamily::Valley)));
+    let mut based = vec![base(KnownBase::Bird)];
+    based.extend((0..12).map(|_| named(MoveFamily::Valley)));
+    let orders = [
+        order(
+            0,
+            explained(plan(PlanStatus::CollapseThenMoves, collapsed), 40, 0, 49),
+        ),
+        order(1, explained(plan(PlanStatus::MoveByMove, based), 30, 59, 0)),
+    ];
+    assert_eq!(
+        best_order(&orders),
+        Some(1),
+        "a collapse never counts toward the best plan"
+    );
 }

@@ -342,9 +342,11 @@ fn elapsed_ms(clock: &dyn Clock, since: f64) -> u64 {
     (clock.now_ms() - since).max(0.0) as u64
 }
 
-/// Spec 6.2: the most folded creases explained by proven named moves, then
-/// the fewest steps. A failed plan is never the best; the lowest index wins a
-/// tie.
+/// The fewest folded creases left to a guided collapse (those explained by
+/// proven named moves or a known base's stored sequence, both step by step),
+/// then the fewest steps. Spec 6.2 counted named moves only; the owner chose
+/// step-by-step instructions over it (plan rows 47 and 48). A failed plan is
+/// never the best; the lowest index wins a tie.
 pub fn best_order(orders: &[OrderReport]) -> Option<usize> {
     orders
         .iter()
@@ -352,7 +354,7 @@ pub fn best_order(orders: &[OrderReport]) -> Option<usize> {
         .filter(|(_, o)| o.plan.status != PlanStatus::Failed)
         .min_by_key(|(_, o)| {
             (
-                std::cmp::Reverse(o.plan.summary.by_moves),
+                std::cmp::Reverse(o.plan.summary.by_moves + o.plan.summary.by_bases),
                 o.plan.steps.len(),
                 o.index,
             )

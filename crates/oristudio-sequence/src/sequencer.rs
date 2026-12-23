@@ -108,20 +108,29 @@ pub fn complete(
 ) -> Sequenced {
     let finished = folded_creases(&form.state);
 
-    let mut ranked: Vec<(usize, usize, usize)> = searched
+    // Where a plan may start, by the creases it leaves to a guided collapse
+    // (none from a flat sheet or a known base), then by its steps, as
+    // `harness::best_order` ranks whole plans.
+    let mut ranked: Vec<(usize, usize, usize, usize)> = searched
         .nodes
         .iter()
         .enumerate()
         .map(|(id, node)| {
-            let present = present(node, &finished);
+            let by_moves = finished.len() - present(node, &finished);
+            let step_by_step = if node.is_flat() || node.base.is_some() {
+                finished.len()
+            } else {
+                by_moves
+            };
             let steps = node.moves + usize::from(!node.is_flat());
-            (finished.len() - present, steps, id)
+            (step_by_step, by_moves, steps, id)
         })
         .collect();
-    ranked.sort_by_key(|&(by_moves, steps, id)| (std::cmp::Reverse(by_moves), steps, id));
+    ranked
+        .sort_by_key(|&(step_by_step, _, steps, id)| (std::cmp::Reverse(step_by_step), steps, id));
 
     let mut collapse_refused = None;
-    for &(by_moves, _, id) in &ranked {
+    for &(_, by_moves, _, id) in &ranked {
         let node = &searched.nodes[id];
         let path = path(&searched.nodes, id);
         let collapse;
