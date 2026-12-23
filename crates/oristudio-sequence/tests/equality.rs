@@ -219,3 +219,37 @@ fn a_key_read_for_a_variant_is_the_moved_states_key() {
     }
     assert!(checked > 100, "{checked}");
 }
+
+/// A collapse from a sheet with more flat creases than the target's lands
+/// the same form: here flat creases along both diagonals of the halves'
+/// overlap run through its centre and every point halfway to a corner.
+#[test]
+fn flat_creases_through_every_usual_probe_leave_the_layers_readable() {
+    let book = fold(
+        &square(),
+        line([0.0, 1.0], 0.5),
+        Side::Positive,
+        Direction::Valley,
+    );
+    let mut flat = square();
+    for (a, b) in [([0.0, 0.5], [1.0, 1.0]), ([1.0, 0.5], [0.0, 1.0])] {
+        let diagonal =
+            oristudio_geometry::Line::from_points(a, b).unwrap_or_else(|| panic!("no line"));
+        flat = flat
+            .precrease(&oristudio_fold::PlainFold::new(
+                diagonal,
+                Side::Positive,
+                Direction::Valley,
+            ))
+            .unwrap_or_else(|e| panic!("{e}"))
+            .state;
+    }
+    let creased = fold(
+        &flat,
+        line([0.0, 1.0], 0.5),
+        Side::Positive,
+        Direction::Valley,
+    );
+    assert_eq!(same_form(&book, &creased, Mode::Search), Ok(()));
+    assert_eq!(same_form(&creased, &book, Mode::Search), Ok(()));
+}

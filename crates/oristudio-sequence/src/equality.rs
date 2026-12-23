@@ -356,11 +356,23 @@ fn layers(
         let Some(centre) = convex::centroid(&overlap) else {
             continue;
         };
-        let probes = std::iter::once(centre).chain(
-            overlap
-                .iter()
-                .map(|v| [(centre[0] + v[0]) / 2.0, (centre[1] + v[1]) / 2.0]),
-        );
+        // A flat crease the other state has and this one does not can run
+        // through the centre and every point halfway to a vertex (a grid of
+        // flat creases, or the diagonals of a symmetric overlap), so points
+        // just off the centre are tried after them.
+        let nudged = [1e-3, 1e-2].into_iter().flat_map(|r| {
+            (0..8).map(move |k| {
+                let angle = f64::from(k) * std::f64::consts::FRAC_PI_4 + 0.3;
+                [centre[0] + r * angle.cos(), centre[1] + r * angle.sin()]
+            })
+        });
+        let probes = std::iter::once(centre)
+            .chain(
+                overlap
+                    .iter()
+                    .map(|v| [(centre[0] + v[0]) / 2.0, (centre[1] + v[1]) / 2.0]),
+            )
+            .chain(nudged.filter(|&q| convex::contains_point(&overlap, q, TOL)));
         let here = side(from, f, g);
         let mut found = None;
         for p in probes {

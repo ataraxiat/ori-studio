@@ -7,6 +7,7 @@
 //! and the collapse is never a named move (spec R5).
 
 use oristudio_fold::anchor::SheetSegment;
+use oristudio_fold::witness::{above_by_side, on_front_side};
 use oristudio_fold::{
     CollapseCrease, CollapseError, CollapseNamed, CollapseTo, Collapsing, CompletionLimits,
     CreaseKind, CreasePatternInput, ImportKind, ImportRefusal, ImportTarget, ImportedPattern,
@@ -222,7 +223,10 @@ pub fn collapse_on(
     if lands(creased, named, order, target) {
         return Ok(op.clone());
     }
-    let order = first_order_of(creased, named, target, cap, limits)?;
+    let order = match target_order_on(creased, named, target) {
+        Some(read) if lands(creased, named, &read, target) => read,
+        _ => first_order_of(creased, named, target, cap, limits)?,
+    };
     let op = PlanOp::Collapse {
         named: named.clone(),
         held_at: None,
@@ -241,6 +245,30 @@ fn lands(creased: &State, named: &CollapseNamed, order: &WitnessOrder, target: &
     };
     op.apply(creased)
         .is_ok_and(|landed| same_form(&landed, target, Mode::Search).is_ok())
+}
+
+/// The target's own order on this sheet's faces: each overlapping pair
+/// ordered as the target orders the faces that hold the pair's witnesses.
+/// A flat crease the target lacks splits its faces, and the search over the
+/// split sheet's orders can grow past any cap; the target already decides
+/// every pair.
+fn target_order_on(creased: &State, named: &CollapseNamed, target: &State) -> Option<WitnessOrder> {
+    let collapsing = Collapsing::new(creased, named).ok()?;
+    let pattern = collapsing.flat()?.unordered();
+    let pairs = pattern
+        .problem()
+        .variables()
+        .iter()
+        .map(|pair| {
+            let [lo, hi] = pair.faces();
+            let held = |face| target.face_at(pattern.face_witness(face)?);
+            let (f, g) = (held(lo)?, held(hi)?);
+            let lo_on_hi_front = on_front_side(target.above(f, g)?, target.front_up(g)?);
+            let lo_above = above_by_side(lo_on_hi_front, pattern.isometry(hi)?.front_up());
+            Some(if lo_above { [lo, hi] } else { [hi, lo] })
+        })
+        .collect::<Option<Vec<_>>>()?;
+    pattern.witness_order(&pairs)
 }
 
 fn first_order_of(

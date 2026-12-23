@@ -1665,22 +1665,6 @@
       {
         "label": null,
         "sentences": [
-          "Fold the bottom-left corner onto the bottom-right corner.",
-          "the bottom-left corner",
-          "the bottom-right corner"
-        ]
-      },
-      {
-        "label": null,
-        "sentences": [
-          "Fold the bottom-left corner onto the top-left corner.",
-          "the bottom-left corner",
-          "the top-left corner"
-        ]
-      },
-      {
-        "label": null,
-        "sentences": [
           "Fold the bottom-left corner onto the top-left corner.",
           "the bottom-left corner",
           "the top-left corner"
@@ -1699,22 +1683,6 @@
         "sentences": [
           "Fold the left edge onto the crease from step 2.",
           "the left edge",
-          "the crease from step 2"
-        ]
-      },
-      {
-        "label": null,
-        "sentences": [
-          "Fold the left edge onto the crease from step 2.",
-          "the left edge",
-          "the crease from step 2"
-        ]
-      },
-      {
-        "label": null,
-        "sentences": [
-          "Fold the right edge onto the crease from step 2.",
-          "the right edge",
           "the crease from step 2"
         ]
       },

@@ -26,7 +26,7 @@ use oristudio_geometry::Line;
 
 use crate::creasing::{
     CreasingPlan, FoldTarget, How, Lettering, Made, PaperSide, Part, PrecreaseOptions, Requested,
-    Role, StepId, Taint, find_reference, judge_on_folded, plan_precreases,
+    StepId, Taint, find_reference, judge_on_folded, plan_precreases,
 };
 use crate::digest::StateRef;
 use crate::family::Candidate;
@@ -242,7 +242,7 @@ fn attempt(
     } else {
         Some(precreases(blank, wanted)?)
     };
-    let draft = draft(blank, creasing.as_ref(), wanted, start, path)?;
+    let draft = draft(blank, creasing.as_ref(), start, path)?;
     let proof: Vec<ProofStep<'_>> = draft
         .ops
         .iter()
@@ -342,7 +342,6 @@ fn attempt(
 fn draft<'s>(
     blank: &State,
     creasing: Option<&CreasingPlan>,
-    wanted: &[SheetSegment],
     start: &Start<'s>,
     path: &[PathStep<'s>],
 ) -> Result<Draft<'s>, AssemblyError> {
@@ -368,19 +367,7 @@ fn draft<'s>(
     };
     if let Some(plan) = creasing {
         for step in plan.steps() {
-            let made = match step.role {
-                Role::Target => Made::Pinches {
-                    spans: wanted
-                        .iter()
-                        .filter(|w| {
-                            Line::from_points(w.a, w.b).is_some_and(|l| l.approx_eq(&step.line))
-                        })
-                        .map(|w| [w.a, w.b])
-                        .collect(),
-                },
-                Role::Helper => step.made.clone(),
-            };
-            for op in precrease_ops(&state, step.line, &made, step.side)? {
+            for op in precrease_ops(&state, step.line, &step.made, step.side)? {
                 push(
                     &mut draft,
                     &mut state,
@@ -600,13 +587,9 @@ fn precreases(blank: &State, wanted: &[SheetSegment]) -> Result<CreasingPlan, As
         .map_err(|e| AssemblyError::Precrease(e.to_string()))
 }
 
-/// A creasing step as precreases of the flat state: the whole line, or each
-/// stretch. A step made with the back up folds the other way from the front.
-///
-/// A line the pattern needs is creased only along the stretches it is
-/// wanted (spec 6.4: the creased sheet has the collapse's creases "and no
-/// others"). A whole line would add flat creases across faces a later move
-/// names alone, which the engine then refuses (a tuck's target).
+/// A creasing step as precreases of the flat state, as much of its line as
+/// its words say: the whole line, or each pinch. A step made with the back up
+/// folds the other way from the front.
 fn precrease_ops(
     state: &State,
     line: Line,

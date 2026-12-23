@@ -459,3 +459,56 @@ fn every_collapse_crease_belongs_to_exactly_one_area() {
         }
     }
 }
+
+/// A plan's precreases can leave the sheet with more flat creases than the
+/// collapse folds: every line it folds creased edge to edge. The collapse
+/// still lands the target, read from the target, however few orders of the
+/// split sheet it may try.
+#[test]
+fn a_collapse_lands_from_a_sheet_creased_along_whole_lines() {
+    use oristudio_fold::{Direction, PlainFold, Seed, Side, StartSide, State};
+    use oristudio_geometry::Line;
+    use oristudio_sequence::guided::collapse_on;
+
+    let path = support::repo_root().join("tests/fixtures/cp-instructions/frog-lily.fold");
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{e}"));
+    let pattern = read_fold(&text).unwrap_or_else(|e| panic!("{e}"));
+    let frog_lily = FormSet::enumerate(&pattern, 1, &CompletionLimits::default())
+        .unwrap_or_else(|e| panic!("{e}"));
+    for (name, forms) in [("kabuto", kabuto_forms()), ("frog-lily", frog_lily)] {
+        let index = 0;
+        let target = forms.form(index).unwrap_or_else(|e| panic!("{e}")).state;
+        let step = guided_collapse(&target, CAP, &CompletionLimits::default())
+            .unwrap_or_else(|e| panic!("{name}: {e}"));
+        let mut sheet =
+            State::flat(target.sheet().clone(), StartSide::Front).unwrap_or_else(|e| panic!("{e}"));
+        let mut lines: Vec<(Line, Direction)> = Vec::new();
+        for (segments, direction) in [
+            (&step.sharpen.mountains, Direction::Mountain),
+            (&step.sharpen.valleys, Direction::Valley),
+        ] {
+            for segment in segments {
+                let line =
+                    Line::from_points(segment.a, segment.b).unwrap_or_else(|| panic!("no line"));
+                if !lines.iter().any(|(l, _)| l.approx_eq(&line)) {
+                    lines.push((line, direction));
+                }
+            }
+        }
+        for (line, direction) in lines {
+            sheet = [Side::Positive, Side::Negative]
+                .into_iter()
+                .find_map(|side| {
+                    sheet
+                        .precrease(&PlainFold::new(line, side, direction).with_seed(Seed::All))
+                        .ok()
+                })
+                .unwrap_or_else(|| panic!("{name}: {line:?} does not precrease"))
+                .state;
+        }
+        let op = collapse_on(&sheet, &step.op, &target, 1, &CompletionLimits::default())
+            .unwrap_or_else(|e| panic!("{name}: {e}"));
+        let landed = op.apply(&sheet).unwrap_or_else(|e| panic!("{e}"));
+        same_form(&landed, &target, Mode::Search).unwrap_or_else(|d| panic!("{name}: {d}"));
+    }
+}
