@@ -39,7 +39,22 @@ fn words(plan: &Plan) -> Value {
         .iter()
         .map(|step| json!({ "sentences": step.sentences(), "label": step.label() }))
         .collect();
-    json!({ "creasing": creasing, "steps": steps })
+    sorted(json!({ "creasing": creasing, "steps": steps }))
+}
+
+/// The value with every object's keys in order. Another workspace crate turns
+/// on serde_json's `preserve_order`, and `cargo test --workspace` then keeps
+/// each object's keys in the order they were written.
+fn sorted(value: Value) -> Value {
+    match value {
+        Value::Object(map) => {
+            let mut entries: Vec<(String, Value)> = map.into_iter().collect();
+            entries.sort_by(|a, b| a.0.cmp(&b.0));
+            Value::Object(entries.into_iter().map(|(k, v)| (k, sorted(v))).collect())
+        }
+        Value::Array(items) => Value::Array(items.into_iter().map(sorted).collect()),
+        other => other,
+    }
 }
 
 #[test]

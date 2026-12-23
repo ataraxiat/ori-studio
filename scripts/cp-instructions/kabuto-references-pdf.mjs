@@ -22,7 +22,9 @@ import { chromium } from 'playwright';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const outDir = path.join(repoRoot, 'artifacts/cp-instructions/phase0');
 const fixture = path.join(repoRoot, 'tests/fixtures/flat-folder/kabuto.fold');
-const { values } = parseArgs({ options: { url: { type: 'string', default: 'http://localhost:5224/' } } });
+const { values } = parseArgs({
+  options: { url: { type: 'string', default: 'http://localhost:5224/' } },
+});
 
 async function headlessShell() {
   if (process.env.ORI_CHROMIUM) return process.env.ORI_CHROMIUM;
@@ -33,7 +35,9 @@ async function headlessShell() {
     .filter((d) => d.startsWith('chromium_headless_shell-'))
     .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
   for (const dir of dirs) {
-    const arch = (await readdir(path.join(cache, dir))).find((d) => d.startsWith('chrome-headless-shell'));
+    const arch = (await readdir(path.join(cache, dir))).find((d) =>
+      d.startsWith('chrome-headless-shell')
+    );
     const exe = arch && path.join(cache, dir, arch, 'chrome-headless-shell');
     if (exe && existsSync(exe)) return exe;
   }
@@ -43,7 +47,10 @@ async function headlessShell() {
 await mkdir(outDir, { recursive: true });
 const executablePath = await headlessShell();
 const browser = await chromium.launch({ headless: true, executablePath });
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
+const page = await browser.newPage({
+  viewport: { width: 1440, height: 1000 },
+  acceptDownloads: true,
+});
 const consoleErrors = [];
 page.on('dialog', (d) => d.dismiss());
 page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
@@ -53,11 +60,16 @@ await page.addInitScript(() => {
   delete window.showSaveFilePicker;
 });
 
-const summary = { fixture: path.relative(repoRoot, fixture), chromium: path.relative(os.homedir(), executablePath) };
+const summary = {
+  fixture: path.relative(repoRoot, fixture),
+  chromium: path.relative(os.homedir(), executablePath),
+};
 try {
   await page.goto(values.url, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Create a CP' }).click();
-  await page.waitForFunction(() => window.__treemakerWorkspaceStore?.getState().oristudioCpDocument);
+  await page.waitForFunction(
+    () => window.__treemakerWorkspaceStore?.getState().oristudioCpDocument
+  );
 
   await page.evaluate(async () => {
     window.__commands = await import('/src/commands/menuActions.ts');
@@ -77,7 +89,9 @@ try {
   summary.cardsSelected = Number((await add.innerText()).match(/\d+/)[0]);
   await add.click();
   await page.getByRole('dialog', { name: 'Add from References' }).waitFor({ state: 'hidden' });
-  await page.waitForFunction(() => window.__treemakerWorkspaceStore.getState().diagram?.steps.length > 0);
+  await page.waitForFunction(
+    () => window.__treemakerWorkspaceStore.getState().diagram?.steps.length > 0
+  );
 
   const entries = await page.evaluate(() =>
     window.__treemakerWorkspaceStore.getState().diagram.steps.map((s) => s.kind ?? 'step')
@@ -110,7 +124,10 @@ try {
   process.exitCode = 1;
 } finally {
   summary.consoleErrors = consoleErrors;
-  await writeFile(path.join(outDir, 'kabuto-references.json'), JSON.stringify(summary, null, 2) + '\n');
+  await writeFile(
+    path.join(outDir, 'kabuto-references.json'),
+    JSON.stringify(summary, null, 2) + '\n'
+  );
   console.log(JSON.stringify(summary, null, 2));
   await browser.close();
 }
