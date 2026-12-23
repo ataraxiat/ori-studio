@@ -236,4 +236,6 @@ Rejected:
 - [x] 4C The worker's adapter over the wasm session, with the Fold draft's paper and choices carried into the Fold sequence
 - [x] Guided-collapse-only build (plan row 44): the fold wasm without `move-search`, 7,856,099 B raw and 2,926,858 B gzip -9
 - [x] End to end, headless, on the guided-collapse-only build (`scripts/cp-instructions/make-instructions-e2e.mjs`): kabuto from its FOLD file and from `kabuto-rgb.pdf` through import, review and Continue (`collapse_only`, 19 steps, a Diagram of 15 entries, a 2-page PDF); `r069-s07` with 5 By eye labels, all 5 in the PDF; and the Cancel pass on benchmark 232 (413 steps), which leaves the record as it was and ends the sequence worker. Stop cannot be reached in this build, because no search runs
-- [ ] Wording: one step numbering per output, pinch steps, one source of the sentences, the guided collapse step of spec 6.4 (`.audit/briefs/phase4d-wording.md`)
+- [x] Wording (f0a9c2c74): one step numbering per output (`instructionSteps.ts`, a never-lie test over every output and fixture), pinch and mirror-crease words, a parity test that pins the TypeScript port to the crate's sentences, no search wording in a build without it
+- [x] Guided collapse step (0c8d092b7): the working order carried in the plan and shown as a numbered References card with the spec's sentence, the sharpen groups, and the finished model front and back
+- [x] Precrease extents (4858d28d4, plan row 46): each precrease is replayed as much as its words say, so every sighted point lies on creased paper
