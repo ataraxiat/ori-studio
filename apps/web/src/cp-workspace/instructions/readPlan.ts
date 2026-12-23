@@ -44,6 +44,8 @@ import type {
   Stop,
   StopReason,
   Summary,
+  WorkingArea,
+  WorkingOrder,
 } from './planTypes';
 import { howLabel, locatingIsExact, locatingLabel } from './stepWording';
 
@@ -322,6 +324,43 @@ function reference(value: unknown, path: string): Reference {
   };
 }
 
+/** The sentence a working order must carry (`SUGGESTED_ORDER` in `guided.rs`). */
+export const SUGGESTED_ORDER =
+  'Suggested order. The areas fold together, so expect to move between them.';
+
+function sheetSegment(value: unknown, path: string) {
+  const source = record(value, path);
+  return { a: point(source.a, `${path}.a`), b: point(source.b, `${path}.b`) };
+}
+
+/** What `WorkingOrder::check` requires: the note, and mirror pairs that name each other side by side. */
+function workingOrder(value: unknown, path: string): WorkingOrder {
+  const source = record(value, path);
+  const note = text(source.note, `${path}.note`);
+  if (note !== SUGGESTED_ORDER) return fail(`${path}.note`, 'is not the suggested-order sentence');
+  const areas = list(source.areas, `${path}.areas`).map((item, i): WorkingArea => {
+    const area = record(item, `${path}.areas[${i}]`);
+    const at = `${path}.areas[${i}]`;
+    return {
+      vertex: point(area.vertex, `${at}.vertex`),
+      mirror: optional(area, 'mirror', at, count),
+      reach: optional(area, 'reach', at, count),
+      creases: list(area.creases, `${at}.creases`).map((c, k) =>
+        sheetSegment(c, `${at}.creases[${k}]`)
+      ),
+    };
+  });
+  areas.forEach((area, i) => {
+    if (area.mirror === null) return;
+    const partner = areas[area.mirror];
+    if (!partner) fail(`${path}.areas[${i}].mirror`, 'names an area that is not there');
+    else if (partner.mirror !== i || Math.abs(area.mirror - i) !== 1) {
+      fail(`${path}.areas[${i}].mirror`, 'is not a mirror pair that names each other side by side');
+    }
+  });
+  return { note, areas };
+}
+
 function stepKind(source: Json, path: string): StepKind {
   switch (source.kind) {
     case 'precrease':
@@ -329,7 +368,10 @@ function stepKind(source: Json, path: string): StepKind {
     case 'base':
       return { kind: 'base', base: oneOf(source.base, BASES, `${path}.base`) };
     case 'guided_collapse':
-      return { kind: 'guided_collapse' };
+      return {
+        kind: 'guided_collapse',
+        order: optional(source, 'order', path, workingOrder),
+      };
     case 'move':
       return { kind: 'move', family: oneOf(source.family, FAMILIES, `${path}.family`) };
     case 'turn_over':

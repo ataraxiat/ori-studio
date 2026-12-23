@@ -681,6 +681,16 @@
       "mountains_one": "el pliegue monte",
       "mountains_many": "los {{count}} pliegues monte",
       "mountains_other": "los {{count}} pliegues monte",
+      "order": {
+        "mirrorMany": "Estas zonas son imágenes especulares una de otra, así que trabaja cada pareja a la vez: {{pairs}}.",
+        "mirrorOne": "Las zonas {{first}} y {{second}} son imágenes especulares una de otra, así que trabájalas como pareja.",
+        "note": "Orden sugerido. Las zonas se pliegan juntas, así que espera moverte entre ellas.",
+        "numbered": "La imagen numera las zonas del 1 al {{last}}.",
+        "outwards": "Después trabaja hacia fuera siguiendo los pliegues, en el orden de los números.",
+        "pair": "{{first}} y {{second}}",
+        "start": "Empieza por la zona 1.",
+        "startInside": "Empieza por la zona 1, el punto dentro del papel donde se juntan más pliegues."
+      },
       "sharpenBoth": "Antes de plegar, marca bien cada pliegue: primero {{first}} y luego {{second}}.",
       "sharpenOne": "Antes de plegar, marca bien cada pliegue: {{group}}.",
       "together": "Luego pliega el papel por ellos hasta la forma final.",
@@ -689,6 +699,7 @@
       "valleys_other": "los {{count}} pliegues valle"
     },
     "finished": "El modelo terminado.",
+    "finishedBack": "El modelo terminado, visto por detrás.",
     "foldTitle": "Instrucciones de plegado",
     "forms": {
       "back": "Reverso de la forma terminada {{number}}",
@@ -775,6 +786,7 @@
       "base": "Plegar la {{base}}",
       "byEye": "Pliega a ojo por la línea que muestra la imagen de este paso en el diagrama.",
       "collapse": "Colapsar el papel marcado",
+      "order": "Colapsa el papel en este orden",
       "pinch": "Hacer una marca corta",
       "precrease": "Hacer un pliegue",
       "repeat_one": "Repetir el movimiento ({{count}} copias)",

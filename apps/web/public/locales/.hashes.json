@@ -7819,7 +7819,17 @@
     "dialogs:instructions.step.pinch": "210f0483f88a",
     "dialogs:instructions.stop.baseWithoutSearch": "fdd08078671f",
     "dialogs:instructions.stop.noSearch": "481dbaf610c8",
-    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9"
+    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9",
+    "dialogs:instructions.collapse.order.mirrorMany": "66f98c9150af",
+    "dialogs:instructions.collapse.order.mirrorOne": "951527e3ca3c",
+    "dialogs:instructions.collapse.order.note": "0fa076dd4c49",
+    "dialogs:instructions.collapse.order.numbered": "5da1d2020c56",
+    "dialogs:instructions.collapse.order.outwards": "617f0e8caba5",
+    "dialogs:instructions.collapse.order.pair": "9484f622cc39",
+    "dialogs:instructions.collapse.order.start": "3e1d13606d10",
+    "dialogs:instructions.collapse.order.startInside": "eab8a1b87b16",
+    "dialogs:instructions.finishedBack": "2eac4d455448",
+    "dialogs:instructions.step.order": "703aaa923631"
   },
   "es": {
     "common:cancel": "19766ed6ccb2",
@@ -15643,7 +15653,17 @@
     "dialogs:instructions.step.pinch": "210f0483f88a",
     "dialogs:instructions.stop.baseWithoutSearch": "fdd08078671f",
     "dialogs:instructions.stop.noSearch": "481dbaf610c8",
-    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9"
+    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9",
+    "dialogs:instructions.collapse.order.mirrorMany": "66f98c9150af",
+    "dialogs:instructions.collapse.order.mirrorOne": "951527e3ca3c",
+    "dialogs:instructions.collapse.order.note": "0fa076dd4c49",
+    "dialogs:instructions.collapse.order.numbered": "5da1d2020c56",
+    "dialogs:instructions.collapse.order.outwards": "617f0e8caba5",
+    "dialogs:instructions.collapse.order.pair": "9484f622cc39",
+    "dialogs:instructions.collapse.order.start": "3e1d13606d10",
+    "dialogs:instructions.collapse.order.startInside": "eab8a1b87b16",
+    "dialogs:instructions.finishedBack": "2eac4d455448",
+    "dialogs:instructions.step.order": "703aaa923631"
   },
   "fr": {
     "common:cancel": "19766ed6ccb2",
@@ -23467,7 +23487,17 @@
     "dialogs:instructions.step.pinch": "210f0483f88a",
     "dialogs:instructions.stop.baseWithoutSearch": "fdd08078671f",
     "dialogs:instructions.stop.noSearch": "481dbaf610c8",
-    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9"
+    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9",
+    "dialogs:instructions.collapse.order.mirrorMany": "66f98c9150af",
+    "dialogs:instructions.collapse.order.mirrorOne": "951527e3ca3c",
+    "dialogs:instructions.collapse.order.note": "0fa076dd4c49",
+    "dialogs:instructions.collapse.order.numbered": "5da1d2020c56",
+    "dialogs:instructions.collapse.order.outwards": "617f0e8caba5",
+    "dialogs:instructions.collapse.order.pair": "9484f622cc39",
+    "dialogs:instructions.collapse.order.start": "3e1d13606d10",
+    "dialogs:instructions.collapse.order.startInside": "eab8a1b87b16",
+    "dialogs:instructions.finishedBack": "2eac4d455448",
+    "dialogs:instructions.step.order": "703aaa923631"
   },
   "ja": {
     "common:cancel": "19766ed6ccb2",
@@ -30817,7 +30847,17 @@
     "dialogs:instructions.step.pinch": "210f0483f88a",
     "dialogs:instructions.stop.baseWithoutSearch": "fdd08078671f",
     "dialogs:instructions.stop.noSearch": "481dbaf610c8",
-    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9"
+    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9",
+    "dialogs:instructions.collapse.order.mirrorMany": "66f98c9150af",
+    "dialogs:instructions.collapse.order.mirrorOne": "951527e3ca3c",
+    "dialogs:instructions.collapse.order.note": "0fa076dd4c49",
+    "dialogs:instructions.collapse.order.numbered": "5da1d2020c56",
+    "dialogs:instructions.collapse.order.outwards": "617f0e8caba5",
+    "dialogs:instructions.collapse.order.pair": "9484f622cc39",
+    "dialogs:instructions.collapse.order.start": "3e1d13606d10",
+    "dialogs:instructions.collapse.order.startInside": "eab8a1b87b16",
+    "dialogs:instructions.finishedBack": "2eac4d455448",
+    "dialogs:instructions.step.order": "703aaa923631"
   },
   "ko": {
     "common:cancel": "19766ed6ccb2",
@@ -38167,7 +38207,17 @@
     "dialogs:instructions.step.pinch": "210f0483f88a",
     "dialogs:instructions.stop.baseWithoutSearch": "fdd08078671f",
     "dialogs:instructions.stop.noSearch": "481dbaf610c8",
-    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9"
+    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9",
+    "dialogs:instructions.collapse.order.mirrorMany": "66f98c9150af",
+    "dialogs:instructions.collapse.order.mirrorOne": "951527e3ca3c",
+    "dialogs:instructions.collapse.order.note": "0fa076dd4c49",
+    "dialogs:instructions.collapse.order.numbered": "5da1d2020c56",
+    "dialogs:instructions.collapse.order.outwards": "617f0e8caba5",
+    "dialogs:instructions.collapse.order.pair": "9484f622cc39",
+    "dialogs:instructions.collapse.order.start": "3e1d13606d10",
+    "dialogs:instructions.collapse.order.startInside": "eab8a1b87b16",
+    "dialogs:instructions.finishedBack": "2eac4d455448",
+    "dialogs:instructions.step.order": "703aaa923631"
   },
   "pt-BR": {
     "common:cancel": "19766ed6ccb2",
@@ -45989,7 +46039,17 @@
     "dialogs:instructions.step.pinch": "210f0483f88a",
     "dialogs:instructions.stop.baseWithoutSearch": "fdd08078671f",
     "dialogs:instructions.stop.noSearch": "481dbaf610c8",
-    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9"
+    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9",
+    "dialogs:instructions.collapse.order.mirrorMany": "66f98c9150af",
+    "dialogs:instructions.collapse.order.mirrorOne": "951527e3ca3c",
+    "dialogs:instructions.collapse.order.note": "0fa076dd4c49",
+    "dialogs:instructions.collapse.order.numbered": "5da1d2020c56",
+    "dialogs:instructions.collapse.order.outwards": "617f0e8caba5",
+    "dialogs:instructions.collapse.order.pair": "9484f622cc39",
+    "dialogs:instructions.collapse.order.start": "3e1d13606d10",
+    "dialogs:instructions.collapse.order.startInside": "eab8a1b87b16",
+    "dialogs:instructions.finishedBack": "2eac4d455448",
+    "dialogs:instructions.step.order": "703aaa923631"
   },
   "ru": {
     "common:cancel": "19766ed6ccb2",
@@ -53811,7 +53871,17 @@
     "dialogs:instructions.step.pinch": "210f0483f88a",
     "dialogs:instructions.stop.baseWithoutSearch": "fdd08078671f",
     "dialogs:instructions.stop.noSearch": "481dbaf610c8",
-    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9"
+    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9",
+    "dialogs:instructions.collapse.order.mirrorMany": "66f98c9150af",
+    "dialogs:instructions.collapse.order.mirrorOne": "951527e3ca3c",
+    "dialogs:instructions.collapse.order.note": "0fa076dd4c49",
+    "dialogs:instructions.collapse.order.numbered": "5da1d2020c56",
+    "dialogs:instructions.collapse.order.outwards": "617f0e8caba5",
+    "dialogs:instructions.collapse.order.pair": "9484f622cc39",
+    "dialogs:instructions.collapse.order.start": "3e1d13606d10",
+    "dialogs:instructions.collapse.order.startInside": "eab8a1b87b16",
+    "dialogs:instructions.finishedBack": "2eac4d455448",
+    "dialogs:instructions.step.order": "703aaa923631"
   },
   "zh-CN": {
     "common:cancel": "19766ed6ccb2",
@@ -61161,6 +61231,16 @@
     "dialogs:instructions.step.pinch": "210f0483f88a",
     "dialogs:instructions.stop.baseWithoutSearch": "fdd08078671f",
     "dialogs:instructions.stop.noSearch": "481dbaf610c8",
-    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9"
+    "dialogs:instructions.verb.foldRefusedNoStep": "81e0a20732f9",
+    "dialogs:instructions.collapse.order.mirrorMany": "66f98c9150af",
+    "dialogs:instructions.collapse.order.mirrorOne": "951527e3ca3c",
+    "dialogs:instructions.collapse.order.note": "0fa076dd4c49",
+    "dialogs:instructions.collapse.order.numbered": "5da1d2020c56",
+    "dialogs:instructions.collapse.order.outwards": "617f0e8caba5",
+    "dialogs:instructions.collapse.order.pair": "9484f622cc39",
+    "dialogs:instructions.collapse.order.start": "3e1d13606d10",
+    "dialogs:instructions.collapse.order.startInside": "eab8a1b87b16",
+    "dialogs:instructions.finishedBack": "2eac4d455448",
+    "dialogs:instructions.step.order": "703aaa923631"
   }
 }

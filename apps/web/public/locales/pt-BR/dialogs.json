@@ -681,6 +681,16 @@
       "mountains_one": "a dobra montanha",
       "mountains_many": "as {{count}} dobras montanha",
       "mountains_other": "as {{count}} dobras montanha",
+      "order": {
+        "mirrorMany": "Estas áreas são imagens espelhadas umas das outras, então trabalhe cada par junto: {{pairs}}.",
+        "mirrorOne": "As áreas {{first}} e {{second}} são imagens espelhadas uma da outra, então trabalhe nelas como um par.",
+        "note": "Ordem sugerida. As áreas dobram juntas, então espere alternar entre elas.",
+        "numbered": "A imagem numera as áreas de 1 a {{last}}.",
+        "outwards": "Depois trabalhe para fora ao longo dos vincos, na ordem dos números.",
+        "pair": "{{first}} e {{second}}",
+        "start": "Comece pela área 1.",
+        "startInside": "Comece pela área 1, o ponto dentro do papel onde mais vincos se encontram."
+      },
       "sharpenBoth": "Antes de dobrar tudo, reforce cada vinco: primeiro {{first}}, depois {{second}}.",
       "sharpenOne": "Antes de dobrar tudo, reforce cada vinco: {{group}}.",
       "together": "Depois dobre o papel ao longo deles até a forma final.",
@@ -689,6 +699,7 @@
       "valleys_other": "as {{count}} dobras vale"
     },
     "finished": "O modelo pronto.",
+    "finishedBack": "O modelo pronto, visto por trás.",
     "foldTitle": "Instruções de dobradura",
     "forms": {
       "back": "Verso da forma final {{number}}",
@@ -775,6 +786,7 @@
       "base": "Dobrar a {{base}}",
       "byEye": "Dobre a olho pela linha que a imagem desta etapa no diagrama mostra.",
       "collapse": "Colapsar o papel vincado",
+      "order": "Colapse o papel nesta ordem",
       "pinch": "Fazer uma marca curta",
       "precrease": "Fazer um vinco",
       "repeat_one": "Repetir o movimento ({{count}} cópias)",

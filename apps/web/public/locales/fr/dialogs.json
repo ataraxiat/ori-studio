@@ -681,6 +681,16 @@
       "mountains_one": "le pli montagne",
       "mountains_many": "les {{count}} plis montagne",
       "mountains_other": "les {{count}} plis montagne",
+      "order": {
+        "mirrorMany": "Ces zones sont symétriques l’une de l’autre : travaillez chaque paire ensemble : {{pairs}}.",
+        "mirrorOne": "Les zones {{first}} et {{second}} sont symétriques l’une de l’autre : travaillez-les en paire.",
+        "note": "Ordre suggéré. Les zones se plient ensemble, attendez-vous donc à passer de l’une à l’autre.",
+        "numbered": "L’image numérote les zones de 1 à {{last}}.",
+        "outwards": "Travaillez ensuite vers l’extérieur le long des plis, dans l’ordre des numéros.",
+        "pair": "{{first}} et {{second}}",
+        "start": "Commencez par la zone 1.",
+        "startInside": "Commencez par la zone 1, le point à l’intérieur du papier où se rejoignent le plus de plis."
+      },
       "sharpenBoth": "Avant de rabattre, marquez bien chaque pli : d’abord {{first}}, puis {{second}}.",
       "sharpenOne": "Avant de rabattre, marquez bien chaque pli : {{group}}.",
       "together": "Rabattez ensuite le papier le long de ces plis jusqu’à la forme finale.",
@@ -689,6 +699,7 @@
       "valleys_other": "les {{count}} plis vallée"
     },
     "finished": "Le modèle terminé.",
+    "finishedBack": "Le modèle terminé, vu de dos.",
     "foldTitle": "Instructions de pliage",
     "forms": {
       "back": "Verso de la forme finale {{number}}",
@@ -775,6 +786,7 @@
       "base": "Plier la {{base}}",
       "byEye": "Pliez à vue le long de la ligne que montre l’image de cette étape dans le diagramme.",
       "collapse": "Affaisser le papier marqué",
+      "order": "Affaisser dans cet ordre",
       "pinch": "Faire un pincement",
       "precrease": "Faire un pli",
       "repeat_one": "Répéter le geste ({{count}} copies)",

@@ -43,7 +43,7 @@ fn named(family: MoveFamily) -> Step {
 }
 
 fn collapse() -> Step {
-    step(StepKind::GuidedCollapse)
+    step(StepKind::GuidedCollapse { order: None })
 }
 
 fn plan(status: PlanStatus, steps: Vec<Step>) -> Plan {

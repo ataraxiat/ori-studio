@@ -36,10 +36,32 @@ export type MoveFamily =
   | 'open_sink'
   | 'closed_sink';
 
+/** A crease as the sequencer writes a `SheetSegment`: its two ends. */
+export interface SheetSegment {
+  readonly a: Point;
+  readonly b: Point;
+}
+
+/** One area of the collapse's working order: a vertex and the creases first reached there. */
+export interface WorkingArea {
+  readonly vertex: Point;
+  /** The area that is this one's mirror image, by place in `areas`; the two sit side by side. */
+  readonly mirror: number | null;
+  readonly reach: number | null;
+  readonly creases: readonly SheetSegment[];
+}
+
+/** The guided collapse's suggested working order, a heuristic whose note says so. */
+export interface WorkingOrder {
+  readonly note: string;
+  readonly areas: readonly WorkingArea[];
+}
+
 export type StepKind =
   | { readonly kind: 'precrease'; readonly exact: boolean }
   | { readonly kind: 'base'; readonly base: KnownBase }
-  | { readonly kind: 'guided_collapse' }
+  /** `order` is null in a plan an older build wrote. */
+  | { readonly kind: 'guided_collapse'; readonly order: WorkingOrder | null }
   | { readonly kind: 'move'; readonly family: MoveFamily }
   | { readonly kind: 'turn_over' }
   | { readonly kind: 'repeat'; readonly of: number; readonly copies: number };

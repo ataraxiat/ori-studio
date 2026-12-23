@@ -639,12 +639,23 @@
     },
     "collapse": {
       "mountains_other": "{{count}} 条山折线",
+      "order": {
+        "mirrorMany": "这些区域互为镜像，因此每一对要一起处理：{{pairs}}。",
+        "mirrorOne": "区域 {{first}} 和区域 {{second}} 互为镜像，因此把它们作为一对来处理。",
+        "note": "建议的顺序。各区域是一起折叠的，因此需要在它们之间来回操作。",
+        "numbered": "图中的区域从 1 到 {{last}} 依次编号。",
+        "outwards": "然后沿折痕向外，按编号顺序进行。",
+        "pair": "{{first}} 和 {{second}}",
+        "start": "从区域 1 开始。",
+        "startInside": "从区域 1 开始，它是纸内折痕交汇最多的点。"
+      },
       "sharpenBoth": "收拢之前，先把每条折痕重新压实：先压{{first}}，再压{{second}}。",
       "sharpenOne": "收拢之前，先把每条折痕重新压实：{{group}}。",
       "together": "然后沿这些折痕把纸收拢成完成形。",
       "valleys_other": "{{count}} 条谷折线"
     },
     "finished": "完成的作品。",
+    "finishedBack": "完成的作品，从背面看。",
     "foldTitle": "折纸说明",
     "forms": {
       "back": "折好的形态 {{number}} 的背面",
@@ -727,6 +738,7 @@
       "base": "折出{{base}}",
       "byEye": "按图解中此步骤图片所示的线，凭目测折叠。",
       "collapse": "将已折出折痕的纸张塌折",
+      "order": "按这个顺序收拢",
       "pinch": "压出短折痕",
       "precrease": "折出折痕",
       "repeat_other": "重复该步骤（共 {{count}} 份）",

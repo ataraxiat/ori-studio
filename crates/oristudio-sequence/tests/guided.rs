@@ -1,12 +1,13 @@
 //! Spec 6.4: the guided collapse, and spec 9's rule that a collapse never
 //! counts as a named move.
 
+use oristudio_fold::anchor::SheetSegment;
 use oristudio_fold::{CompletionLimits, CreaseKind, Letter};
 use oristudio_sequence::digest::StateRef;
 use oristudio_sequence::equality::{Mode, runs, same_form};
 use oristudio_sequence::fold_input::read_fold;
 use oristudio_sequence::forms::FormSet;
-use oristudio_sequence::guided::{SUGGESTED_ORDER, guided_collapse};
+use oristudio_sequence::guided::{GuidedCollapse, SUGGESTED_ORDER, guided_collapse};
 use oristudio_sequence::plan::{
     FinalProof, MoveFamily, Plan, PlanStatus, Proof, Step, StepKind, StopReason, Summary,
 };
@@ -110,7 +111,10 @@ fn the_kabuto_guided_collapse_step() {
 
 #[test]
 fn a_collapse_never_counts_as_a_named_move() {
-    assert_eq!(StepKind::GuidedCollapse.proof(), Proof::Guidance);
+    assert_eq!(
+        StepKind::GuidedCollapse { order: None }.proof(),
+        Proof::Guidance
+    );
     let target = kabuto_forms()
         .form(0)
         .unwrap_or_else(|e| panic!("{e}"))
@@ -119,7 +123,7 @@ fn a_collapse_never_counts_as_a_named_move() {
         .unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(step.op.family(), None);
     let collapse = Step::new(
-        StepKind::GuidedCollapse,
+        StepKind::GuidedCollapse { order: None },
         step.op.clone(),
         StateRef::of(&step.creased),
         StateRef::of(&step.landed),
@@ -214,5 +218,244 @@ fn each_known_base_collapses_from_its_creased_sheet() {
                 "found among the completions"
             }
         );
+    }
+}
+
+type Point = [f64; 2];
+
+fn near(p: Point, q: Point) -> bool {
+    (p[0] - q[0]).hypot(p[1] - q[1]) < 1e-9
+}
+
+fn same_segment(a: &SheetSegment, b: &SheetSegment) -> bool {
+    (near(a.a, b.a) && near(a.b, b.b)) || (near(a.a, b.b) && near(a.b, b.a))
+}
+
+fn on_border(p: Point) -> bool {
+    p.iter().any(|c| c.abs() < 1e-9 || (c - 1.0).abs() < 1e-9)
+}
+
+/// Every mountain and valley the collapse folds, with its letter.
+fn collapse_creases(step: &GuidedCollapse) -> Vec<(SheetSegment, Letter)> {
+    let mountains = step
+        .sharpen
+        .mountains
+        .iter()
+        .map(|s| (*s, Letter::Mountain));
+    let valleys = step.sharpen.valleys.iter().map(|s| (*s, Letter::Valley));
+    mountains.chain(valleys).collect()
+}
+
+/// The four reflections of the unit square.
+fn reflections() -> [fn(Point) -> Point; 4] {
+    [
+        |[x, y]| [1.0 - x, y],
+        |[x, y]| [x, 1.0 - y],
+        |[x, y]| [y, x],
+        |[x, y]| [1.0 - y, 1.0 - x],
+    ]
+}
+
+fn keeps_the_pattern(creases: &[(SheetSegment, Letter)], map: fn(Point) -> Point) -> bool {
+    creases.iter().all(|(s, letter)| {
+        let image = SheetSegment::new(map(s.a), map(s.b));
+        creases
+            .iter()
+            .any(|(t, l)| l == letter && same_segment(t, &image))
+    })
+}
+
+/// Each pattern the working order is checked on: a collapse of the first
+/// finished form of the kabuto and of r069-s07.
+fn collapses() -> Vec<(&'static str, GuidedCollapse)> {
+    ["kabuto", "r069-s07"]
+        .into_iter()
+        .map(|name| {
+            let path = support::repo_root().join(format!("tests/fixtures/flat-folder/{name}.fold"));
+            let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{e}"));
+            let pattern = read_fold(&text).unwrap_or_else(|e| panic!("{name}: {e}"));
+            let target = FormSet::enumerate(&pattern, CAP, &CompletionLimits::default())
+                .unwrap_or_else(|e| panic!("{name}: {e}"))
+                .form(0)
+                .unwrap_or_else(|e| panic!("{name}: {e}"))
+                .state;
+            let step = guided_collapse(&target, CAP, &CompletionLimits::default())
+                .unwrap_or_else(|e| panic!("{name}: {e}"));
+            (name, step)
+        })
+        .collect()
+}
+
+/// Spec 6.4: the working order starts at the interior vertex nearest the
+/// centre with the most folded creases.
+#[test]
+fn the_working_order_starts_at_the_busiest_interior_vertex_nearest_the_centre() {
+    for (name, step) in collapses() {
+        let creases = collapse_creases(&step);
+        let mut vertices: Vec<Point> = Vec::new();
+        for (s, _) in &creases {
+            for p in [s.a, s.b] {
+                if !vertices.iter().any(|&q| near(p, q)) {
+                    vertices.push(p);
+                }
+            }
+        }
+        let degree = |v: Point| {
+            creases
+                .iter()
+                .filter(|(s, _)| near(s.a, v) || near(s.b, v))
+                .count()
+        };
+        let from_centre = |v: Point| (v[0] - 0.5).hypot(v[1] - 0.5);
+        let expected = vertices
+            .iter()
+            .copied()
+            .filter(|&v| !on_border(v))
+            .min_by(|&a, &b| {
+                degree(b)
+                    .cmp(&degree(a))
+                    .then(from_centre(a).total_cmp(&from_centre(b)))
+            })
+            .unwrap_or_else(|| panic!("{name}: no interior vertex"));
+        let first = step
+            .order
+            .areas
+            .first()
+            .unwrap_or_else(|| panic!("{name}: no area"));
+        assert!(
+            near(first.vertex, expected),
+            "{name}: starts at {:?}, not {expected:?}",
+            first.vertex
+        );
+        assert_eq!(first.reach, Some(0), "{name}");
+    }
+}
+
+/// Spec 6.4: from there outwards along connected creases, so no area is
+/// reached by fewer creases than the one before it, and an area no path of
+/// creases joins to the start comes last.
+#[test]
+fn the_working_order_goes_outwards_along_creases() {
+    for (name, step) in collapses() {
+        let rank = |r: Option<usize>| r.unwrap_or(usize::MAX);
+        let reaches: Vec<usize> = step.order.areas.iter().map(|a| rank(a.reach)).collect();
+        assert!(
+            reaches.windows(2).all(|w| w[0] <= w[1]),
+            "{name}: {reaches:?}"
+        );
+    }
+}
+
+/// Spec 6.4: mirror-image areas are paired. A pair sits side by side in the
+/// order, and the second is the first's image in a reflection of the sheet
+/// that keeps every crease and its letter. An area left unpaired has no
+/// such partner left.
+#[test]
+fn mirror_areas_are_paired() {
+    let mut pairs = 0;
+    for (name, step) in collapses() {
+        let creases = collapse_creases(&step);
+        let areas = &step.order.areas;
+        let mirrors: Vec<_> = reflections()
+            .into_iter()
+            .filter(|&map| keeps_the_pattern(&creases, map))
+            .collect();
+        if name == "kabuto" {
+            assert_eq!(areas[1].mirror, Some(2));
+            assert!(near(areas[1].vertex, [0.25, 0.25]) && near(areas[2].vertex, [0.75, 0.75]));
+        }
+        for (i, area) in areas.iter().enumerate() {
+            match area.mirror {
+                Some(j) => {
+                    pairs += 1;
+                    assert_ne!(i, j, "{name}: area {i} is its own mirror");
+                    assert_eq!(areas[j].mirror, Some(i), "{name}: {i} and {j} not mutual");
+                    assert_eq!(i.abs_diff(j), 1, "{name}: {i} and {j} are not side by side");
+                    assert!(
+                        mirrors
+                            .iter()
+                            .any(|map| near(map(area.vertex), areas[j].vertex)),
+                        "{name}: {i} and {j} are no mirror images"
+                    );
+                }
+                None => {
+                    for map in &mirrors {
+                        let image = map(area.vertex);
+                        let taken = areas
+                            .iter()
+                            .any(|a| near(a.vertex, image) && (a.mirror.is_some()));
+                        let itself = near(image, area.vertex);
+                        let absent = !areas.iter().any(|a| near(a.vertex, image));
+                        assert!(
+                            itself || taken || absent,
+                            "{name}: area {i} has an unpaired mirror image at {image:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(
+        pairs, 2,
+        "the kabuto's two diagonal vertices pair, r069-s07 has no mirror"
+    );
+}
+
+fn on_segment(p: Point, s: &SheetSegment) -> bool {
+    let (d, e) = (
+        [s.b[0] - s.a[0], s.b[1] - s.a[1]],
+        [p[0] - s.a[0], p[1] - s.a[1]],
+    );
+    let length = d[0].hypot(d[1]);
+    let along = (d[0] * e[0] + d[1] * e[1]) / length;
+    ((d[0] * e[1] - d[1] * e[0]) / length).abs() < 1e-9 && along > -1e-9 && along < length + 1e-9
+}
+
+/// Every crease of the creased sheet, split where creases meet, belongs to
+/// exactly one area, and lies along one of the runs the step sharpens.
+#[test]
+fn every_collapse_crease_belongs_to_exactly_one_area() {
+    for (name, step) in collapses() {
+        let vertices = step.creased.vertices();
+        let edges: Vec<SheetSegment> = step
+            .creased
+            .creases()
+            .iter()
+            .filter(|c| matches!(c.kind, CreaseKind::Flat(_)))
+            .map(|c| {
+                let [a, b] = c.vertices.map(|v| vertices[v.0 as usize]);
+                SheetSegment::new(a, b)
+            })
+            .collect();
+        let listed: Vec<&SheetSegment> = step
+            .order
+            .areas
+            .iter()
+            .flat_map(|a| a.creases.iter())
+            .collect();
+        assert_eq!(listed.len(), edges.len(), "{name}");
+        for e in &edges {
+            let owners = listed.iter().filter(|t| same_segment(e, t)).count();
+            assert_eq!(owners, 1, "{name}: {e:?} is in {owners} areas");
+        }
+        let runs: Vec<SheetSegment> = collapse_creases(&step)
+            .into_iter()
+            .map(|(s, _)| s)
+            .collect();
+        for e in &edges {
+            assert!(
+                runs.iter()
+                    .any(|r| on_segment(e.a, r) && on_segment(e.b, r)),
+                "{name}: {e:?} is on no sharpened crease"
+            );
+        }
+        for area in &step.order.areas {
+            assert!(
+                area.creases
+                    .iter()
+                    .all(|c| near(c.a, area.vertex) || near(c.b, area.vertex)),
+                "{name}: an area lists a crease that does not meet its vertex"
+            );
+        }
     }
 }

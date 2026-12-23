@@ -253,7 +253,7 @@ pub fn op_for(kind: &oristudio_sequence::plan::StepKind) -> oristudio_sequence::
             facing,
         },
         StepKind::Base { .. } => fold(Direction::Valley),
-        StepKind::GuidedCollapse => PlanOp::Collapse {
+        StepKind::GuidedCollapse { .. } => PlanOp::Collapse {
             named: CollapseNamed::default(),
             held_at: None,
             order: WitnessOrder {

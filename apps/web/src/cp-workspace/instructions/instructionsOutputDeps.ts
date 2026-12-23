@@ -88,14 +88,18 @@ export function storeOutputDeps(t: TFunction, foldTitle: string): OutputDeps {
       const captured = [];
       const release = session.retain();
       try {
-        for (const { foldStepId, planStep, moment } of requests) {
+        for (const { foldStepId, planStep, moment, side } of requests) {
           const node = shown.document.steps.find((step) => step.id === foldStepId);
           if (!node) return null;
           const target: FoldPullTarget =
             moment === 'before' && !isLockedStep(node) && isFoldTurnOp(node.op)
               ? foldTurnTarget(node.id, node.op)
               : { kind: 'step', step: foldStepId, moment };
-          const { sent } = await fold.pullFoldTargets(session, sequenceId, [target], { t, style });
+          const { sent } = await fold.pullFoldTargets(session, sequenceId, [target], {
+            t,
+            style,
+            side,
+          });
           const entry = sent[0];
           if (!entry) return null;
           captured.push({ planStep, entry });

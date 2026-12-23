@@ -660,6 +660,16 @@
     "collapse": {
       "mountains_one": "die Bergfalte",
       "mountains_other": "die {{count}} Bergfalten",
+      "order": {
+        "mirrorMany": "Diese Bereiche sind Spiegelbilder voneinander, daher jedes Paar gemeinsam bearbeiten: {{pairs}}.",
+        "mirrorOne": "Die Bereiche {{first}} und {{second}} sind Spiegelbilder voneinander, daher als Paar bearbeiten.",
+        "note": "Vorgeschlagene Reihenfolge. Die Bereiche falten sich gemeinsam, rechnen Sie also damit, zwischen ihnen zu wechseln.",
+        "numbered": "Das Bild nummeriert die Bereiche von 1 bis {{last}}.",
+        "outwards": "Danach entlang der Kniffe nach außen arbeiten, in der Reihenfolge der Nummern.",
+        "pair": "{{first}} und {{second}}",
+        "start": "Mit Bereich 1 beginnen.",
+        "startInside": "Mit Bereich 1 beginnen, dem Punkt im Papier, an dem die meisten Kniffe zusammentreffen."
+      },
       "sharpenBoth": "Vor dem Zusammenlegen jeden Kniff nachziehen: zuerst {{first}}, dann {{second}}.",
       "sharpenOne": "Vor dem Zusammenlegen jeden Kniff nachziehen: {{group}}.",
       "together": "Dann das Papier entlang dieser Kniffe zur fertigen Form zusammenlegen.",
@@ -667,6 +677,7 @@
       "valleys_other": "die {{count}} Talfalten"
     },
     "finished": "Das fertige Modell.",
+    "finishedBack": "Das fertige Modell, von der Rückseite gesehen.",
     "foldTitle": "Faltanleitung",
     "forms": {
       "back": "Rückseite der fertigen Form {{number}}",
@@ -751,6 +762,7 @@
       "base": "{{base}} falten",
       "byEye": "Nach Augenmaß entlang der Linie falten, die das Bild dieses Schritts im Diagramm zeigt.",
       "collapse": "Das gefaltete Papier zusammenfallen lassen",
+      "order": "In dieser Reihenfolge zusammenlegen",
       "pinch": "Einen kurzen Kniff machen",
       "precrease": "Eine Falte machen",
       "repeat_one": "Den Zug wiederholen ({{count}} Kopien)",

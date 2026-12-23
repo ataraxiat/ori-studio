@@ -146,6 +146,7 @@ pub fn complete(
                     Start::Collapse {
                         op: &collapse.op,
                         creases: &creases,
+                        order: &collapse.order,
                         lands: &node.state,
                     }
                 }
