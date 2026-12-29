@@ -132,8 +132,8 @@ The five browser legs drive the app the way a user does:
 
 These checks need your hands or eyes. None of them counts as passed.
 
-1. Fold the kabuto from the output, with plain paper and no measuring. Action: open `tests/fixtures/flat-folder/kabuto.fold`, choose Crease Pattern > Make Instructions, build the Diagram, export the PDF, and fold from it.
-2. Fold the crane from the output in the same way. Action: open Flat-Folder's `examples/instagram/004_traditional_Crane.fold`, choose its fifth layer order in the Layer order dialog (order 4 in the harness, where its plan is the bird base and 9 moves), and repeat step 1.
+1. Fold the kabuto from the output, with plain paper and no measuring. Action: open `tests/fixtures/flat-folder/kabuto.fold` with File > Open (File > Import crease pattern takes only PDFs, SVGs and images), choose Crease Pattern > Make Instructions, build the Diagram, export the PDF, and fold from it.
+2. Fold the crane from the output in the same way. Action: open Flat-Folder's `examples/instagram/004_traditional_Crane.fold` with File > Open (the Phase 0 clone is at `/Users/griffin/Projects/github/flat-folder`), choose its fifth layer order in the Layer order dialog (order 4 in the harness, where its plan is the bird base and 9 moves), and repeat step 1.
 3. Fold `frog-lily` once from its authored sequence, to confirm that the engine's crease pattern folds on paper. Action: open `tests/fixtures/cp-instructions/frog-lily.osf` in the Fold workspace and follow its 54 steps.
 4. Look at the layer order that the harness used for each benchmark, and say whether it is the intended model. Action: open the pictures in `artifacts/cp-instructions/decision-final-moves-2/benchmarks/orders/` for kabuto, crane, frog-lily and modern, at the best order the report names.
 5. Read the plan for `modern` and say whether its steps are reasonable to fold. Action: read the modern section of `artifacts/cp-instructions/decision-final-moves-2/benchmarks/report.md`.
