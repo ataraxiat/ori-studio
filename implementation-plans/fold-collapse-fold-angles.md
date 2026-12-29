@@ -493,7 +493,7 @@ appears either: a Collapse sets every crease, so no vertex has an unknown.
 - `apps/web/src/fold/canvas/useFoldCanvasVerbs.ts`, `useFoldToolPreview.ts`,
   `apps/web/src/components/fold/canvas/FoldCanvas.tsx` (D8 wiring),
   `useFoldPlacedToolDrop.ts` (no toast for Collapse's own 3D step)
-- `apps/web/src/analytics/events.ts`, `trackFold.ts`
+- `apps/web/src/analytics/taxonomy.ts`, `trackFold.ts`
 - `apps/web/src/fold/rebase/foldReseat.ts` (its notes), `foldRebase.wasm.test.ts`
 - `apps/web/public/locales/*/tools.json`
 

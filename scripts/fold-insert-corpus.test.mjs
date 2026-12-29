@@ -637,7 +637,7 @@ test('the steps Insert anyway would delete are counted by X’s kind, each faile
 });
 
 test('the steps Insert anyway deletes are bucketed as `fold insert ended` sends them', () => {
-  const events = readFileSync(path.join(REPO, 'apps/web/src/analytics/events.ts'), 'utf8');
+  const events = readFileSync(path.join(REPO, 'apps/web/src/analytics/taxonomy.ts'), 'utf8');
   const [, ladder] = events.match(/export const COUNT_BUCKETS = \[([^\]]*)\]/) ?? [];
   assert.ok(ladder, 'COUNT_BUCKETS is where the corpus check reads it');
   assert.deepEqual(DELETED_BUCKETS, ladder.split(',').map(Number));

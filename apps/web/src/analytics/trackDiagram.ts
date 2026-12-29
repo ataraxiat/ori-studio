@@ -12,7 +12,7 @@ import {
   DIAGRAM_STEP_BATCH_BUCKETS,
   DIAGRAM_TITLE_BLOCK_CREDIT_BUCKETS,
   bucketCount,
-} from './events';
+} from './taxonomy';
 import type {
   DiagramAnnotationColor,
   DiagramAnnotationSnap,
@@ -89,7 +89,7 @@ import type {
   DiagramStepsAction,
   DiagramStepsActionVia,
   DiagramStepsReorderMethod,
-} from './events';
+} from './taxonomy';
 import type { LayerSpreadOptions } from '../cp-workspace/folded/foldedLayerSpread';
 import { SPREAD_AMOUNT_RANGE } from '../cp-workspace/folded/layerSpreadSettings';
 import { track } from './runtime';

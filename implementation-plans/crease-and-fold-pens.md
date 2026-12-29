@@ -190,7 +190,7 @@ follows.
 - Renderer: `renderer/types.ts` (`MAX_DASH_SLOTS`),
   `renderer/programs/strokeProgram.ts`
 - Settings: `components/settings/PaperSettings.tsx`
-- `analytics/events.ts`, `i18n/enumLabels.ts`, `public/locales/*/dialogs.json`,
+- `analytics/taxonomy.ts`, `i18n/enumLabels.ts`, `public/locales/*/dialogs.json`,
   `docs/analytics.md`
 - Plans: `unified-paper-style-and-export.md` (§1, D10, presets, policies,
   Phase 9 table, Phase 11) and `paper-export-dialog.md` (E16, the Lines hint)

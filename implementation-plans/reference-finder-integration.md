@@ -745,7 +745,7 @@ the Phase 4 measurements.
   `apps/web/src/store/workspaceStore/slices/referencesSlice.ts` (new) + `types.ts` +
   `store.ts`, the CP selection floating toolbar's action catalog + `useOpenReferences`
   hook beside `useSimulateSelection`,
-  `apps/web/src/analytics/events.ts` (`WorkspaceScreen`, `ContextMenuSurface`, events),
+  `apps/web/src/analytics/taxonomy.ts` (`WorkspaceScreen`, `ContextMenuSurface`, events),
   `docs/analytics.md`, `apps/web/src/keyboard/{shortcuts.ts,shortcutRuntime.ts,
   shortcutDispatcher.ts}`, `apps/web/src/i18n/shortcutLabels.ts`, and the tests named in
   "Testing strategy".

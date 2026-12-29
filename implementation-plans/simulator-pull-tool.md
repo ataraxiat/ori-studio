@@ -533,7 +533,7 @@ New strings in all eight locales, stamped:
 - **`apps/web/src/components/panels/SimulatorPanel.tsx`:** pass `drawnCamera`
   only.
 - **Keyboard:** `keyboard/shortcuts.ts`, `i18n/shortcutLabels.ts`.
-- **Analytics:** `analytics/events.ts`, `trackSimulatorTools.ts`,
+- **Analytics:** `analytics/taxonomy.ts`, `trackSimulatorTools.ts`,
   `docs/analytics.md`.
 - **Locales:** `apps/web/public/locales/*/panels.json`, `tools.json`,
   `toasts.json`.

@@ -1,7 +1,7 @@
 import { act, useLayoutEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
-import { ANALYTICS_EVENTS } from '../../analytics/events';
+import { ANALYTICS_EVENTS } from '../../analytics/taxonomy';
 import type { SimulatorViewHandle } from '../../simulator/simulatorViewRegistry';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 import { dropWaitingOrbit } from '../capture/waitingOrbit';

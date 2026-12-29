@@ -1,5 +1,5 @@
-import { ANALYTICS_EVENTS, bucketCount, PACKING_CIRCLE_COUNT_BUCKETS } from './events';
-import type { DesignMethod } from './events';
+import { ANALYTICS_EVENTS, bucketCount, PACKING_CIRCLE_COUNT_BUCKETS } from './taxonomy';
+import type { DesignMethod } from './taxonomy';
 import { track } from './runtime';
 
 /**

@@ -46,7 +46,7 @@ Neither Sentry nor PostHog heard of any of it.
 - `apps/web/src/store/workspaceStore/foldSequenceRuntime.ts`
 - `apps/web/src/fold/session/foldSession.ts`, its fixtures and the app wiring
   (`store/workspaceStore/foldSession.ts`)
-- `apps/web/src/analytics/trackFoldEngine.ts` (new), `analytics/events.ts`,
+- `apps/web/src/analytics/trackFoldEngine.ts` (new), `analytics/taxonomy.ts`,
   `docs/analytics.md`
 - `apps/web/src/lib/toastMessages.ts` and the `errors` catalogs
 

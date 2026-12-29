@@ -9,7 +9,7 @@
  * settings they hold and their `t`.
  */
 import type { TFunction } from 'i18next';
-import type { PaperExportStyleName } from '../analytics/events';
+import type { PaperExportStyleName } from '../analytics/taxonomy';
 import { paperPresetLabel } from '../i18n/enumLabels';
 import { PAPER_EXPORT_STYLE_SLOT, type PaperExportStyleChoice } from './paperExportSettings';
 import {

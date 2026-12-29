@@ -270,7 +270,7 @@ Both surfaces download, so both need the same story, and it has to answer
 - `apps/web/functions/models/[[path]].ts`, `apps/web/wrangler.toml`,
   `.github/workflows/deploy-web.yml`, `deploy-pr-preview.yml`,
   `scripts/cp-detect/publish-model.mjs`, a models smoke script — delivery.
-- `apps/web/src/analytics/events.ts`, `monitoring/` — properties and
+- `apps/web/src/analytics/taxonomy.ts`, `monitoring/` — properties and
   error surface.
 - `apps/tauri/src-tauri/` — `cp_detect_*` commands, model file commands
   (list, remove, path), a cancellation flag, `app.security.headers`; if

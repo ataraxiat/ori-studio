@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ANALYTICS_EVENTS, type SitePageViewedId } from './events';
+import { ANALYTICS_EVENTS, type SitePageViewedId } from './taxonomy';
 import { track } from './runtime';
 
 /**

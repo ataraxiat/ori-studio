@@ -3,7 +3,7 @@ import {
   trackDiagramArrowShaped,
   trackDiagramEnlargementChanged,
 } from '../../analytics';
-import type { DiagramShapedArrowKind } from '../../analytics/events';
+import type { DiagramShapedArrowKind } from '../../analytics/taxonomy';
 import type { WorkspaceState } from '../../store/workspaceStore/types';
 import {
   isKnownAnnotation,

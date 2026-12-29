@@ -332,7 +332,7 @@ boundary is where the sheet is turned.
 - Analytics: `reach_bucket` on `folding steps completed` — crease past the
   pattern by the rule, in tenths of a sheet-length, bucketed like
   `grid_unwanted_bucket` — and `dangling_folds` (`allowed` /
-  `disallowed`), the setting the plan was made under; `analytics/events.ts`
+  `disallowed`), the setting the plan was made under; `analytics/taxonomy.ts`
   and `docs/analytics.md`.
 - i18n: the one settings label through `i18n:extract` → 8 locales →
   `i18n:stamp` → `i18n:check`.
@@ -399,7 +399,7 @@ two pieces at HEAD, with 0.43 blank between — made as one run.
   `diagram/diagramFrames.ts`, `diagram/plannerDiagram.ts`,
   `ReferencesSettingsMenu.tsx`, `useReferencesBreakdown.ts`,
   `referencesResults.ts`, `store/workspaceStore/{types,slices/referencesSlice}.ts`,
-  `analytics/events.ts`, `docs/analytics.md`, locales, tests and fixtures
+  `analytics/taxonomy.ts`, `docs/analytics.md`, locales, tests and fixtures
 
 ## Checklist
 

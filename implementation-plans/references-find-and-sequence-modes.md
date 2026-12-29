@@ -96,7 +96,7 @@ touch surface gains:
 - `components/panels/ReferencesPanel.tsx` — composition only.
 - `styles/theme.css` — the lead, the switch in the toolbar, the phone rows,
   scroll-snap.
-- `analytics/events.ts`, `docs/analytics.md` — `references mode changed`,
+- `analytics/taxonomy.ts`, `docs/analytics.md` — `references mode changed`,
   `references step jumped`.
 - Locales (8) for the new strings; tests beside each module.
 

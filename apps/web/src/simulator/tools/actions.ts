@@ -4,7 +4,7 @@ import type {
   SimulatorPoseReleaseSource,
   SimulatorToolOptionSource,
   SimulatorToolSelectSource,
-} from '../../analytics/events';
+} from '../../analytics/taxonomy';
 import type { SimulatorShortcutId } from '../../keyboard/shortcuts';
 import { SIMULATOR_TOOLS, simulatorTool } from './catalog';
 import type {

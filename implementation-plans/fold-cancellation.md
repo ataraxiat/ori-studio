@@ -1309,7 +1309,7 @@ profile), and what is the largest plausible `faces_total` (it sets the
 - **No `keydown` listener on the panel.** `eslint.config.js:266-275` bans it, and
   `CreasePatternPanel.tsx` is on the legacy-exception list at `:283` — which is a
   reason not to add to it, not permission.
-- **Analytics: `'cancelled'` is taken.** `apps/web/src/analytics/events.ts:98`
+- **Analytics: `'cancelled'` is taken.** `apps/web/src/analytics/taxonomy.ts:98`
   already means "the user declined the CAMV warning dialog", with two live call
   sites (`creasePatternSlice.ts:1921` and the 3D refusal branch). Merging a
   200 ms dialog decline with a 40-minute give-up destroys the only signal this
@@ -1502,7 +1502,7 @@ enums, `transactional`, the `_inner` split, `clear`, `prepare_subface_segments`)
 `workers/oristudioCpWorker.ts`; `engine/oristudioCpNativeClient.ts`;
 `components/GlobalToasts.tsx`; `components/panels/CreasePatternPanel.tsx`;
 `cp-workspace/folded/useFoldCancellation.ts` (new);
-`cp-workspace/folded/useFoldedFigures.ts`; `analytics/events.ts`;
+`cp-workspace/folded/useFoldedFigures.ts`; `analytics/taxonomy.ts`;
 `public/locales/*/toasts.json`, `*/panels.json`;
 `apps/web/functions/s/[[shareId]].ts` and `scripts/share-smoke.mjs` (comment
 corrections only).

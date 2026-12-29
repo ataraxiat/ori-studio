@@ -20,7 +20,7 @@ import {
   type CpDetectCanvasImageDetail,
 } from '../lib/cpDetectEntry';
 import { useCpDetectSuggestionStore } from '../cp-workspace/images/cpDetectSuggestionStore';
-import type { CpDetectFailureReason, CpDetectImageSource } from '../analytics/events';
+import type { CpDetectFailureReason, CpDetectImageSource } from '../analytics/taxonomy';
 import { proxy } from 'comlink';
 import { CpDetectModelLine } from './CpDetectModelLine';
 import { Badge } from './ui/Badge';

@@ -248,7 +248,7 @@ entry for the sheet. Whether the cache earns its bytes, and why it misses.
 - `store/workspaceStore/slices/referencesSlice.ts`, `types.ts`,
   `slices/projectSlice.ts` (save and load).
 - `lib/nativeProjectFile.ts`.
-- `analytics/events.ts`, `docs/analytics.md`.
+- `analytics/taxonomy.ts`, `docs/analytics.md`.
 
 ## Checklist
 

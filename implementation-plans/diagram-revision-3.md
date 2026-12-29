@@ -304,7 +304,7 @@ with a count and a link to the steps it repeats is its own feature.
   what Fit each and step files crop by. The compiler does not check it for a
   list of its own, so shapes and x-rays each get a reach test.
 - **Analytics.** `diagram annotation added` gains the tools `star`, `eye`,
-  `oval`, `rectangle` and `x_ray` (`analytics/events.ts:77`,
+  `oval`, `rectangle` and `x_ray` (`analytics/taxonomy.ts:77`,
   `docs/analytics.md:347`). A star also sends `fill`. One new event,
   `diagram mark styled` (`kind`, `option`, `value`), counts the new
   per-mark options changed in Layers: Short Dividers, a star's Fill, an
@@ -1752,7 +1752,7 @@ shared step); new `diagram/annotate/transformGrips.ts` (`transformBoxOf`,
 cursors, the undo labels); `components/diagram/DiagramAnnotateCanvas.tsx`
 (`TransformBoxSelection`) and `DiagramAnnotateCanvas.module.css` (the
 handles' and the cursors' rules); `DiagramLayers.tsx` and a new
-`DiagramRotationRow.tsx` (R3-33 A); `analytics/events.ts`,
+`DiagramRotationRow.tsx` (R3-33 A); `analytics/taxonomy.ts`,
 `analytics/trackDiagram.ts`, `docs/analytics.md`.
 
 **Stars and the eye.** The shared primitive's five References modules
@@ -1798,7 +1798,7 @@ older step through `giveDiagramStepPaperFaces`; `diagram/annotate/paintAnnotatio
 change: the kernel's scene already carries everything R3-16 could store.
 
 **All.** `keyboard/shortcuts.ts`, `diagram/actions/diagramShortcuts.ts`,
-`i18n/shortcutLabels.ts`; `analytics/events.ts`, `analytics/trackDiagram.ts`,
+`i18n/shortcutLabels.ts`; `analytics/taxonomy.ts`, `analytics/trackDiagram.ts`,
 `docs/analytics.md`; `public/locales/*` (nine catalogs);
 `implementation-plans/diagram-workspace.md` (Phase 18) and
 `implementation-plans/diagram-revision-2.md` (ED4 and ED9 revised).

@@ -148,7 +148,7 @@ i18n in every locale.
   `poseController`); `diagram/document/` (`diagramDocument`, `diagramFile`);
   `diagram/annotate/annotationCarry.ts`;
   `diagram/actions/diagramLinkedPoseActions.ts`; the Pose components and the
-  Step pane; analytics (`analytics/events.ts`, `docs/analytics.md`); i18n.
+  Step pane; analytics (`analytics/taxonomy.ts`, `docs/analytics.md`); i18n.
 
 ## Decisions
 

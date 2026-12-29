@@ -84,7 +84,7 @@ to itself.
 - `apps/web/src/components/landing/WelcomeLanding.tsx` — the "Get started" band,
   the "What it is" lead, and the stale JSDoc.
 - `apps/web/src/components/HelpModal.tsx` — a download line in About.
-- `apps/web/src/analytics/events.ts` — `LandingCta`, a `desktop download started`
+- `apps/web/src/analytics/taxonomy.ts` — `LandingCta`, a `desktop download started`
   event, and the stale comment claiming there is no download.
 - `apps/web/src/lib/storage.ts` — one cache key.
 - `apps/web/src/seo/siteMeta.ts`, `apps/web/index.html`, `apps/web/src/seo/jsonLd.ts`

@@ -208,7 +208,7 @@ handles already size it.
   and its exclusivity with inline-simulation focus
 - `apps/web/src/store/workspaceStore/types.ts`
 - `apps/web/src/components/panels/CreasePatternPanel.tsx` — pass `inertBodyIds`
-- `docs/analytics.md` + `apps/web/src/analytics/events.ts`
+- `docs/analytics.md` + `apps/web/src/analytics/taxonomy.ts`
 - `apps/web/public/locales/*/panels.json` — **Reset view**
 
 ## Non-goals

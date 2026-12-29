@@ -1161,7 +1161,7 @@ Decided, not pending. Say if any is wrong.
   - `components/diagram/DiagramExportModal.tsx` and
     `diagram/export/useDiagramExport.ts`.
 - **Analytics and i18n:**
-  - `analytics/trackDiagram.ts`, `analytics/events.ts`, `docs/analytics.md`;
+  - `analytics/trackDiagram.ts`, `analytics/taxonomy.ts`, `docs/analytics.md`;
   - `public/locales/*` (9 catalogs).
 - **Plans:**
   - this plan;

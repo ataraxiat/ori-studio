@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { OristudioBpStretch } from '../engine/oristudioBpTypes';
-import { BP_PATTERNLESS_STRETCH_BUCKETS, COUNT_BUCKETS, bucketCount } from './events';
+import { BP_PATTERNLESS_STRETCH_BUCKETS, COUNT_BUCKETS, bucketCount } from './taxonomy';
 import { track } from './runtime';
 
 /** Whether the failing stretches got as far as a layout configuration. */

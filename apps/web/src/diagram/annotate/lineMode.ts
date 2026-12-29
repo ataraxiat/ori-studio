@@ -11,7 +11,7 @@
  * A leaf: the settings store reads it, so it imports nothing at run time
  * (its one import is a type).
  */
-import type { DiagramLineModeName } from '../../analytics/events';
+import type { DiagramLineModeName } from '../../analytics/taxonomy';
 
 export type DiagramLineMode = 'free' | 'axiom-2' | 'axiom-3' | 'axiom-4';
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PAPER_PAGE, DEFAULT_PAPER_SIZE_MM } from './paper/paperPage';
 import { DEFAULT_PAPER_PNG_DPI, PAPER_PNG_DPI_RANGE } from './paper/paperPng';
-import type { PaperExportSurface } from '../analytics/events';
+import type { PaperExportSurface } from '../analytics/taxonomy';
 import {
   DEFAULT_PAPER_EXPORT_MARKS,
   DEFAULT_PAPER_EXPORT_SETTINGS,

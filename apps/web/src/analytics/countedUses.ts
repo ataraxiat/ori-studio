@@ -26,7 +26,7 @@
  * Opting out discards the window without sending it.
  */
 
-import { bucketCount, COUNT_BUCKETS, type AnalyticsProperties } from './events';
+import { bucketCount, COUNT_BUCKETS, type AnalyticsProperties } from './taxonomy';
 
 /** How long a counting window stays open after its first use. */
 export const USE_COUNT_WINDOW_MS = 30 * 60 * 1000;

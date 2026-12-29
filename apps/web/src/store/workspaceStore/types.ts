@@ -41,7 +41,7 @@ import type {
 } from '../../lib/creasePatternViewport';
 import type { SelectablePartKind } from '../../lib/selection';
 import type { StepPress, StepSelectionDirection } from '../../lib/steps/stepSelection';
-import type { ExploriSendSource, HeldFaceVia } from '../../analytics/events';
+import type { ExploriSendSource, HeldFaceVia } from '../../analytics/taxonomy';
 import type { ExploriDbConfig, ExploriResult } from '../../explori/types';
 import type { TreeSelectionTarget, TreeVertexUpdate } from '../../tree-editor/model';
 import type { SimulatorSettings, SimulatorSettingKey } from '../../lib/simulatorSettings';

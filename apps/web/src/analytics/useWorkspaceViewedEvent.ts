@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { WorkspaceScreen } from './events';
+import type { WorkspaceScreen } from './taxonomy';
 import { track } from './runtime';
 
 /**

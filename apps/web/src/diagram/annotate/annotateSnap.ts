@@ -6,7 +6,7 @@
  *
  * Pure: no DOM, no store.
  */
-import type { DiagramAnnotationSnap } from '../../analytics/events';
+import type { DiagramAnnotationSnap } from '../../analytics/taxonomy';
 import { CP_MODEL_TO_CSS } from '../../cp-workspace/snapRadius';
 import type {
   DiagramAnnotation,

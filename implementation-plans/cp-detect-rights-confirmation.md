@@ -123,7 +123,7 @@ upload ──image chosen──▶ confirm ──Continue──▶ crop ──De
    drop it if the copy should stay shorter. Four new keys × 8 locales, then
    `i18n:extract` → translate → `i18n:stamp` → `i18n:check`.
 
-6. **Analytics.** Two changes in `analytics/events.ts`, mirrored in
+6. **Analytics.** Two changes in `analytics/taxonomy.ts`, mirrored in
    `docs/analytics.md`:
 
    - `CpDetectDismissStage` gains `'confirm'`, so a close at the gate is
@@ -193,7 +193,7 @@ upload ──image chosen──▶ confirm ──Continue──▶ crop ──De
   the gate's layout
 - `apps/web/src/components/CpDetectImportModal.test.tsx` — helpers and the
   new describe
-- `apps/web/src/analytics/events.ts` — `CpDetectDismissStage`,
+- `apps/web/src/analytics/taxonomy.ts` — `CpDetectDismissStage`,
   `cpDetectRightsAnswered`
 - `docs/analytics.md` — event table row, funnel list, dismissed stages
 - `apps/web/public/locales/<lng>/dialogs.json` × 8 — the four new keys

@@ -1,4 +1,4 @@
-import { ANALYTICS_EVENTS, bucketCount, PAPER_EXPORT_PAGE_COUNT_BUCKETS } from './events';
+import { ANALYTICS_EVENTS, bucketCount, PAPER_EXPORT_PAGE_COUNT_BUCKETS } from './taxonomy';
 import type {
   PaperExportBackground,
   PaperExportFormat,
@@ -10,7 +10,7 @@ import type {
   PaperExportScope,
   PaperExportStyleName,
   PaperExportSurface,
-} from './events';
+} from './taxonomy';
 import { track } from './runtime';
 
 /**

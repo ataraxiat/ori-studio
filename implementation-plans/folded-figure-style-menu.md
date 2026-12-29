@@ -363,7 +363,7 @@ three colour items and one checkbox, in that order.
   `apps/web/src/components/ui/ContextMenu.tsx` (+ test) — `checkbox` and
   `color` kinds, exported renderer
 - `apps/web/src/components/panels/CreasePatternPanel.tsx` — the four deletions
-- `apps/web/src/analytics/events.ts`, `docs/analytics.md` — the event
+- `apps/web/src/analytics/taxonomy.ts`, `docs/analytics.md` — the event
 - `apps/web/src/styles/theme.css` — swatch styles in; menu and modal styles out
 - `apps/web/public/locales/*/panels.json` — new keys in, orphans out
 

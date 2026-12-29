@@ -417,7 +417,7 @@ exception.
 - `apps/web/src/components/panels/ReferencesPanel.tsx` — composition only:
   the ways props to the strip, about fifteen lines, well inside the cap.
 - `apps/web/src/styles/theme.css` — the dots, the caption row.
-- `apps/web/src/analytics/events.ts`; `docs/analytics.md` — the event rows
+- `apps/web/src/analytics/taxonomy.ts`; `docs/analytics.md` — the event rows
   and, once agreed, the exception in its References privacy paragraph;
   `docs/references-workspace.md` ("Other ways to fold a step").
 - Locales: nine `panels.json` and `tools.json` — the readout, the card

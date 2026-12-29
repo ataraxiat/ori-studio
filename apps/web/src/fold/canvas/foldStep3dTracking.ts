@@ -11,7 +11,7 @@
  * Pure: no React, no store.
  */
 import { foldStepAngleBucket, type FoldStep3dDetails } from '../../analytics/trackFold';
-import type { FoldStepAngleInput } from '../../analytics/events';
+import type { FoldStepAngleInput } from '../../analytics/taxonomy';
 import type { FoldPlaneFrame } from '../engine/foldEngineSpatialWire';
 import { isTablePlane } from './placed/foldTablePlane';
 

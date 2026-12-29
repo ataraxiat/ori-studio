@@ -1,4 +1,4 @@
-import type { ContextMenuTargetKind } from '../../analytics/events';
+import type { ContextMenuTargetKind } from '../../analytics/taxonomy';
 import type { ContextMenuItem } from '../../components/ui/contextMenuTypes';
 import type { CanvasObjectBoxUpdate } from '../CanvasObjectOverlay';
 import type { AnnotationBox, AnnotationResizeHandle } from '../annotations/annotationTransform';

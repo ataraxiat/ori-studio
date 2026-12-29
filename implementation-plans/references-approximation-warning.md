@@ -49,7 +49,7 @@ has to dismiss.
 - `apps/web/src/cp-workspace/references/useReferencesApproximationWarning.ts`
   (+ test), `ReferencesApproximationWarningDialog.tsx` (+ test)
 - `apps/web/src/analytics/useReferencesApproximationWarningEvent.ts` (+ test),
-  `analytics/events.ts`
+  `analytics/taxonomy.ts`
 - `apps/web/src/components/panels/ReferencesPanel.tsx`
 - `apps/web/public/locales/*/dialogs.json`, `.hashes.json`
 

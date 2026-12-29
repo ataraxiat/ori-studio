@@ -1102,7 +1102,7 @@ is done (Zach, 2026-10-14).**
   `i18n:extract`, the eight locales translated, `i18n:stamp`, `i18n:check`.
   The printed page gains no word of its own (T-7, T-8).
 - **Analytics** (enums only).
-  - `DiagramPageSetting` (`analytics/events.ts:431`) gains `title_block`,
+  - `DiagramPageSetting` (`analytics/taxonomy.ts:431`) gains `title_block`,
     `title_block_model`, `title_block_pattern` and `title_block_byline`.
   - `trackDiagramPageSetupChanged` (`analytics/trackDiagram.ts:328`) gains
     an optional `title_block_choice` property (`auto`, `step`, `none`) for
@@ -1250,7 +1250,7 @@ module only if styled), new `diagram/pages/useDiagramTitleBlock.ts`;
 `store/workspaceStore/slices/diagramSlice.ts`
 (`setDiagramTitleBlockContent`).
 
-**All.** `analytics/events.ts`, `analytics/trackDiagram.ts`,
+**All.** `analytics/taxonomy.ts`, `analytics/trackDiagram.ts`,
 `docs/analytics.md`, the export's analytics call; `public/locales/*` (nine
 catalogs). In 1f, the tests that lay out a new diagram's pages.
 

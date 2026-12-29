@@ -61,7 +61,7 @@ remove itself.
 | Area | Files |
 | --- | --- |
 | Tauri shell | `apps/tauri/src-tauri/Cargo.toml`, `src/updater.rs`, `src/lib.rs` |
-| Frontend | `apps/web/src/platform/updateService.ts`, `lib/updateController.ts`, `analytics/events.ts` and their tests |
+| Frontend | `apps/web/src/platform/updateService.ts`, `lib/updateController.ts`, `analytics/taxonomy.ts` and their tests |
 | Docs | `docs/analytics.md` (the `app update *` rows, which were missing) |
 
 ## Checklist

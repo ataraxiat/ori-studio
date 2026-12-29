@@ -6,7 +6,7 @@
  * file is the preview (X2). Nothing is rebuilt here.
  */
 import type { PaperExportedEvent, PaperExportScope, PaperExportSurface } from '../analytics';
-import type { PaperExportMarkShown } from '../analytics/events';
+import type { PaperExportMarkShown } from '../analytics/taxonomy';
 import { paperSvgToPng } from '../lib/paper/paperPng';
 import type { PaperSvgResult } from '../lib/paper/paperSvg';
 import type {

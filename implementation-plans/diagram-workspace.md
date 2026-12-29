@@ -2500,7 +2500,7 @@ China.
     Edit).
 - **Paper:** `lib/paper/paperStyleResolve.ts` (the `'diagram-workspace'`
   surface).
-- **Analytics:** `analytics/events.ts`, `analytics/track*.ts`,
+- **Analytics:** `analytics/taxonomy.ts`, `analytics/track*.ts`,
   `docs/analytics.md`.
 - **i18n:** `apps/web/public/locales/*/{panels,tools,dialogs,toasts,errors,common,menu}.json`
   and `.hashes.json`.
@@ -2577,7 +2577,7 @@ Done 2026-10-02. The results are in "Phase 0 results" below and in
   - Undo arms and `historyCountForContext` through both capability builders.
   - The `hasDeletableDiagramSelection` input (`hasDiagram` landed in 1b), the `edit.delete` diagram arm and the reason strings.
   - `landingWorkspace`, with the diagram as an input.
-  - Every site in D12: `workspaces.ts`, `editingContext.ts`, `WorkspaceShell.tsx` (`BookOpen`, tooltip, tab label), `paths.ts`, `appRouter.tsx`, `layoutStore.ts` (`applyDiagramLayout`, `ALL_LAYOUT_SCOPES`, the `diagram-step` pane only), `PanelComponents.tsx`, `VIEW_DRAWER_BODIES`, `menuActions.ts` (`view.diagram`), `menuDefinition.ts`, `workspaceCapabilities.ts` (capability, `diagram` mask arm), `analytics/events.ts` (`WorkspaceScreen`), and App.css's `:is()`.
+  - Every site in D12: `workspaces.ts`, `editingContext.ts`, `WorkspaceShell.tsx` (`BookOpen`, tooltip, tab label), `paths.ts`, `appRouter.tsx`, `layoutStore.ts` (`applyDiagramLayout`, `ALL_LAYOUT_SCOPES`, the `diagram-step` pane only), `PanelComponents.tsx`, `VIEW_DRAWER_BODIES`, `menuActions.ts` (`view.diagram`), `menuDefinition.ts`, `workspaceCapabilities.ts` (capability, `diagram` mask arm), `analytics/taxonomy.ts` (`WorkspaceScreen`), and App.css's `:is()`.
   - The silent sites are listed in the PR body.
   - Analytics: `diagram step added` (`empty`; `via: grid`).
   - `DiagramPanel`: header (title, count, Add step, touch undo), the Steps grid, and the empty state with Go to Edit.

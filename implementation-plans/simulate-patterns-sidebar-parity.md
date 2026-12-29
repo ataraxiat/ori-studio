@@ -74,7 +74,7 @@ workspaces wrap.
   `ReferencesPanel.test.tsx`.
 - `apps/web/src/store/layoutStore.ts` (Simulate pill trigger),
   `components/WorkspaceViewDrawer.test.tsx`.
-- `apps/web/src/styles/theme.css`, `apps/web/src/analytics/events.ts`,
+- `apps/web/src/styles/theme.css`, `apps/web/src/analytics/taxonomy.ts`,
   `docs/analytics.md`, `apps/web/public/locales/*`.
 
 ## Checklist

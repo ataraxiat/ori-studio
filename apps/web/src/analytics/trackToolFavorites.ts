@@ -13,7 +13,7 @@ import {
   CP_FAVORITE_COUNT_BUCKETS,
   FOLD_FAVORITE_COUNT_BUCKETS,
   type CpFavoriteSurface,
-} from './events';
+} from './taxonomy';
 import { track } from './runtime';
 
 export function trackCpToolFavorited(input: {

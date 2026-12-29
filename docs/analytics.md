@@ -89,7 +89,7 @@ numbers**. Raw strings from user content are never a property value.
 | `ph-no-capture` on the text editor + share-link URL | `cp-workspace/CpTextEditor.tsx`, `cp-workspace/share/ShareLinkModal.tsx` |
 | Redaction of URLs / paths / filenames / quoted text / numbers | `redactSensitiveText` in `lib/redact.ts` — one implementation, shared |
 | Error fingerprints built from that redaction | `fingerprintError` in `analytics/bootstrap.ts` |
-| Enum + bucketed properties only | `bucketCount` in `analytics/events.ts`; call-site discipline |
+| Enum + bucketed properties only | `bucketCount` in `analytics/taxonomy.ts`; call-site discipline |
 | Consent gating (no-op when off/absent) | `analytics/runtime.tsx` |
 | Every Sentry event scrubbed before send | `scrubEvent` / `scrubBreadcrumb` in `monitoring/scrub.ts` |
 | Sentry consent gate (`beforeSend` returns null when off) | `isMonitoringConsented` in `monitoring/runtime.tsx` |

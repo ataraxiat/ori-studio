@@ -1,4 +1,4 @@
-import type { PaperExportFormat, PaperExportSurface } from '../analytics/events';
+import type { PaperExportFormat, PaperExportSurface } from '../analytics/taxonomy';
 import { DEFAULT_PAPER_PAGE, normalizePaperPage, type PaperPage } from './paper/paperPage';
 import { DEFAULT_PAPER_PNG_DPI, PAPER_PNG_DPI_RANGE } from './paper/paperPng';
 
@@ -60,7 +60,7 @@ export function normalizePaperExportMarks(source: unknown): PaperExportMarks {
 }
 
 /** An export's format: declared once, with the analytics enum that reports it. */
-export type { PaperExportFormat, PaperImageExportFormat } from '../analytics/events';
+export type { PaperExportFormat, PaperImageExportFormat } from '../analytics/taxonomy';
 
 /** The Settings export slot, as the dialog's style picker names it. */
 export const PAPER_EXPORT_STYLE_SLOT = 'export-style';

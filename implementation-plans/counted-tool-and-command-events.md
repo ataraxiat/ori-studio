@@ -135,7 +135,7 @@ step in the history is explained.
   listeners. `setAnalyticsEnabled(false)` discards the open window.
 - `apps/web/src/analytics/bootstrap.ts`: `PostHogClientLike.capture` already
   takes `options`. No change expected.
-- `apps/web/src/analytics/events.ts`, `index.ts`: the two new event names in
+- `apps/web/src/analytics/taxonomy.ts`, `index.ts`: the two new event names in
   `ANALYTICS_EVENTS`, with notes on `cpToolUsed` and `commandInvoked` saying
   they now fire once per window.
 - `apps/web/src/store/workspaceStore/slices/projectSlice.ts`

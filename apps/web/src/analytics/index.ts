@@ -13,7 +13,7 @@ export {
   PACKING_CIRCLE_COUNT_BUCKETS,
   SIMULATOR_PIN_COUNT_BUCKETS,
   UPDATE_PENDING_MS_BUCKETS,
-} from './events';
+} from './taxonomy';
 export type {
   AnalyticsEventName,
   AnalyticsProperties,
@@ -148,7 +148,7 @@ export type {
   UpdateInstallKind,
   UpdateTrigger,
   WorkspaceScreen,
-} from './events';
+} from './taxonomy';
 
 export {
   AnalyticsRuntimeProvider,

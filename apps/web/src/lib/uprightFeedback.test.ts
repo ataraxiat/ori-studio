@@ -9,7 +9,7 @@ vi.mock('../analytics', async (importOriginal) => ({
   ...analytics,
 }));
 
-import { ANALYTICS_EVENTS } from '../analytics/events';
+import { ANALYTICS_EVENTS } from '../analytics/taxonomy';
 import { announceUprightSet, countUprightSet } from './uprightFeedback';
 
 /** i18next's fallback: the default value, as a locale without the key reads it. */

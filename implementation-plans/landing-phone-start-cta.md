@@ -27,7 +27,7 @@ Replace the button on phones with "Start creating", which goes to `/edit`, and m
 
 - `apps/web/src/components/landing/WelcomeLanding.tsx` (+ test)
 - `apps/web/src/components/download/DesktopDownloadButton.tsx`, `DesktopDownloadMenuItems.tsx` (+ tests)
-- `apps/web/src/analytics/events.ts`, `trackDesktopDownload.ts`
+- `apps/web/src/analytics/taxonomy.ts`, `trackDesktopDownload.ts`
 - `docs/analytics.md`
 - Locale catalogs for the new string
 

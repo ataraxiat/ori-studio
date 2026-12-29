@@ -377,7 +377,7 @@ Enums only; no step numbers, no geometry.
   `components/panels/ReferencesViewControlsPanel.tsx` — the toggle.
 - `apps/web/src/components/panels/ReferencesPanel.tsx` — composition only:
   one hook, one prop, one catalog field. About twenty lines, under the cap.
-- `apps/web/src/analytics/events.ts`, `docs/analytics.md`.
+- `apps/web/src/analytics/taxonomy.ts`, `docs/analytics.md`.
 - Locales (8) for Play fold / Pause / Unfold / Auto-play folds / the pleat
   hint, through `i18n:extract`.
 

@@ -49,7 +49,7 @@ longer reads as a second export button.
 - `apps/web/src/components/settings/PaperSlotHeader.tsx` — slot labels.
 - `apps/web/src/styles/theme.css`, `globalStylesheets.test.ts` — the moved rules,
   the lowered ceiling.
-- `apps/web/src/analytics/events.ts`, `analytics/index.ts`, `docs/analytics.md` —
+- `apps/web/src/analytics/taxonomy.ts`, `analytics/index.ts`, `docs/analytics.md` —
   the new event.
 - `apps/web/public/locales/*/dialogs.json`, `.hashes.json` — strings.
 - Tests: `usePaperSettings.test.tsx`, `PaperSettings.test.tsx`.

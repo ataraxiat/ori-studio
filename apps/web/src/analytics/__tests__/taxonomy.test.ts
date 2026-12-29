@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PAPER_STYLE_FIELDS, type PaperStyleField } from '../../lib/paper/paperStyle';
-import { bucketCount, PAPER_STYLE_FIELD_NAMES, type PaperStyleFieldName } from '../events';
+import { bucketCount, PAPER_STYLE_FIELD_NAMES, type PaperStyleFieldName } from '../taxonomy';
 
 describe('bucketCount', () => {
   it('returns the first threshold the value fits under', () => {

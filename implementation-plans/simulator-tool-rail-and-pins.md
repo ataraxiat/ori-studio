@@ -750,7 +750,7 @@ The canvas aria label and title ("Drag to rotate…") depend on the tool.
 - **Store**: `apps/web/src/store/workspaceStore/` (the `simulatorTools` slice)
 - **Keyboard**: `apps/web/src/keyboard/shortcuts.ts`, `shortcutDispatcher.ts`,
   `shortcutRuntime.ts`; `apps/web/src/i18n/shortcutLabels.ts`
-- **Analytics**: `apps/web/src/analytics/events.ts`, `trackSimulatorTools.ts`
+- **Analytics**: `apps/web/src/analytics/taxonomy.ts`, `trackSimulatorTools.ts`
   (new); `docs/analytics.md`
 - **Locales**: `apps/web/public/locales/*/panels.json`, `tools.json`,
   `toasts.json`

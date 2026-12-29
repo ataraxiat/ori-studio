@@ -8,7 +8,7 @@
  * Pure: no DOM, no store, no React.
  */
 import { cubicPoint } from '../../lib/cubicBezier';
-import type { DiagramArrowShapeGesture } from '../../analytics/events';
+import type { DiagramArrowShapeGesture } from '../../analytics/taxonomy';
 import type { KnownDiagramAnnotation } from '../document/diagramDocument';
 import type { PathGripPart } from './annotationHit';
 import { pathCubics, type PicturePoint } from './annotationModel';

@@ -13,7 +13,7 @@
  * style and a page's background into a scene, so the dialog can be driven by
  * a fake one in a test.
  */
-import type { PaperExportScope } from '../analytics/events';
+import type { PaperExportScope } from '../analytics/taxonomy';
 import type { PaperSheetSize, PaperSizeMeasure } from '../lib/paper/paperPage';
 import type { PaperScene } from '../lib/paper/paperScene';
 import type { Hex, PaperStyle, PaperStyleOverrides } from '../lib/paper/paperStyle';

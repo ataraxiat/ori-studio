@@ -103,7 +103,7 @@ captured` gains the outcome `spread_failed`, counted for both.
   `useExportFoldedSpread.ts`
 - `apps/web/src/store/workspaceStore/diagramCapture.ts`,
   `diagramFoldCapture.ts`, `types.ts`
-- `apps/web/src/analytics/events.ts`, `docs/analytics.md`
+- `apps/web/src/analytics/taxonomy.ts`, `docs/analytics.md`
 - i18n catalogs for the toasts
 
 ## Checklist

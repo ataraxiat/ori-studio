@@ -105,7 +105,7 @@ added`'s `line_mode` gain `axiom_3` and `axiom_4`.
   `annotateTools.ts`
 - `apps/web/src/components/diagram/DiagramAnnotateToolParameters.tsx`
 - `apps/web/src/store/settingsStore.ts`, `apps/web/src/lib/storage.ts`
-- `apps/web/src/analytics/events.ts`, `docs/analytics.md`
+- `apps/web/src/analytics/taxonomy.ts`, `docs/analytics.md`
 - `apps/web/public/locales/*/panels.json`
 - Tests: `DiagramAnnotateCanvas.test.tsx`, `DiagramAnnotateToolParameters.test.tsx`,
   `annotateTools.test.ts`, `settingsStore.test.ts`; `zoom.fixtures.ts`

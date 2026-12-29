@@ -222,7 +222,7 @@ which pans, and it collapses.
 `store/workspaceStore/types.ts`, `slices/diagramSlice.ts`;
 `commands/menuActions.ts` (Delete routing); `diagram/actions/diagramShortcuts.ts`,
 `diagram/useDiagramShortcuts.ts`, `keyboard/shortcuts.ts`,
-`i18n/shortcutLabels.ts`; `analytics/events.ts`, `docs/analytics.md`; i18n.
+`i18n/shortcutLabels.ts`; `analytics/taxonomy.ts`, `docs/analytics.md`; i18n.
 
 ## Decisions
 

@@ -2,7 +2,7 @@ import { act, createElement, useRef, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PostHogClientLike } from '../bootstrap';
-import type { LandingSurface } from '../events';
+import type { LandingSurface } from '../taxonomy';
 import { AnalyticsRuntimeProvider } from '../runtime';
 import { useLandingSectionViewedEvents, useLandingViewedEvent } from '../useLandingViewedEvent';
 

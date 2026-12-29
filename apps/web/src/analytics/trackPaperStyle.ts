@@ -1,4 +1,4 @@
-import { ANALYTICS_EVENTS, type PaperStyleSurface } from './events';
+import { ANALYTICS_EVENTS, type PaperStyleSurface } from './taxonomy';
 import { track } from './runtime';
 
 /**

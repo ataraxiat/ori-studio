@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ANALYTICS_EVENTS, type SettingsSectionName } from './events';
+import { ANALYTICS_EVENTS, type SettingsSectionName } from './taxonomy';
 import { track } from './runtime';
 
 /**

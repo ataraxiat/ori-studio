@@ -1,5 +1,5 @@
 import { track } from '../../analytics';
-import { ANALYTICS_EVENTS, bucketCount, cpDetectScoreBucket } from '../../analytics/events';
+import { ANALYTICS_EVENTS, bucketCount, cpDetectScoreBucket } from '../../analytics/taxonomy';
 import { reportError } from '../../monitoring';
 import { cpDetectAvailableHere } from '../../lib/workspaceCapabilities';
 import { useSettingsStore } from '../../store/settingsStore';

@@ -316,7 +316,7 @@ only their error-code branch widened.
 
 **Cross-cutting**
 - `i18n` — `npm run i18n:extract` for the new tool strings and menu labels.
-- `analytics/events.ts` — `cp vertex pinned` (bucketed count only, never
+- `analytics/taxonomy.ts` — `cp vertex pinned` (bucketed count only, never
   coordinates), and a `pinned_vertices_bucket` property on the solve event so we
   can tell whether pinning is used and whether it helps.
 

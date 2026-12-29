@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { LandingSectionId, LandingSurface } from './events';
+import type { LandingSectionId, LandingSurface } from './taxonomy';
 import { track } from './runtime';
 
 /**

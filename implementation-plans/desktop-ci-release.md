@@ -245,7 +245,7 @@ that anyone may have bookmarked — either keep publishing an alias or redirect.
 | Release scripts | `scripts/release.sh` (add `--base`, dead seds deleted, publish local-build flag inverted), `scripts/local-macos-release.sh` (demoted to break-glass), new `scripts/release-lib/{read-workspace-version,check-versions,extract-changelog}.sh`, new `scripts/build-frontend.mjs` |
 | CI | `.github/workflows/release.yml` (rewritten), `.github/workflows/ci.yml` (Windows Rust job), `.github/actions/install-wasm-pack/action.yml` (checksum pinned) |
 | Tauri shell | `apps/tauri/src-tauri/tauri.conf.json` (explicit `bundle.targets`, `beforeBuildCommand`), `apps/tauri/package.json` (add a `tauri` script) |
-| Discovery | new download route/section, `apps/web/src/components/landing/WelcomeLanding.tsx` + its test, `README.md:26-28`, `apps/web/src/analytics/events.ts` |
+| Discovery | new download route/section, `apps/web/src/components/landing/WelcomeLanding.tsx` + its test, `README.md:26-28`, `apps/web/src/analytics/taxonomy.ts` |
 | Skill | new `.agents/skills/ori-release/SKILL.md` |
 | Docs | `RELEASE.md` (rewrite around CI, add the state table and a "Clocks" section), `AGENTS.md` (one line) |
 

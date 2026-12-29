@@ -356,7 +356,7 @@ Nothing is committed by a dropped drag:
 - The view says why each camera moved: a ring drag or a field.
 - Each commit path keeps the union of causes since the last capture and passes it to that capture's count: `trackPose` (`poseController.ts:220-240`) on an Edit-linked step, `poseAs` (`foldStepActions.ts:294-295`) on a Fold step.
 - A capture is counted as `turn_model` when any turn fed it, and as `orbit` when none did.
-- It is sent through `trackDiagramPicturePosed` (`apps/web/src/analytics/trackDiagram.ts:293-315`). `DiagramPoseAction` gains `'turn_model'` (`apps/web/src/analytics/events.ts:446-479`), and the `diagram picture posed` row gains `turn_model` and `input` (`docs/analytics.md:396`).
+- It is sent through `trackDiagramPicturePosed` (`apps/web/src/analytics/trackDiagram.ts:293-315`). `DiagramPoseAction` gains `'turn_model'` (`apps/web/src/analytics/taxonomy.ts:446-479`), and the `diagram picture posed` row gains `turn_model` and `input` (`docs/analytics.md:396`).
 - Never an angle: the privacy contract keeps measured values out.
 
 **Words (L15).** `panels:diagram.pose.*` sits in `apps/web/public/locales/en/panels.json:1571-1689`. Drafts:
@@ -639,7 +639,7 @@ Asked and answered on 2026-12-08: how a turn saves (L3) and the Simulated view (
 
 **Analytics**
 
-- `analytics/events.ts`, `analytics/trackDiagram.ts` and `docs/analytics.md`: `turn_model` and `input`.
+- `analytics/taxonomy.ts`, `analytics/trackDiagram.ts` and `docs/analytics.md`: `turn_model` and `input`.
 
 **i18n**
 

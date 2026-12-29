@@ -1,5 +1,5 @@
 import { ANALYTICS_EVENTS, UPDATE_PENDING_MS_BUCKETS, bucketCount, track } from '../analytics';
-import type { UpdateFailureReason, UpdateFailureStage, UpdateTrigger } from '../analytics/events';
+import type { UpdateFailureReason, UpdateFailureStage, UpdateTrigger } from '../analytics/taxonomy';
 import { reportError } from '../monitoring';
 import {
   UpdateCheckError,

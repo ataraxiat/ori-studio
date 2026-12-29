@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { DiagramArrowShapeGesture } from '../../analytics/events';
+import type { DiagramArrowShapeGesture } from '../../analytics/taxonomy';
 import type { ShortcutActionId } from '../../keyboard/shortcuts';
 import type { DiagramAnnotationKind, KnownDiagramAnnotation } from '../document/diagramDocument';
 import {

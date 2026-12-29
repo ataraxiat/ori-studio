@@ -370,7 +370,7 @@ than a fuzzy "touches the `.osf` codec."
 | --- | --- |
 | Tauri shell | `apps/tauri/src-tauri/{Cargo.toml,tauri.conf.json,capabilities/default.json,src/lib.rs}`, new `src/updater.rs` |
 | Release | new `scripts/release-lib/compose-manifest.mjs`, new `scripts/publish-updater-manifest.sh`, `.github/workflows/release.yml` |
-| Frontend | new `platform/updateService.ts`, `store/updateStore.ts`, `hooks/useUpdateCheck.ts`, `components/UpdateChip.tsx`; edits to `App.tsx`, `WorkspaceShell.tsx`, `App.css`, `SettingsModal.tsx`, `HelpModal.tsx`, `menus/menuDefinition.ts`, `menus/nativeMenu.ts:132-153`, `commands/menuActions.ts`, `lib/storage.ts`, `analytics/events.ts` |
+| Frontend | new `platform/updateService.ts`, `store/updateStore.ts`, `hooks/useUpdateCheck.ts`, `components/UpdateChip.tsx`; edits to `App.tsx`, `WorkspaceShell.tsx`, `App.css`, `SettingsModal.tsx`, `HelpModal.tsx`, `menus/menuDefinition.ts`, `menus/nativeMenu.ts:132-153`, `commands/menuActions.ts`, `lib/storage.ts`, `analytics/taxonomy.ts` |
 | Docs | `RELEASE.md` (incident runbook, key restore drill) |
 
 ## Checklist

@@ -2100,7 +2100,7 @@ Phase 0 and none of A, B or C touched it. It is unchanged; see Open decisions.
   to `'generated-from-current-cp'`
 - `apps/web/src/lib/supersetFeatures.ts` — a `foldedForm3d` entry; note `:136`'s
   existing `foldAngles` entry uses the **identical** predicate
-- `apps/web/src/analytics/events.ts` — `ANALYTICS_EVENTS` (`:84`) and the derived
+- `apps/web/src/analytics/taxonomy.ts` — `ANALYTICS_EVENTS` (`:84`) and the derived
   `AnalyticsEventName` union; `COUNT_BUCKETS` (`:150`)
 - `docs/analytics.md` — event rows
 - `apps/web/public/locales/*/{errors,panels,dialogs}.json` — eight locales

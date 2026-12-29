@@ -8,7 +8,7 @@ import {
   COUNT_BUCKETS,
   FOLD_FACE_COUNT_BUCKETS,
   FOLD_STACK_DEPTH_BUCKETS,
-} from './events';
+} from './taxonomy';
 import { track } from './runtime';
 
 /**

@@ -1,4 +1,4 @@
-import { ANALYTICS_EVENTS } from './events';
+import { ANALYTICS_EVENTS } from './taxonomy';
 import { track } from './runtime';
 
 /**

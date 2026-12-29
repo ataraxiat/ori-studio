@@ -22,7 +22,7 @@ import {
   type SimulatorViewDirection,
 } from '../simulatorOrbit';
 import { track } from '../../../analytics';
-import { ANALYTICS_EVENTS } from '../../../analytics/events';
+import { ANALYTICS_EVENTS } from '../../../analytics/taxonomy';
 import styles from './SimulatorViewCube.module.css';
 
 /**

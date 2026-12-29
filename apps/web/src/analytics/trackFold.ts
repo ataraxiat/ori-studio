@@ -9,7 +9,7 @@ import {
   COUNT_BUCKETS,
   FOLD_CHOICE_COUNT_BUCKETS,
   FOLD_NEW_CREASE_COUNT_BUCKETS,
-} from './events';
+} from './taxonomy';
 import type {
   DiagramStyleChoiceName,
   FoldChoiceKind,
@@ -39,7 +39,7 @@ import type {
   FoldStepRotationAmount,
   FoldStepVertexForm,
   FoldStepVia,
-} from './events';
+} from './taxonomy';
 import { track } from './runtime';
 import { spreadProperties, spreadTracking } from './trackDiagram';
 

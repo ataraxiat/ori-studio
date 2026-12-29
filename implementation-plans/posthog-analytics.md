@@ -183,7 +183,7 @@ consent/init/scrub machinery is fully in place and unit-tested.
   `runtimeAnalytics` singleton + `trackAnalyticsEvent`/`trackAnalyticsError`
   escape hatches, super-property merge, error dedupe (30s window) + domain
   inference + fingerprint, `bucketCount` helper.
-- `analytics/events.ts`: TS union types for enum property values (see taxonomy).
+- `analytics/taxonomy.ts`: TS union types for enum property values (see taxonomy).
 - Super properties: `app_version`, `runtime_surface`, `has_file_system`,
   `has_native_menu`, `analytics_enabled`. (Drop the AI-specific `has_api_key`;
   add origami-relevant ones as needed.)
@@ -301,7 +301,7 @@ Phase 1 — Core runtime
 - [x] `analytics/stableId.ts` (anonymous UUID in `oristudio:` storage)
 - [x] masking config; no `before_send` net (unneeded); no `sanitize.ts`
 - [x] `analytics/runtime.tsx` (provider, hook, singleton, error dedupe)
-- [x] `analytics/events.ts` (taxonomy types + `bucketCount`) + `index.ts` barrel
+- [x] `analytics/taxonomy.ts` (taxonomy types + `bucketCount`) + `index.ts` barrel
 - [x] super properties incl. `runtime_surface` from `getRuntimeSurface()`
 - [x] `main.tsx` provider wiring (init before render)
 - [x] `settingsStore.analyticsEnabled` + `STORAGE_KEYS` entries

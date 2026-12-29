@@ -1,4 +1,4 @@
-import { ANALYTICS_EVENTS, DIAGRAM_ENLARGE_SIZE_BUCKETS, bucketCount } from './events';
+import { ANALYTICS_EVENTS, DIAGRAM_ENLARGE_SIZE_BUCKETS, bucketCount } from './taxonomy';
 import type {
   DiagramEnlargeShape,
   DiagramEnlargementOn,
@@ -8,7 +8,7 @@ import type {
   DiagramStepEnlargedAnchor,
   DiagramStepEnlargedPlaced,
   DiagramStepEnlargedVia,
-} from './events';
+} from './taxonomy';
 import { track } from './runtime';
 
 /**

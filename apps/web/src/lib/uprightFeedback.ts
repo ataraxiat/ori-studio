@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { toast } from 'sonner';
 import { track } from '../analytics';
-import { ANALYTICS_EVENTS } from '../analytics/events';
+import { ANALYTICS_EVENTS } from '../analytics/taxonomy';
 
 /**
  * Say that the model's up was set, and count it.

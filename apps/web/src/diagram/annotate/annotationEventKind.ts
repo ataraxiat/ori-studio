@@ -7,7 +7,7 @@ import type {
   DiagramTextSize,
   DiagramTextToggle,
   DiagramXRayDepthBucket,
-} from '../../analytics/events';
+} from '../../analytics/taxonomy';
 import type { DiagramAnnotationKind, KnownDiagramAnnotation } from '../document/diagramDocument';
 import { annotationColorName } from './annotationColors';
 import { carriesColor, carriesTextStyle, isSolidArrow, pushShapeOf } from './annotationModel';

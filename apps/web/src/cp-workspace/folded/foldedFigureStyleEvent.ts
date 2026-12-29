@@ -1,4 +1,4 @@
-import type { FoldedFigureStyleOption } from '../../analytics/events';
+import type { FoldedFigureStyleOption } from '../../analytics/taxonomy';
 import type { OristudioCpFoldedFigureModel } from '../../engine/oristudioCpTypes';
 
 /**

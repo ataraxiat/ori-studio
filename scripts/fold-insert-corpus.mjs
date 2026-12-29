@@ -233,7 +233,7 @@ const ENDS = { write: 'clean', review: 'review', fail: 'failed', block: 'blocked
 /**
  * The buckets the summary counts the steps a failed insert's Insert anyway
  * deletes in: those `fold insert ended` sends them in (`deleted_bucket`,
- * `COUNT_BUCKETS` in `apps/web/src/analytics/events.ts`).
+ * `COUNT_BUCKETS` in `apps/web/src/analytics/taxonomy.ts`).
  */
 export const DELETED_BUCKETS = [1, 5, 10, 20, 50, 100, 200, 500];
 

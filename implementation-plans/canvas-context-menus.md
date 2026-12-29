@@ -260,7 +260,7 @@ Creases, Hidden lines, Lighting) as checked items.
   `DesignPanel`, `SimulatorPanel`
 - `apps/web/src/tree-editor/`: `TreeScene` / `TreeEditor` right-click routing
 - `apps/web/src/keyboard/shortcuts.ts`, `shortcutRuntime.ts`: the new shortcut
-- `apps/web/src/analytics/events.ts`: `context menu opened`
+- `apps/web/src/analytics/taxonomy.ts`: `context menu opened`
 - `apps/web/public/locales/*`: only the strings no menu-bar verb already has
 
 ## Checklist

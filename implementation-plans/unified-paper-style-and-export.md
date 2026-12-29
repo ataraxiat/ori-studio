@@ -568,7 +568,7 @@ and that colour).
 (a full style, normalised on import). Built-ins: `ori-default`, `oriedita`,
 `black-and-white`, `origami-house` (values in §1). Files are `.json`.
 
-**Analytics** (`analytics/events.ts`): `paper style changed { slot: 'display' | 'export', field }`,
+**Analytics** (`analytics/taxonomy.ts`): `paper style changed { slot: 'display' | 'export', field }`,
 `paper preset applied { slot, preset: builtin id | 'custom' }`,
 `paper style overridden { surface, field, reset: boolean }`.
 
@@ -983,7 +983,7 @@ against the mesh route no longer applies (F9).
   `components/SettingsModal.tsx`
   + `components/settings/`, `components/panels/SimulatorViewControlsPanel.tsx`,
   `inlineSimulation/inlineSimulationProperties.ts`.
-- `apps/web/src/analytics/events.ts`: `paper style changed { field }`,
+- `apps/web/src/analytics/taxonomy.ts`: `paper style changed { field }`,
   `paper preset applied { preset }`, `paper exported { surface, format, hidden_faces }`.
 - `PORTING.md` (accessor is additive; drawer parity unchanged), `RELEASE.md`
   notes for D3.

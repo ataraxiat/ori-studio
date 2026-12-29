@@ -30,7 +30,7 @@ import {
   type CountedUseEvent,
   type FlushCountedUsesOptions,
 } from './countedUses';
-import type { AnalyticsErrorDomain, AnalyticsProperties } from './events';
+import type { AnalyticsErrorDomain, AnalyticsProperties } from './taxonomy';
 import { usePaperStyleSuperProperties } from './paperStyleProperties';
 import { clearStableId, getOrCreateStableId } from './stableId';
 

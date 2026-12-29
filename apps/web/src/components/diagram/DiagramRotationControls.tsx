@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { DiagramRotationTarget } from '../../analytics/events';
+import type { DiagramRotationTarget } from '../../analytics/taxonomy';
 import { trackDiagramRotationCustomized } from '../../analytics/trackDiagram';
 import { turnLabels } from '../../diagram/actions/diagramTurnActions';
 import type { DiagramRotation } from '../../diagram/document/diagramDocument';

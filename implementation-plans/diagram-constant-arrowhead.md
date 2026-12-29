@@ -74,7 +74,7 @@ arrow, and their head is part of it.
   and short-arrow shapes.
 - `apps/web/src/diagram/annotate/useStepAnnotations.ts`,
   `apps/web/src/components/diagram/DiagramLayers.tsx` — the Layers row.
-- `apps/web/src/analytics/events.ts`, `docs/analytics.md` — the event option.
+- `apps/web/src/analytics/taxonomy.ts`, `docs/analytics.md` — the event option.
 - `apps/web/public/locales/*/panels.json` — the row's label and help.
 
 ## Checklist

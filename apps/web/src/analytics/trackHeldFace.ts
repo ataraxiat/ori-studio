@@ -1,4 +1,4 @@
-import { ANALYTICS_EVENTS, type HeldFaceVia } from './events';
+import { ANALYTICS_EVENTS, type HeldFaceVia } from './taxonomy';
 import { track } from './runtime';
 
 /**

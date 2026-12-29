@@ -290,7 +290,7 @@ behind") do not follow a move. That is true of single moves today. See D10.
 
 ### Analytics
 
-Two new events in `analytics/events.ts` and `trackDiagram.ts`, with enums and
+Two new events in `analytics/taxonomy.ts` and `trackDiagram.ts`, with enums and
 bucketed counts only:
 
 - `diagram steps acted on` — `action`: delete | duplicate | refresh |
@@ -372,7 +372,7 @@ All paths are under `apps/web/src/` unless stated.
   - `components/diagram/DiagramStepsGrid.tsx`
   - `components/panels/DiagramStepPanel.tsx`
   - `components/panels/DiagramPanel.tsx` (wiring only)
-- **Analytics:** `analytics/events.ts`, `analytics/trackDiagram.ts`
+- **Analytics:** `analytics/taxonomy.ts`, `analytics/trackDiagram.ts`
 - **Copy:** `public/locales/*/panels.json`, `dialogs.json` and `menu.json`, in
   all 8 locales
 - **Docs (repo root):** `implementation-plans/diagram-workspace.md`. Its "Later"

@@ -1160,7 +1160,7 @@ None is pending.
 - `lib/workspaceCapabilities.ts`
 - `store/workspaceStore/*` (capabilities, history, types, store, landing)
 - `keyboard/*`, `i18n/shortcutLabels.ts`
-- `analytics/events.ts`
+- `analytics/taxonomy.ts`
 - `public/locales/*`
 - `lib/nativeProjectFile.ts` and `slices/projectSlice.ts`, including #436's
   `keepsOriedita`: a project holding sequences must save as `.osf`, never to the

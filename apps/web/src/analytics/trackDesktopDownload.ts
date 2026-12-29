@@ -4,7 +4,7 @@ import {
   type DesktopDownloadBuild,
   type DesktopDownloadFallbackReason,
   type DesktopDownloadSurface,
-} from './events';
+} from './taxonomy';
 import { track } from './runtime';
 
 /**

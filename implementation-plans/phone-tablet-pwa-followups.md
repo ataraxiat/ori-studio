@@ -391,7 +391,7 @@ documents why the fresh-page requirement is load-bearing.
   `store/workspaceStore/slices/projectSlice.ts`,
   `store/workspaceStore/slices/oristudioBpSlice.ts`,
   `components/panels/DesignPanel.tsx` — failure handling (phase 5)
-- `apps/web/src/analytics/events.ts` — one new event (phase 2)
+- `apps/web/src/analytics/taxonomy.ts` — one new event (phase 2)
 - `apps/web/public/locales/*` — new strings, all eight locales
 - `scripts/webkit-pwa-check.mjs` — the offline design-creation check (phase 5)
 

@@ -39,7 +39,7 @@ import {
 } from '../../../explori/symmetry';
 import type { TreeSelectionTarget, TreeVertexUpdate } from '../../../tree-editor/model';
 import { installExploriDesign, patchExploriDesign, selectExploriDesign } from '../designTabs';
-import type { ExploriSendSource } from '../../../analytics/events';
+import type { ExploriSendSource } from '../../../analytics/taxonomy';
 import type { ExploriSlice, WorkspaceSliceCreator } from '../types';
 
 /**

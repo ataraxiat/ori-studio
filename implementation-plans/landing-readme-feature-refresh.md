@@ -35,7 +35,7 @@ diagrams people make with them are the clearest picture of the product.
 ## Affected Areas
 
 - `apps/web/src/components/landing/WelcomeLanding.tsx` and its test
-- `apps/web/src/analytics/events.ts`
+- `apps/web/src/analytics/taxonomy.ts`
 - `apps/web/public/landing/` (new figures and variants)
 - `apps/web/public/locales/*/landing.json` and `.hashes.json`
 - `README.md` (reuses the landing screenshots; no new images)

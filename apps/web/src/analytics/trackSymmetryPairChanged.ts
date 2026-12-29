@@ -1,4 +1,4 @@
-import { ANALYTICS_EVENTS, bucketCount, SYMMETRY_PAIR_COUNT_BUCKETS } from './events';
+import { ANALYTICS_EVENTS, bucketCount, SYMMETRY_PAIR_COUNT_BUCKETS } from './taxonomy';
 import { track } from './runtime';
 
 /** The three verbs that change the pairing by hand. */

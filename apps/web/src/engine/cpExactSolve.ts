@@ -23,7 +23,7 @@ import {
   bucketCount,
   type CpExactSolveRejectionReason,
   type CpExactSolveVerdict,
-} from '../analytics/events';
+} from '../analytics/taxonomy';
 import {
   bindCpExactSolveRunStop,
   setCpExactSolveRunStage,

@@ -1,7 +1,7 @@
 import { act, useLayoutEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
-import { ANALYTICS_EVENTS } from '../../analytics/events';
+import { ANALYTICS_EVENTS } from '../../analytics/taxonomy';
 import { DEFAULT_CONNECTED_SPREAD } from '../../cp-workspace/folded/layerSpreadSettings';
 import { DEFAULT_FOLDED_3D_CAMERA } from '../../paper3d/folded3dCamera';
 import type { SimulatorViewHandle } from '../../simulator/simulatorViewRegistry';

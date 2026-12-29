@@ -1337,7 +1337,7 @@ Event names lowercase and space-separated; values enums and buckets only,
 never geometry. Rows go in `docs/analytics.md`.
 
 - `diagram annotation added`: `tool` gains `enlarge` and `enlarge_frame`, with
-  `snap` `none`. Extend `DiagramAnnotationTool` (`analytics/events.ts:75`) and
+  `snap` `none`. Extend `DiagramAnnotationTool` (`analytics/taxonomy.ts:75`) and
   `ANNOTATION_TOOL`.
 - New `diagram step enlarged`, one per step a capture places a frame on:
   `via` (`toggle`/`seeded`/`update`); `placed` (`face`/`sheet`/`picture`:
@@ -2541,7 +2541,7 @@ DECIDED: A.**
   `DiagramAnnotateCanvas.tsx:394`, `diagramInk.ts:118-125`,
   `DiagramPrimitives.tsx:897`.
 
-**All three.** `analytics/events.ts`, `docs/analytics.md`, `public/locales/*`
+**All three.** `analytics/taxonomy.ts`, `docs/analytics.md`, `public/locales/*`
 (nine catalogs); `implementation-plans/diagram-workspace.md` (D2, D8, D10,
 D22, the Later list, Phase 16) and `implementation-plans/diagram-annotate.md`
 (decision 11 and 14e superseded). The three parts share `annotateTools.ts`,

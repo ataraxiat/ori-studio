@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ANALYTICS_EVENTS, COUNT_BUCKETS, bucketCount } from './events';
+import { ANALYTICS_EVENTS, COUNT_BUCKETS, bucketCount } from './taxonomy';
 import { track } from './runtime';
 
 export interface ReferencesApproximationWarningEventInput {

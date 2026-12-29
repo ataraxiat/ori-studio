@@ -9,7 +9,7 @@
  *
  * Pure: no React, no store, no engine calls.
  */
-import { bucketCount } from '../../analytics/events';
+import { bucketCount } from '../../analytics/taxonomy';
 import type { LayerRefusal } from '../engine/layerOrderEngine';
 import type { LayerPickOrigin } from './layerOrderSentence';
 import type { LayerTally, LayerVerb } from './layerOrderEngineFacts';

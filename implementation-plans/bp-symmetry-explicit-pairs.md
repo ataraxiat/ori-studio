@@ -211,7 +211,7 @@ exists, and no path can produce such a pair — `addBpTreeSymmetryPair`,
 - `apps/web/src/explori/symmetry.ts`, `useExploriTreeHost.ts`,
   `deletion.ts`, `apps/web/src/store/workspaceStore/slices/exploriSlice.ts`
   (+ tests) — the same change.
-- `apps/web/src/analytics/events.ts`, `docs/analytics.md`.
+- `apps/web/src/analytics/taxonomy.ts`, `docs/analytics.md`.
 - `apps/web/public/locales/*/panels.json` — three strings × nine locales
   (the existing `bpPacking.unpair` / `bpTree.unpair` keys live there).
 - `implementation-plans/bp-tree-symmetry-draw.md`,

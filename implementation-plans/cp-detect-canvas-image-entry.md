@@ -359,7 +359,7 @@ flow's behaviour is the right one here.
   (one line)
 - `apps/web/src/components/CpDetectImportModal.tsx` — typed event detail,
   data-URL source, `annotationId` in the session, Phase 2 registration
-- `apps/web/src/analytics/events.ts`, `docs/analytics.md`
+- `apps/web/src/analytics/taxonomy.ts`, `docs/analytics.md`
 - `apps/web/src/store/settingsStore.ts`, `lib/storage.ts`,
   `components/SettingsModal.tsx`
 - `apps/web/public/locales/*/panels.json`, `dialogs.json`

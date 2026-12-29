@@ -13,7 +13,7 @@ vi.mock('../../../analytics', async (importOriginal) => ({
   ...analytics,
 }));
 
-import { ANALYTICS_EVENTS } from '../../../analytics/events';
+import { ANALYTICS_EVENTS } from '../../../analytics/taxonomy';
 import type { OrbitCamera } from '../../../paper3d/orbit/useOrbitCamera';
 import type { FoldStateSummary } from '../../engine/foldEngineWire';
 import type { FoldStepAdded } from '../../insert/foldAddStep';

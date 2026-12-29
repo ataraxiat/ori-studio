@@ -1506,7 +1506,7 @@ Only counts go into the PR. No corpus file is named or committed, and the report
       only the branches that fold differently; Undo's "it" or "them" by how
       many steps go; words in every locale
 - [x] L fix 4: `reason: broken` described as a break on the path or on
-      another branch, in `analytics/events.ts` and `docs/analytics.md`
+      another branch, in `analytics/taxonomy.ts` and `docs/analytics.md`
 - [x] L fix 5: the D9 check also holds a step that was Changed to folding
       (`broken`), in `foldInsertViolations` and so in the corpus check; a
       wasm session test saves the project and opens it again before its

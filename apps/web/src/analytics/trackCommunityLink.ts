@@ -1,4 +1,4 @@
-import { ANALYTICS_EVENTS, type CommunityLinkSurface } from './events';
+import { ANALYTICS_EVENTS, type CommunityLinkSurface } from './taxonomy';
 import { track } from './runtime';
 
 /**

@@ -277,7 +277,7 @@ whether it gets used. None of this dispatches through `handleMenuAction`, so all
 of it is hand-placed `track(...)`, fired from the view components (not from store
 subscriptions).
 
-Add to `ANALYTICS_EVENTS` in `analytics/events.ts`:
+Add to `ANALYTICS_EVENTS` in `analytics/taxonomy.ts`:
 
 | Event | Properties |
 | --- | --- |
@@ -330,7 +330,7 @@ prerendering `/welcome` is its own piece of work.
 - `apps/web/src/App.css` — `.start-screen` / `.app-layout--start` scroll layout
 - `apps/web/src/lib/storage.ts` — `STORAGE_KEYS.phoneOverride`
 - `apps/web/src/constants/release.ts` — `RELEASES_URL`
-- `apps/web/src/analytics/events.ts`, `analytics/index.ts` — event names + enums
+- `apps/web/src/analytics/taxonomy.ts`, `analytics/index.ts` — event names + enums
 - `apps/web/src/i18n/locales.ts`, `apps/web/scripts/i18n/_shared.mjs` — the
   `landing` namespace
 - `apps/web/index.html` — description / `og:description`
@@ -397,7 +397,7 @@ prerendering `/welcome` is its own piece of work.
 
 ### Phase 5 — instrumentation and meta
 
-- [x] Events + enums in `analytics/events.ts`, re-exported from `analytics/index.ts`
+- [x] Events + enums in `analytics/taxonomy.ts`, re-exported from `analytics/index.ts`
 - [x] `useLandingViewedEvent.ts`; section-viewed observer; CTA and bypass events
 - [x] `index.html` description / `og:description`
 

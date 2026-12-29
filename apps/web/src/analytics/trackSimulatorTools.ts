@@ -24,7 +24,7 @@ import {
   type SimulatorPullRefusal,
   type SimulatorToolOptionSource,
   type SimulatorToolSelectSource,
-} from './events';
+} from './taxonomy';
 import { track } from './runtime';
 
 function pinBucket(count: number): string {

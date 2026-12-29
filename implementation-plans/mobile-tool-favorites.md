@@ -438,7 +438,7 @@ which row they act on. Then `i18n:extract`, translate all 8 locales,
 | `apps/web/src/cp-workspace/toolCatalog/CpToolPickerSheet.tsx` | Row restructured to `<li>` + two sibling buttons; Favorites section mounted below line-type. |
 | `apps/web/src/cp-workspace/toolCatalog/CpToolPickerSheet.test.tsx` | Row-shape assertions updated; favorites + reorder behavior covered. |
 | `apps/web/src/lib/storage.ts` | Register `cpToolFavorites: 'cp-tool-favorites'`. |
-| `apps/web/src/analytics/events.ts` | Add `cpToolFavorited` and `cpToolFavoritesReordered`, documented in the house style. |
+| `apps/web/src/analytics/taxonomy.ts` | Add `cpToolFavorited` and `cpToolFavoritesReordered`, documented in the house style. |
 | `apps/web/src/styles/theme.css` | `__row`, `__star`, `[data-dragging]`; move `[data-active]` styling from `__item` to `__row`. |
 | `apps/web/public/locales/*/tools.json` | Generated + 8 translations. |
 | `docs/analytics.md` | Document both new events. |

@@ -1,5 +1,5 @@
 import type { LayerOrderFact } from '../layer-order/model/layerOrderAnalytics';
-import { ANALYTICS_EVENTS } from './events';
+import { ANALYTICS_EVENTS } from './taxonomy';
 import { track } from './runtime';
 
 const EVENT_OF = {

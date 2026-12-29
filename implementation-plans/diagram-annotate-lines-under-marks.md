@@ -195,7 +195,7 @@ would repaint the picture on every snap change.
   windows
 - `apps/web/src/lib/uncoveredSpans.ts` — the shared gaps helper (+ tests);
   `cp-workspace/references/diagram/plannerDiagram.ts` — `uncreased` on it
-- `apps/web/src/analytics/trackDiagram.ts`, `analytics/events.ts`,
+- `apps/web/src/analytics/trackDiagram.ts`, `analytics/taxonomy.ts`,
   `docs/analytics.md` — one enum property
 - Pose (`DiagramStepDetail.tsx`) and Export Picture are unchanged: they paint
   the bare source.

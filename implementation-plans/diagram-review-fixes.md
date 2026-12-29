@@ -698,7 +698,7 @@ Paths under `apps/web/src/` unless rooted.
   - Catalog: `diagram/actions/diagramActions.ts`.
   - UI: `components/diagram/DiagramStepCard.tsx` (chip),
     `components/diagram/DiagramStepZoomStatus.tsx` (notice and Update).
-  - Analytics: `analytics/events.ts` (`DiagramStepEnlargedVia`),
+  - Analytics: `analytics/taxonomy.ts` (`DiagramStepEnlargedVia`),
     `analytics/trackDiagramZoom.ts`, `docs/analytics.md`.
   - i18n: `public/locales/*/panels.json`.
   - Tests: beside each module, plus a file round-trip in

@@ -308,7 +308,7 @@ behind and scale; `cp-workspace/references/stepDiagramGeometry.ts`,
 `diagram/pictures/paintDiagramStep.ts` (painting at a scale);
 `store/settingsStore.ts`, `lib/storage.ts`, `store/workspaceStore/types.ts`,
 `slices/diagramSlice.ts`; `keyboard/shortcuts.ts`, `i18n/shortcutLabels.ts`,
-`diagram/useDiagramShortcuts.ts`; `analytics/events.ts`, `docs/analytics.md`;
+`diagram/useDiagramShortcuts.ts`; `analytics/taxonomy.ts`, `docs/analytics.md`;
 `public/locales/*`.
 
 ## Decisions

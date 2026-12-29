@@ -92,7 +92,7 @@ it ever restored a shape:
 | `keepPull` on the capture | `useSimulatorRuntime`, `simulatorSession.sessionCapture` | Leaving mid-pull keeps the pull before reading |
 | `floating` on `SimulatorToolRail` | the rail and its module | D6 A |
 | The bitmap render canvas sized to the view, not the next power of two | `simulator/simulatorSession.ts` | WebKit pays for every frame by the canvas's area (the spike, below) |
-| New analytics values | `analytics/events.ts` | `'diagram-pose'` |
+| New analytics values | `analytics/taxonomy.ts` | `'diagram-pose'` |
 
 The tool window needed no change in the end. Until QA round 1 the window left
 out the verbs a bar had (`verbsOnBar`, later `springBackOnBar`); that round put
@@ -575,7 +575,7 @@ Shared:
 - `simulator/simulatorSession.ts`: `keepPull` on `sessionCapture`; the bitmap
   render canvas's size.
 - `simulator/SimulatorToolRail.tsx` and its module: `floating`.
-- `analytics/events.ts`, `analytics/trackSimulatorTools.ts`,
+- `analytics/taxonomy.ts`, `analytics/trackSimulatorTools.ts`,
   `analytics/trackDiagram.ts`, and `docs/analytics.md` at the repo root.
 
 Diagram:

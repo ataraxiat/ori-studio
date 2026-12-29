@@ -701,7 +701,7 @@ since a StrictMode mount runs the effect twice), and
 `trackPaperExported(event)`, which takes a typed
 `PaperExportedEvent` (built by `paperExportedEvent` in `savePaperExport.ts`)
 and buckets the density into `resolution` (`paperExportResolution`). The
-enums are declared in `analytics/events.ts` — `PaperExportStyleName`,
+enums are declared in `analytics/taxonomy.ts` — `PaperExportStyleName`,
 `PaperExportSheet`, `PaperExportBackground`, `PaperExportResolution` — and
 `PaperExportFormat` is declared once there, re-exported by
 `lib/paperExportSettings.ts`.
@@ -1000,7 +1000,7 @@ exported` gains `scope` and, for all steps, `page_count_bucket`
   `paperExportTarget.ts` (`pages`, `page`), `paperExportSession.ts`
   (`paperScenesOnOneCrop`), `savePaperExport.ts` (`savePaperExportZip`),
   `usePaperExportDialog.ts` (scope, pager, progress), the dialog's options
-  and preview; `analytics/events.ts` and `trackPaperExport.ts` (`scope`);
+  and preview; `analytics/taxonomy.ts` and `trackPaperExport.ts` (`scope`);
   `apps/web/package.json` (`fflate`).
 - Rails: `cp-workspace/sheets/SheetGrid.tsx`, `sheetThumbnail.ts`,
   `sheetThumbnailInk.ts` and `useSheetThumbnailInk.ts` (deleted),
@@ -1040,7 +1040,7 @@ exported` gains `scope` and, for all steps, `page_count_bucket`
   aux switch's hints), `styles/theme.css` (`.settings-paper-pen__sample`).
 - Settings: `components/settings/PaperExportPageSection.tsx` and
   `hooks/usePaperExportPage.ts` (removed in Phase 10), `PaperSettings.tsx`.
-- `analytics/events.ts` (the enums), new `analytics/trackPaperExport.ts`,
+- `analytics/taxonomy.ts` (the enums), new `analytics/trackPaperExport.ts`,
   `analytics/index.ts`, `docs/analytics.md`, `public/locales/**`.
 
 Not touched: the Rust engine, the wasm bridges, the Tauri shell (saving goes
@@ -1258,7 +1258,7 @@ From review (folded into the Phase 5 commit):
       (`trackPaperExportOpened`, once per dialog under StrictMode;
       `trackPaperExported`, from a typed `PaperExportedEvent`); the enums
       `PaperExportStyleName`, `PaperExportSheet`, `PaperExportBackground`,
-      `PaperExportResolution` in `analytics/events.ts`, and
+      `PaperExportResolution` in `analytics/taxonomy.ts`, and
       `PaperExportFormat` declared once there; tests
 - [x] Shared labels: `paperPresetRowLabel` and `paperSlotChipLabel` move into
       `lib/paperPresetRows.ts`, so Settings ▸ Paper's chip and cards and the

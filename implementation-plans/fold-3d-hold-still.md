@@ -1068,7 +1068,7 @@ Then an integration PR into the feature branch, merged on local green. #773 then
 **Keyboard, analytics and i18n:**
 
 - `apps/web/src/keyboard/shortcuts.ts`;
-- `apps/web/src/analytics/events.ts` and `trackFold.ts`;
+- `apps/web/src/analytics/taxonomy.ts` and `trackFold.ts`;
 - `docs/analytics.md`;
 - `apps/web/src/i18n/locales/*` (9 locales).
 

@@ -191,7 +191,7 @@ hook doing the store binding. `WorkspaceShell.tsx` keeps only the composition.
 Neither toolbar Send to Edit is instrumented today — they call store actions
 directly rather than dispatching a `MENU_ACTION_ID`, so the `handleMenuAction`
 chokepoint never sees them. Only ExplOri has an event
-(`explori sent to edit`, [events.ts:123](apps/web/src/analytics/events.ts:123)).
+(`explori sent to edit`, [events.ts:123](apps/web/src/analytics/taxonomy.ts:123)).
 
 Adding the variant is the moment to fix that: one `design sent to edit` event with
 `design_kind` (enum), `include_circles` (bool), and `circle_count_bucket`

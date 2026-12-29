@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SettingsTab } from '../../store/settingsStore';
 import type { PostHogClientLike } from '../bootstrap';
-import type { SettingsSectionName } from '../events';
+import type { SettingsSectionName } from '../taxonomy';
 import { AnalyticsRuntimeProvider } from '../runtime';
 import { useSettingsSectionViewedEvent } from '../useSettingsSectionViewedEvent';
 

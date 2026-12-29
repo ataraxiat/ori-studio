@@ -579,7 +579,7 @@ touching, honestly:
 - `store/workspaceStore/designTabs.ts` — `select*` accessors and the
   kind-dispatch at lines 162 / 222 / 431.
 - `workspaces/editingContext.ts` — `'explori-tree'` and `'explori-results'`.
-- `lib/sampleProject.ts` (`WorkflowTarget`), `analytics/events.ts`
+- `lib/sampleProject.ts` (`WorkflowTarget`), `analytics/taxonomy.ts`
   (`DesignVariant`, `DesignMethod`), `lib/nativeProjectFile.ts`
   (`NativeProjectDocumentKind`).
 - `components/panels/PanelComponents.tsx` and `workspaces/workspaces.ts` — the
@@ -833,7 +833,7 @@ and `npm run i18n:check` green. CI enforces it.
 - `apps/web/src/components/panels/PanelComponents.tsx`
 - `apps/web/src/components/WorkspaceShell.tsx`
 - `apps/web/src/lib/{sampleProject,nativeProjectFile}.ts`
-- `apps/web/src/analytics/events.ts`
+- `apps/web/src/analytics/taxonomy.ts`
 - `apps/web/src/keyboard/shortcutRuntime.ts` — new viewport surface ids
 - `apps/web/src/components/DesignAttributionFooter.tsx` — ExplOri credit
 

@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { track } from '../../analytics';
-import { ANALYTICS_EVENTS, cpDetectScoreBucket } from '../../analytics/events';
+import { ANALYTICS_EVENTS, cpDetectScoreBucket } from '../../analytics/taxonomy';
 import { openCpDetectWithCanvasImage } from '../../lib/cpDetectEntry';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 import { isImageAnnotation } from '../annotations/annotation';

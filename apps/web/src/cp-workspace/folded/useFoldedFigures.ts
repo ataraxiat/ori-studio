@@ -63,7 +63,7 @@ import {
   COUNT_BUCKETS,
   bucketCount,
   type FoldedFigureStyleOption,
-} from '../../analytics/events';
+} from '../../analytics/taxonomy';
 import { track } from '../../analytics';
 import type { GestureToken } from '../canvasObjects/gestureBracket';
 import type { CanvasLayerBinding } from '../canvasObjects/canvasLayerBindings';

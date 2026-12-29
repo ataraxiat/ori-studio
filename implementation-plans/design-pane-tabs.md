@@ -467,7 +467,7 @@ count. No names, ever.
 
 Note the type system cannot help globally here:
 `AnalyticsPropertyValue = string | number | boolean | null | undefined | string[]`
-([events.ts:12](../apps/web/src/analytics/events.ts)) permits arbitrary strings by
+([events.ts:12](../apps/web/src/analytics/taxonomy.ts)) permits arbitrary strings by
 design, because existing events legitimately send enum strings (`method:
 'treemaker'`). Narrowing it would break them. The realistic guard is a
 **per-event** property type for the tab events — e.g.
@@ -945,7 +945,7 @@ BP runtime singletons) foldable into 7.
   `landing.ts`, `workspaceUrlSync.ts`
 - `apps/web/src/lib/` — `nativeProjectFile.ts`, `workspaceCapabilities.ts`,
   `oristudioCpLineage.ts` (deleted)
-- `apps/web/src/analytics/events.ts`
+- `apps/web/src/analytics/taxonomy.ts`
 - **No Rust changes** — both kernels are already handle-keyed
   ([treemaker-wasm/src/lib.rs:25](../crates/treemaker-wasm/src/lib.rs),
   [oristudio-bp-wasm/src/lib.rs:18](../crates/oristudio-bp-wasm/src/lib.rs))

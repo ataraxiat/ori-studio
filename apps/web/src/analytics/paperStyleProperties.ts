@@ -10,7 +10,7 @@ import { paperPresetRows, paperSlotPreset } from '../lib/paperPresetRows';
 import type { PaperStyleSettings, PaperStyleSlot } from '../lib/paperStyleSettings';
 import { useSettingsStore } from '../store/settingsStore';
 import type { PostHogClientLike } from './bootstrap';
-import type { PaperExportSlotStyleName, PaperSlotStyleName } from './events';
+import type { PaperExportSlotStyleName, PaperSlotStyleName } from './taxonomy';
 
 /**
  * What `slot` runs, as the analytics name it: the preset it shows, a built-in

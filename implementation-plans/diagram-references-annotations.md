@@ -693,7 +693,7 @@ rewrites a file.
 
 ### 11. Analytics
 
-In `analytics/trackDiagram.ts`, `analytics/events.ts` and `docs/analytics.md`
+In `analytics/trackDiagram.ts`, `analytics/taxonomy.ts` and `docs/analytics.md`
 — the one place the Diagram's events are documented, as every Diagram phase's
 are; `implementation-plans/posthog-analytics.md`'s table holds the original
 rollout's domain events and has no Diagram rows (amended in 17d's review):
@@ -1167,7 +1167,7 @@ Decided, not pending. Say if any is wrong.
   - `store/workspaceStore/slices/diagramSlice.ts` (the verbs, analytics).
 - **Keys:** `keyboard/shortcuts.ts`, `diagram/useDiagramShortcuts.ts`,
   `i18n/shortcutLabels.ts`.
-- **Analytics and i18n:** `analytics/trackDiagram.ts`, `analytics/events.ts`,
+- **Analytics and i18n:** `analytics/trackDiagram.ts`, `analytics/taxonomy.ts`,
   `diagram/annotate/annotationEventKind.ts`, `docs/analytics.md`,
   `implementation-plans/posthog-analytics.md`, `public/locales/*` (9
   catalogs).

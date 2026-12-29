@@ -49,7 +49,7 @@ the space for something the menus do not carry.
 - `apps/web/src/components/ui/IconButton.tsx`
 - `apps/web/src/components/MenuBar.tsx` (a comment that names the CSS rule)
 - `apps/web/src/App.css` (the phone block)
-- `apps/web/src/analytics/events.ts`, `apps/web/src/analytics/index.ts`
+- `apps/web/src/analytics/taxonomy.ts`, `apps/web/src/analytics/index.ts`
 - `apps/web/public/locales/*` + `.hashes.json`
 - `docs/analytics.md`
 

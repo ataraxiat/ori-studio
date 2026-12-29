@@ -17,7 +17,7 @@ import { appBuildInfo } from '../lib/appBuildInfo';
 import { redactSensitiveText } from '../lib/redact';
 import { getRuntimeSurface } from '../platform/runtime';
 import { getDisplayMode } from '../pwa/register';
-import type { AnalyticsErrorDomain } from './events';
+import type { AnalyticsErrorDomain } from './taxonomy';
 import { getInternalUserProperties } from './internalUser';
 import { getOrCreateStableId } from './stableId';
 

@@ -204,7 +204,7 @@ trip and the JSON parse cannot accumulate into an overrun across the two stages.
 
 ### Cancellation
 
-Today there is none: `cpDetectCancelled` is declared at `analytics/events.ts:325`
+Today there is none: `cpDetectCancelled` is declared at `analytics/taxonomy.ts:325`
 and fired nowhere, and the modal's `close()` is gated `if (busy) return`, so a
 running detection cannot be abandoned.
 

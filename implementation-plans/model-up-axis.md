@@ -223,7 +223,7 @@ Settled before implementation:
 - `apps/web/src/cp-workspace/folded/foldedFigureActions.ts` (+ icons, menu items)
 - `apps/web/src/lib/nativeProjectFile.ts` — validator
 - `apps/web/src/keyboard/` — shortcut, if wanted
-- i18n catalogs; `analytics/events.ts` if the action needs a hand-placed event
+- i18n catalogs; `analytics/taxonomy.ts` if the action needs a hand-placed event
 
 ## Checklist
 

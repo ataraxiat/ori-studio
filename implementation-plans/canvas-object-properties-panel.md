@@ -504,7 +504,7 @@ resolves the id and hands `binding.contextMenu(id)` to the controller, which
 fixes the text-else-image mapping at `useCpCanvasContextMenu.ts:112` (and
 widens `cpAnnotationMenuItems`' `'text' | 'image'` parameter per annotation
 kind) and gives regions a right-click surface (raised from the chip bar, since
-the body is inert). `analytics/events.ts` `ContextMenuTargetKind` gains
+the body is inert). `analytics/taxonomy.ts` `ContextMenuTargetKind` gains
 `'region'`. A binding is a plain record and is unit-tested per hook;
 `mergeCanvasLayerBindings` is pure. What this does **not** remove from the
 panel: the per-kind *inputs* the canvas takes as props (`images`, `regions`,
@@ -1306,7 +1306,7 @@ remove-image (a verb; `RegionImageMenu` keeps it).
 
 ### 11. Analytics and i18n
 
-- `analytics/events.ts`: `canvasObjectPropertyChanged: 'canvas object property changed'`
+- `analytics/taxonomy.ts`: `canvasObjectPropertyChanged: 'canvas object property changed'`
   with `{ object_kind: CanvasObjectKind, property: <field id> }`, fired once per
   commit from `SheetHost`'s `onCommit` through
   `analytics/trackCanvasObjectPropertyChanged.ts`; `view drawer opened` gains
@@ -1572,7 +1572,7 @@ already lists):
 6. `cp-workspace/canvasObjects/CpFloatingInspectors.tsx` — one arm (`return null`
    if the kind has no floating verbs); the kind's binding producer (its `use*`
    hook) returns a `CanvasLayerBinding` with a `contextMenu` builder.
-7. `analytics/events.ts` — `ContextMenuTargetKind` gains the kind if it has a
+7. `analytics/taxonomy.ts` — `ContextMenuTargetKind` gains the kind if it has a
    right-click surface (`object_kind` needs nothing: it is `CanvasObjectKind`).
 8. `npm run i18n:extract`, translate `panels:cpProperties.sticker.*` and the
    kind's verb labels in 8 locales, `i18n:stamp`, `i18n:check`.
@@ -1637,7 +1637,7 @@ checklist, not two.
 - `store/layoutStore.ts` (+ test, mock extended), `components/WorkspaceViewDrawer.tsx` (+ test), `hooks/useWorkspaceViewDrawer.ts`, `components/WorkspaceShell.tsx` (+ test), `components/CanvasPillLane.tsx`
 - `components/panels/PanelComponents.tsx` (+ test), `workspaces/workspaces.ts` (+ test), `workspaces/editingContext.ts` (+ test)
 - `commands/menuActions.ts` (`view.properties`; `endOpenCanvasSessions('history')` at the undo/redo arm) (+ test), `menus/menuDefinition.ts` (+ test), `lib/workspaceCapabilities.ts` (+ test), `keyboard/shortcuts.ts`
-- `analytics/events.ts`, `docs/analytics.md`
+- `analytics/taxonomy.ts`, `docs/analytics.md`
 - `components/panels/CreasePatternPanel.tsx` (cascade → `CpFloatingInspectors`; per-kind arms → `mergeCanvasLayerBindings`; dropdown/modal/overflow row removed), `components/panels/CpViewControlsPanel.tsx`, `SimulatorViewControlsPanel.tsx`, `components/CreaseExportDialog.tsx` (private rows → kit)
 - `cp-workspace/canvasObjects/transformableObject.ts` (`selectedCanvasObjectId` re-exported from the kinds table), `cp-workspace/CanvasObjectOverlay.tsx` (begin on first move; `onGestureCancel`; honour a refused begin)
 - `cp-workspace/annotations/useCpAnnotations.ts`, `cp-workspace/folded/useFoldedFigures.ts`, `cp-workspace/folded/foldedFigureAppearance.ts` (`side` on 3D) + test, `cp-workspace/folded/foldedFigureControlOptions.ts` (one display-style label set), `cp-workspace/inlineSimulation/useInlineSimulations.ts`, `cp-workspace/inlineSimulation/useBlurOnPressOutside.ts` (+ test), `cp-workspace/regions/{useCpRegions.ts,useCpRegionSolve.ts,useCpRegionChipDrag.ts,CpRegionLayer.tsx,SolveRegionChip.tsx,SuppressionRegionChip.tsx,RegionImageMenu.tsx}`, `cp-workspace/contextMenu/{useCpCanvasContextMenu.ts,cpContextMenuItems.ts}`
@@ -1753,7 +1753,7 @@ cascade is gone. Ships alone: yes.
 - [x] `inlineSimulation/inlineSimulationProperties.ts` + `useInlineSimulationProperties.ts` (the shared settings section with the sharing note); `InlineSimulationInspector` drops its colour-mode menu; `simulatorColorModeLabel` / `simulatorCreaseStyleLabel` in `i18n/enumLabels.ts`, shared with `SimulatorViewControlsPanel`
 - [x] Minimal sheets built only on existing re-entrant setters: folded (display style via `foldedFigureVerbs.setFoldedFigureDisplayStyle`; not-ready figures get the row disabled with a reason), text (opacity via the annotation bracket), region (suppressed checks via `updateAnnotationAsEntry` + `toggledCheckClasses`, which moved beside the region type so the catalog stays React-free)
 - [x] `cp-workspace/canvasObjects/CpFloatingInspectors.tsx` replaces the cascade; the panel resolves the selection once (`useSelectedCanvasObject`), the delete ladder switches on its kind, the `selectedCpRegion` memo is gone (the selection toolbar's guard is `!selectedCanvasObject`), and `useCpCanvasContextMenu.onCanvasObjectContextMenu` dispatches through `resolveCanvasObjectById`
-- [x] `analytics/events.ts` `canvasObjectPropertyChanged` + `analytics/trackCanvasObjectPropertyChanged.ts` + `docs/analytics.md` row
+- [x] `analytics/taxonomy.ts` `canvasObjectPropertyChanged` + `analytics/trackCanvasObjectPropertyChanged.ts` + `docs/analytics.md` row
 - [x] `implementation-plans/crease-pattern-panel-decomposition.md`: correct the Phase 2a row
 - [x] `canvasObjectWiring.test.tsx` (copied from `regionWiring.test.tsx`): seeding each selection mounts exactly one floating surface and one sheet, and stands the selection toolbar down (the folded clause is covered by the switch's exhaustiveness — its toolbar needs a kernel render snapshot); `CpPropertiesPanel.test.tsx` per kind against the seeded store; `useBlurOnPressOutside.test.tsx`: a press inside the pane keeps the window focused
 - [x] i18n for the image and inline-simulation sections; 8 locales
@@ -1774,7 +1774,7 @@ kind is one binding row. Behaviour-preserving. Ships alone: yes.
 
 - [x] `cp-workspace/canvasObjects/canvasLayerBindings.ts` (`CanvasLayerBinding`, `mergeCanvasLayerBindings(bindings, kindOf)` — the kind resolver is passed in so the merge stays pure) + pure tests, including a stub-kind binding dispatched with no merge edit
 - [x] `useCpAnnotations`, `useFoldedFigures`, `useInlineSimulations` return `binding` (transformables, overlayBoxes, inertBodyIds, select, release, applyBoxUpdate, begin/commit/cancelGesture, remove, contextMenu, and the image/text overlay inputs); `regions/regionMenuItems.ts` gives regions their rows, raised from a right-click on the chip bar (`CpRegionChipBar.onContextMenu` → `CpRegionLayer.onContextMenu` → the panel's object-menu entry); a region's `remove` is `useCpRegionActions.removeRegion`, so Delete on a selected region now deletes it (with its owned image and pins) rather than being refused
-- [x] `CreasePatternPanel.tsx`: `selectCanvasObject`, `handleCanvasObjectUpdate`, `beginCanvasObjectGesture`, `commitCanvasObjectGesture`, `cancelCanvasObjectGesture`, `canvasObjects`, `overlayBoxes` and `inertBodyIds` are one merge and `byId` lookups (the delete ladder switches on the resolved target's kind — the one remaining per-kind switch in the panel, kept because a region's Delete is the chip's verb and the ladder says so); `useCpCanvasContextMenu.onCanvasObjectContextMenu` hands `binding.contextMenu(id, deps)` to the controller and the annotation/folded arms left the hook; `analytics/events.ts` `ContextMenuTargetKind` gains `'region'`
+- [x] `CreasePatternPanel.tsx`: `selectCanvasObject`, `handleCanvasObjectUpdate`, `beginCanvasObjectGesture`, `commitCanvasObjectGesture`, `cancelCanvasObjectGesture`, `canvasObjects`, `overlayBoxes` and `inertBodyIds` are one merge and `byId` lookups (the delete ladder switches on the resolved target's kind — the one remaining per-kind switch in the panel, kept because a region's Delete is the chip's verb and the ladder says so); `useCpCanvasContextMenu.onCanvasObjectContextMenu` hands `binding.contextMenu(id, deps)` to the controller and the annotation/folded arms left the hook; `analytics/taxonomy.ts` `ContextMenuTargetKind` gains `'region'`
 - [x] Stub-kind test (`canvasLayerBindings.test.ts`): a stub binding merges and dispatches with no panel edit; `regionWiring.test.tsx` gains a region right-click case; `regionMenuItems.test.ts`
 - [x] `apps/web/docs/superset-features.md`: pane and binding steps added to the new-kind checklist; the two honest counts from this plan recorded there
 

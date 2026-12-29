@@ -488,7 +488,7 @@ builds before typecheck, tests or the browser mean anything.
   - update `docs/analytics.md`.
 - **Fix #563's bucket for Default spread first.** Its amount is a 0–2
   multiplier, so `spreadProperties` reports the default 0.5 as 50%, in the top
-  bucket (`>12.5`), every time (verified, [#563] `analytics/events.ts:473`,
+  bucket (`>12.5`), every time (verified, [#563] `analytics/taxonomy.ts:473`,
   `analytics/trackDiagram.ts:267-273`). It needs its own ladder before
   anything new reuses it.
 - **i18n.** Reuse the `panels:diagram.pose.*`, `panels:diagram.spread.*` and

@@ -102,7 +102,7 @@ them) ring in the same colour as any other circle.
 - `apps/web/src/store/settingsStore.ts`, `apps/web/src/lib/storage.ts` — the
   two preferences.
 - `apps/web/src/components/panels/CpViewControlsPanel.tsx` — the two rows.
-- `apps/web/src/analytics/events.ts`, `docs/analytics.md` — preference events.
+- `apps/web/src/analytics/taxonomy.ts`, `docs/analytics.md` — preference events.
 - Locales — two new strings.
 
 ## Checklist

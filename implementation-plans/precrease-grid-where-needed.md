@@ -296,7 +296,7 @@ Gates:
   `diagram/DiagramPrimitives.tsx`, `diagram/diagramToScene.ts`,
   `referencesPlanGeometry.ts`, `useReferencesBreakdown.ts`,
   `ReferencesSettingsMenu.tsx`; the store slice and types;
-  `analytics/events.ts`, `docs/analytics.md`; eight locales.
+  `analytics/taxonomy.ts`, `docs/analytics.md`; eight locales.
 
 ## Checklist
 

@@ -13,7 +13,7 @@
  *
  * Pure.
  */
-import type { FoldRepeatPaper } from '../../analytics/events';
+import type { FoldRepeatPaper } from '../../analytics/taxonomy';
 import { isPlacedFoldState } from '../engine/foldEngineWire';
 import type { FoldPathEntry } from '../sequence/foldSequencePath';
 import type { RepeatRange } from './repeatRange';

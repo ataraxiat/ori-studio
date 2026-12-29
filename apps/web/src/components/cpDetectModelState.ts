@@ -18,7 +18,7 @@ import {
   bucketCount,
   CP_DETECT_INFERENCE_MS_BUCKETS,
   DURATION_MS_BUCKETS,
-} from '../analytics/events';
+} from '../analytics/taxonomy';
 import { cpDetectModelBaseUrl } from '../platform/features';
 import { getRuntimeSurface } from '../platform/runtime';
 

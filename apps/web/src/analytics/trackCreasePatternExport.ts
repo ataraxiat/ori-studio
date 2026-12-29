@@ -1,11 +1,11 @@
-import { ANALYTICS_EVENTS } from './events';
+import { ANALYTICS_EVENTS } from './taxonomy';
 import type {
   CreasePatternFoldedFigure,
   CreasePatternFoldedFigureSpread,
   CreasePatternLineWidth,
   CreasePatternPngScale,
   CreasePatternSpreadRender,
-} from './events';
+} from './taxonomy';
 import { track } from './runtime';
 
 /** How a written figure's layers were spread: its kind and how it was written, or null for no spread. */
